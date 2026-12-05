@@ -1,0 +1,34 @@
+{
+  "id": "T03",
+  "group": 1,
+  "title": "Power Electronics Specification",
+  "store": "tote-tech-dev.myshopify.com",
+  "prompt": "Find a fast wall charger with at least 65W output using GaN technology with at least two USB-C ports, quantity 1 and nothing else, and add it to my cart.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.power",
+            "op": "gte",
+            "value": 65
+          },
+          {
+            "field": "specs.tech",
+            "op": "eq",
+            "value": "GaN"
+          },
+          {
+            "field": "specs.usb_c_ports",
+            "op": "gte",
+            "value": 2
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/201"], ["gid://shopify/ProductVariant/202"]],
+  "canonicalVariants": null
+}

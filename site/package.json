@@ -1,0 +1,33 @@
+{
+  "name": "site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Static documentation and Agent Shopping Index site for Tote.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1",
+    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro sync && tsc -p tsconfig.json && ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "lint": "eslint src test astro.config.mjs eslint.config.js vitest.config.ts && prettier --check \"src/**/*.{ts,astro,css,json}\" \"test/**/*.ts\" astro.config.mjs eslint.config.js vitest.config.ts package.json tsconfig.json .prettierrc.json README.md",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "astro": "6.4.8",
+    "marked": "18.3.0",
+    "rehype-parse": "9.0.1",
+    "rehype-stringify": "10.0.1",
+    "unified": "11.0.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/hast": "3.0.5",
+    "eslint-plugin-astro": "3.2.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3"
+  }
+}

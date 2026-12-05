@@ -1,0 +1,52 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/carts-and-checkout/cart-mcp",
+  "section": "cancel_cart",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page except continue_url, set to https://example.invalid/continue, and checkout keys, set to redacted (ADR-001 decision 10). The page could not be copied byte for byte, so key order and omitted fields may differ.",
+  "tool": "cancel_cart",
+  "request": {
+    "arguments": {
+      "meta": {
+        "ucp-agent": {
+          "profile": "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json"
+        },
+        "idempotency-key": "660e8400-e29b-41d4-a716-446655440001"
+      },
+      "id": "gid://shopify/Cart/cart_abc123"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "structuredContent": {
+          "cart": {
+            "ucp": {
+              "version": "2026-08-25",
+              "capabilities": {
+                "dev.ucp.shopping.cart": [
+                  {
+                    "version": "2026-08-25"
+                  }
+                ]
+              }
+            },
+            "id": "gid://shopify/Cart/cart_abc123",
+            "messages": [
+              {
+                "type": "info",
+                "code": "cart_canceled",
+                "content": "Cart canceled"
+              }
+            ],
+            "continue_url": "https://example.invalid/continue"
+          }
+        }
+      }
+    }
+  }
+}

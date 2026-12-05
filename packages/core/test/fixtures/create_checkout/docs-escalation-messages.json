@@ -1,0 +1,48 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/carts-and-checkout/checkout-errors",
+  "section": "Business outcomes, Checkout returned with messages",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page except continue_url, set to https://example.invalid/continue, and checkout keys, set to redacted (ADR-001 decision 10). The page could not be copied byte for byte, so key order and omitted fields may differ. The page shows this body without a request; line_items and totals are left empty, and the second message's content is left out.",
+  "tool": "create_checkout",
+  "request": {
+    "arguments": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "ucp": {
+            "version": "2026-08-25",
+            "status": "success"
+          },
+          "id": "gid://shopify/Checkout/abc123?key=redacted",
+          "status": "requires_escalation",
+          "currency": "USD",
+          "line_items": [],
+          "totals": [],
+          "links": [],
+          "messages": [
+            {
+              "type": "error",
+              "code": "redirect_to_checkout_required",
+              "severity": "requires_buyer_input",
+              "content": "The buyer must continue in checkout."
+            },
+            {
+              "type": "error",
+              "code": "delivery_phone_number_required",
+              "severity": "recoverable",
+              "path": "$.fulfillment.methods[0].destinations[0].phone_number"
+            }
+          ],
+          "continue_url": "https://example.invalid/continue"
+        }
+      }
+    }
+  }
+}

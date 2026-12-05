@@ -1,0 +1,27 @@
+{
+  "name": "@tote/index",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Agent Shopping Index v0: task suite, offline replay harness, runner and scoring.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tote/agent": "workspace:tote-agent-loop@*",
+    "@tote/core": "workspace:tote-agent-core@*",
+    "zod": "4.6.7"
+  }
+}

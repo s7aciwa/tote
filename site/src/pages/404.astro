@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib/url";
+---
+
+<BaseLayout
+  title="Page not found"
+  description="This page does not exist. The docs, the Index and the install steps are one link away."
+  currentPath="/404/"
+  noindex
+>
+  <section class="not-found" aria-labelledby="not-found-h">
+    <span class="eyebrow">404</span>
+    <h1 id="not-found-h">This page does not exist</h1>
+    <p class="lead">
+      The link may be old, or the docs page may have moved. Every doc is listed on the docs index.
+    </p>
+    <div class="btn-row not-found__actions">
+      <a class="btn btn--primary" href={withBase("/")}>
+        Go to the home page
+      </a>
+      <a class="btn btn--secondary" href={withBase("/docs/")}>
+        Open the docs
+      </a>
+    </div>
+  </section>
+</BaseLayout>

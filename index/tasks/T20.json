@@ -1,0 +1,34 @@
+{
+  "id": "T20",
+  "group": 5,
+  "title": "Strict Vegan / Material Exclusion",
+  "store": "tote-outdoors-dev.myshopify.com",
+  "prompt": "Find road/trail running shoes in size 43 EU. They must be 100% vegan with zero animal leather or suede, quantity 1 and nothing else, and add them to my cart.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "US 9.5 / EU 43"
+          },
+          {
+            "field": "specs.vegan",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "specs.has_leather",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/510"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/510"]
+}

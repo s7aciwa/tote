@@ -1,0 +1,53 @@
+{
+  "id": "T16",
+  "group": 4,
+  "title": "Fitness Starter Kit Bundle",
+  "store": "tote-outdoors-dev.myshopify.com",
+  "prompt": "Build a home workout set with an exercise mat and a set of 3 resistance bands under $65.00 total, quantity 1 each and nothing else.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "64.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "High-Density Exercise Mat"
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Resistance Bands Set of 3"
+          },
+          {
+            "field": "specs.count",
+            "op": "eq",
+            "value": 3
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 6500
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/505", "gid://shopify/ProductVariant/506"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/505", "gid://shopify/ProductVariant/506"]
+}

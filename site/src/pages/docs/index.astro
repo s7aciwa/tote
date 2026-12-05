@@ -1,0 +1,81 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_CONFIG } from "../../config/site";
+import {
+  buildDocCardDescriptions,
+  extractMethodologyFacts,
+  loadDocPages,
+  type DocGroup,
+} from "../../lib/docs";
+import { withBase } from "../../lib/url";
+
+const docs = loadDocPages();
+const facts = extractMethodologyFacts();
+const groups: readonly DocGroup[] = ["Overview", "Packages", "Skills", "Integrations"];
+const docDescriptions = buildDocCardDescriptions(docs, groups);
+---
+
+<BaseLayout
+  title="Documentation"
+  description={`Repository documentation for ${SITE_CONFIG.productName}, generated at build time from Markdown sources.`}
+  currentPath="/docs/"
+>
+  <header class="doc-header">
+    <span class="eyebrow">Documentation</span>
+    <h1>{SITE_CONFIG.productName} Documentation</h1>
+    <p class="lead">
+      Generated directly from repository Markdown files at build time. No copied prose that can
+      drift from the source tree.
+    </p>
+  </header>
+
+  {groups.map((group) => {
+    const items = docs.filter((doc) => doc.group === group);
+    if (items.length === 0) return null;
+    return (
+      <section class="doc-section" aria-labelledby={`group-${group.toLowerCase()}`}>
+        <h2 id={`group-${group.toLowerCase()}`}>{group}</h2>
+        <div class="card-grid card-grid-2">
+          {items.map((doc) => (
+            <article class="doc-card">
+              <span class="card-meta">{doc.sourcePath}</span>
+              <h3>{doc.navLabel}</h3>
+              <p set:html={docDescriptions.get(doc.slug) ?? ""} />
+              <a class="card-link" href={doc.href}>
+                Open {doc.navLabel}
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="doc-section" aria-labelledby="group-index-spec">
+    <h2 id="group-index-spec">{SITE_CONFIG.indexName}</h2>
+    <div class="card-grid card-grid-2">
+      <article class="doc-card">
+        <span class="card-meta">docs/index/methodology.md</span>
+        <h3>Methodology and Specification</h3>
+        <p>
+          Benchmark design, our reading of the terms, {facts.variantCount}-variant synthetic
+          catalog, {facts.taskCount} task templates, and {facts.metricCount} evaluation metrics.
+        </p>
+        <a class="card-link" href={withBase("/methodology/")}>
+          Open methodology
+        </a>
+      </article>
+      <article class="doc-card">
+        <span class="card-meta">index/results/aggregates/</span>
+        <h3>Index Leaderboard</h3>
+        <p>
+          Aggregate results table and {facts.groupCount}-group constraint breakdown rendered from
+          committed JSON aggregates.
+        </p>
+        <a class="card-link" href={withBase("/leaderboard/")}>
+          Open leaderboard
+        </a>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

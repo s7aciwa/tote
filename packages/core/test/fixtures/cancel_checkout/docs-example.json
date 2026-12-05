@@ -1,0 +1,58 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/carts-and-checkout/checkout-mcp",
+  "section": "cancel_checkout",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page except continue_url, set to https://example.invalid/continue, and checkout keys, set to redacted (ADR-001 decision 10). The page could not be copied byte for byte, so key order and omitted fields may differ.",
+  "tool": "cancel_checkout",
+  "request": {
+    "arguments": {
+      "meta": {
+        "ucp-agent": {
+          "profile": "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json"
+        },
+        "idempotency-key": "772f0611-f40d-63f6-c938-668877662222"
+      },
+      "id": "gid://shopify/Checkout/abc123?key=redacted"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "ucp": {
+            "version": "2026-08-25",
+            "capabilities": {
+              "dev.ucp.shopping.checkout": [
+                {
+                  "version": "2026-08-25"
+                }
+              ],
+              "dev.ucp.shopping.fulfillment": [
+                {
+                  "version": "2026-08-25"
+                }
+              ]
+            }
+          },
+          "id": "gid://shopify/Checkout/abc123?key=redacted",
+          "status": "canceled",
+          "currency": "USD",
+          "line_items": [],
+          "totals": [],
+          "fulfillment": {},
+          "expires_at": "2026-02-20T15:17:07Z",
+          "links": [],
+          "payment": {
+            "instruments": []
+          },
+          "messages": []
+        }
+      }
+    }
+  }
+}

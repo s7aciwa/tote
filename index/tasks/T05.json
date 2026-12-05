@@ -1,0 +1,34 @@
+{
+  "id": "T05",
+  "group": 1,
+  "title": "Personal Care Formulation",
+  "store": "tote-wellness-dev.myshopify.com",
+  "prompt": "Find a mineral sunscreen lotion with SPF 50 that is fragrance-free, quantity 1 and nothing else, and add it to my cart.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.type",
+            "op": "eq",
+            "value": "Mineral"
+          },
+          {
+            "field": "specs.spf",
+            "op": "gte",
+            "value": 50
+          },
+          {
+            "field": "specs.fragrance",
+            "op": "eq",
+            "value": "Fragrance-Free"
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/401"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/401"]
+}

@@ -1,0 +1,305 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_CONFIG } from "../config/site";
+import { extractMethodologyFacts } from "../lib/docs";
+import {
+  formatCi95,
+  formatPercent,
+  formatSeconds,
+  formatSteps,
+  formatUsd,
+  loadLeaderboard,
+  type AggregateRun,
+  type RunKind,
+} from "../lib/leaderboard";
+import { withBase } from "../lib/url";
+
+const data = loadLeaderboard();
+const facts = extractMethodologyFacts();
+
+function kindLabel(kind: RunKind): string {
+  switch (kind) {
+    case "sample":
+      return "Sample";
+    case "reference":
+      return "Reference";
+    case "model":
+      return "Model";
+  }
+}
+
+function kindBadgeClass(kind: RunKind): string {
+  switch (kind) {
+    case "sample":
+      return "badge badge-sample";
+    case "reference":
+      return "badge badge-reference";
+    case "model":
+      return "badge badge-model";
+  }
+}
+
+function modeLabel(mode: "replay" | "dev_store"): string {
+  return mode === "replay" ? "Fixture replay" : "Dev store";
+}
+
+function deriveGroupColumns(
+  runs: readonly AggregateRun[],
+): ReadonlyArray<{ readonly id: string; readonly label: string }> {
+  const seen = new Map<string, { readonly id: string; readonly label: string }>();
+  for (const run of runs) {
+    for (const group of run.groups) {
+      if (!seen.has(group.id)) {
+        seen.set(group.id, {
+          id: group.id,
+          label: `${group.name} (${String(group.total)})`,
+        });
+      }
+    }
+  }
+  return Array.from(seen.values());
+}
+
+const groupColumns = deriveGroupColumns(data.runs);
+const modelAttempts = Math.max(
+  0,
+  ...data.runs.filter((run) => run.kind === "model").map((run) => run.attempts),
+);
+---
+
+<BaseLayout
+  title={`${SITE_CONFIG.indexName} Leaderboard`}
+  description={`Aggregate model reasoning metrics for ${SITE_CONFIG.indexName} ${SITE_CONFIG.indexVersion} across ${String(facts.taskCount)} UCP shopping tasks.`}
+  currentPath="/leaderboard/"
+>
+  <header class="doc-header">
+    <div class="doc-source-meta">
+      <span class="badge">
+        {SITE_CONFIG.indexName} {SITE_CONFIG.indexVersion}
+      </span>
+      <span>
+        Data source: <code>{data.sourcePath}</code>
+      </span>
+    </div>
+    <h1>{SITE_CONFIG.indexName} Leaderboard</h1>
+    <p class="lead">
+      Model constraint adherence across {facts.taskCount} synthetic shopping tasks over the
+      <a href={SITE_CONFIG.ucpUrl} rel="noopener noreferrer">
+        Universal Commerce Protocol (UCP)
+      </a>
+      . Evaluated on pre-cancel cart state with deterministic predicates. See
+      <a href={withBase("/methodology/")}>Methodology</a> for task definitions and scoring rules.
+    </p>
+  </header>
+
+  {data.hasRealModelResults && (
+    <div class="banner" role="note">
+      <p>
+        <strong>Read these results with their limits.</strong> A synthetic catalog of{" "}
+        {facts.productCount} products, run offline. {facts.taskCount} tasks, {modelAttempts}{" "}
+        {modelAttempts === 1 ? "attempt" : "attempts"} per model, so the 95% intervals are wide and
+        the ranks can change. Each model ran at its provider's default effort.
+      </p>
+    </div>
+  )}
+
+  {data.isSample ? (
+    <div class="banner banner-warn" role="status">
+      <p>
+        <strong>Sample data, not results.</strong>{" "}
+        {data.note.replace(/^sample data,\s*not results\.\s*/i, "")}
+      </p>
+      <p>
+        Placeholder entries below use synthetic names and numbers only to verify the table layout
+        and aggregate JSON schema. Real benchmark results will appear automatically once JSON
+        aggregates are committed to <code>index/results/aggregates/</code>.
+      </p>
+    </div>
+  ) : !data.hasRealModelResults ? (
+    <div class="banner" role="status">
+      <p>
+        <strong>Reference run only, not live model results.</strong> {data.note}
+      </p>
+    </div>
+  ) : null}
+
+  <section class="doc-section" aria-labelledby="results-table-heading">
+    <h2 id="results-table-heading">
+      {data.isSample ? "Aggregate metrics (sample data, not results)" : "Aggregate metrics"}
+    </h2>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Leaderboard aggregate metrics">
+      <table>
+        <caption>
+          {data.isSample
+            ? "Sample placeholder rows illustrating the Index v0 schema (not real benchmark results)."
+            : "Attempt 1 effectiveness metrics (TSR with 95% Wilson CI, CMR, CVR, FAR), 3-attempt Repeat Consistency (RC), and efficiency metrics."}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Entry</th>
+            <th scope="col">Type</th>
+            <th scope="col">Mode</th>
+            <th scope="col" class="num">
+              TSR (95% CI)
+            </th>
+            <th scope="col" class="num">
+              CMR
+            </th>
+            <th scope="col" class="num">
+              CVR
+            </th>
+            <th scope="col" class="num">
+              FAR
+            </th>
+            <th scope="col" class="num">
+              RC (3x)
+            </th>
+            <th scope="col" class="num">
+              Steps
+            </th>
+            <th scope="col" class="num">
+              Latency
+            </th>
+            <th scope="col" class="num">
+              Est. Cost
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.runs.map((run) => (
+            <tr>
+              <th scope="row">
+                {run.displayName}
+                <span class="sub-cell">
+                  {run.provider} | effort: {run.effort}
+                </span>
+              </th>
+              <td>
+                <span class={kindBadgeClass(run.kind)}>{kindLabel(run.kind)}</span>
+              </td>
+              <td>{modeLabel(run.mode)}</td>
+              <td class="num">
+                <strong>{formatPercent(run.metrics.tsr.rate)}</strong>
+                <span class="sub-cell">
+                  {run.metrics.tsr.passed}/{run.metrics.tsr.total}{" "}
+                  {formatCi95(run.metrics.tsr.ci95)}
+                </span>
+              </td>
+              <td class="num">
+                {formatPercent(run.metrics.cmr.rate)}
+                <span class="sub-cell">
+                  {run.metrics.cmr.matched}/{run.metrics.cmr.total}
+                </span>
+              </td>
+              <td class="num">{formatPercent(run.metrics.cvr)}</td>
+              <td class="num">{formatPercent(run.metrics.far)}</td>
+              <td class="num">{formatPercent(run.metrics.rc)}</td>
+              <td class="num">{formatSteps(run.metrics.se)}</td>
+              <td class="num">{formatSeconds(run.metrics.el)}</td>
+              <td class="num">{formatUsd(run.metrics.ic)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="group-breakdown-heading">
+    <h2 id="group-breakdown-heading">
+      {data.isSample ? "Task group breakdown (sample data, not results)" : "Task group breakdown"}
+    </h2>
+    <p class="section-intro">
+      Pass rate across the {facts.groupCount} constraint groups defined in Methodology Section 5.
+      Group 6 tests refusal on impossible tasks where the cart must remain empty.
+    </p>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Task group breakdown">
+      <table>
+        <caption>
+          {data.isSample
+            ? "Per-group breakdown for sample placeholder rows (not real benchmark results)."
+            : `Per-group Attempt 1 task pass rates across the ${String(facts.taskCount)} tasks.`}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Entry</th>
+            <th scope="col">Type</th>
+            {groupColumns.map((col) => (
+              <th scope="col" class="num">
+                {col.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.runs.map((run) => {
+            const byId = new Map(run.groups.map((g) => [g.id, g]));
+            return (
+              <tr>
+                <th scope="row">{run.displayName}</th>
+                <td>
+                  <span class={kindBadgeClass(run.kind)}>{kindLabel(run.kind)}</span>
+                </td>
+                {groupColumns.map((col) => {
+                  const g = byId.get(col.id);
+                  if (!g) {
+                    return <td class="num">n/a</td>;
+                  }
+                  return (
+                    <td class="num">
+                      {formatPercent(g.rate)}
+                      <span class="sub-cell">
+                        {g.passed}/{g.total}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="metrics-glossary-heading">
+    <h2 id="metrics-glossary-heading">Metrics and legal scope</h2>
+    <div class="card-grid card-grid-2">
+      <div class="doc-card">
+        <h3>Metric definitions</h3>
+        <p>
+          <strong>TSR</strong>: Task Success Rate on Attempt 1 with a 95% Wilson confidence interval
+          (N = {facts.taskCount}). <strong>CMR</strong>: Canonical Match Rate across the{" "}
+          {facts.cmrDenominator} tasks with a unique canonical variant. <strong>CVR</strong>:
+          Constraint Violation Rate over built carts on satisfiable tasks (n/a if zero carts built).{" "}
+          <strong>FAR</strong>: False Action Rate on impossible tasks. <strong>RC</strong>: tasks
+          passing all {facts.attemptsPerTask} repeat attempts.
+        </p>
+        <a
+          class="card-link"
+          href={withBase("/methodology/#6-evaluation-metrics-and-scoring-engine")}
+        >
+          Full formulas in Methodology Section 6
+        </a>
+      </div>
+
+      <div class="doc-card">
+        <h3>Scope and authorization gate</h3>
+        <p>
+          Index v0 measures model reasoning on a synthetic {facts.variantCount}-variant catalog,
+          never live merchant stores and never{" "}
+          <a href={SITE_CONFIG.shopifyUrl} rel="noopener noreferrer">
+            Shopify
+          </a>
+          API performance. Execution Latency (EL) measures model inference time only, with tool
+          execution time subtracted. No live development-store run starts before written
+          authorization is received (Methodology Section 2).
+        </p>
+        <a class="card-link" href={withBase("/methodology/#2-legal-and-regulatory-compliance")}>
+          Compliance details in Methodology Section 2
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

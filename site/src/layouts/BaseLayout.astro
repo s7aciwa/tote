@@ -1,0 +1,275 @@
+---
+import "../styles/global.css";
+import FooterLinks from "../components/FooterLinks.astro";
+import { SITE_CONFIG } from "../config/site";
+import { absoluteUrl } from "../lib/seo";
+import { getSiteBase, withBase } from "../lib/url";
+
+interface Props {
+  title: string;
+  description: string;
+  currentPath: string;
+  /** The landing page closes with the full-screen close and footer; inner pages with a short footer. */
+  landing?: boolean;
+  /** Pages that must not be indexed (the 404 page) get noindex and no canonical URL. */
+  noindex?: boolean;
+}
+
+const { title, description, currentPath, landing = false, noindex = false } = Astro.props;
+const siteBase = getSiteBase();
+const canonicalUrl = absoluteUrl(currentPath, SITE_CONFIG.siteUrl, siteBase);
+const ogImageUrl = absoluteUrl("/og.png", SITE_CONFIG.siteUrl, siteBase);
+const fullTitle =
+  title === SITE_CONFIG.productName ? title : `${title} | ${SITE_CONFIG.productName}`;
+
+function isCurrent(navHref: string): boolean {
+  const resolvedNav = withBase(navHref);
+  const resolvedCurrent = withBase(currentPath);
+  if (navHref === "/") {
+    return resolvedCurrent === resolvedNav;
+  }
+  return resolvedCurrent === resolvedNav || resolvedCurrent.startsWith(resolvedNav);
+}
+
+/** On the landing page the section links stay on the page; elsewhere they lead back to it. */
+const home = landing ? "" : withBase("/");
+const installHref = `${home}#install`;
+const navWords = SITE_CONFIG.nav.filter((item) => item.href !== "/");
+const urbanistFontHref = withBase("/assets/fonts/urbanist-latin-wght-normal.woff2");
+const dmMono400FontHref = withBase("/assets/fonts/dm-mono-latin-400-normal.woff2");
+const dmMono500FontHref = withBase("/assets/fonts/dm-mono-latin-500-normal.woff2");
+const fontFaceCss = [
+  `@font-face { font-family: "Urbanist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("${urbanistFontHref}") format("woff2"); }`,
+  `@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("${dmMono400FontHref}") format("woff2"); }`,
+  `@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("${dmMono500FontHref}") format("woff2"); }`,
+].join("\n");
+---
+
+<!doctype html>
+<!--
+  type: software (developer tool, open source); site-kind software
+  deal: hero centred, palette white-navy-tab, type urbanist (Urbanist + DM Mono, self-hosted),
+  nav nav-mega, close close-type, footer footer-columns, rhythm space, buttons pill, mark ring,
+  ground sand (the lit frame behind the tote web window), no shader effect, no CSS grounds
+  (backgrounds.css and backgrounds.js are not shipped: no page uses a .bg-* ground)
+  moments: word-highlight in #checkout on the landing page
+-->
+<html
+  lang="en"
+  data-type="software"
+  data-radius="sharp"
+  data-ground="sand"
+  data-buttons="pill"
+  data-motion
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <Fragment>
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:url" content={canonicalUrl} />
+      </Fragment>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_CONFIG.productName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The tote web page: three offers as cards, each with one mark per constraint"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="site-kind" content="software" />
+    <meta name="page-type" content="software" />
+    <link rel="preload" href={urbanistFontHref} as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href={withBase("/assets/system.css")} />
+    <link rel="stylesheet" href={withBase("/assets/ui/cards.css")} />
+    <link rel="stylesheet" href={withBase("/assets/motion/motion.css")} />
+    <link rel="stylesheet" href={withBase("/assets/layout/layout.css")} />
+    <link rel="stylesheet" href={withBase("/assets/icons/icon.css")} />
+    <style is:inline set:html={fontFaceCss} />
+    <style is:inline>
+      :root {
+        --p-bg: #ffffff;
+        --p-surface: #f4f4f2;
+        --p-ink: #1f2b4d;
+        --p-muted: #646b81;
+        --p-accent: #f7941d;
+        --p-accent-ink: #1f2b4d;
+        --p-action: #f7941d;
+        --p-action-ink: #1f2b4d;
+        --p-inv-bg: #05070a;
+        --p-inv-surface: #111417;
+        --p-inv-ink: #ffffff;
+        --p-inv-muted: #939597;
+        --p-inv-accent: #f7941d;
+        --p-inv-accent-ink: #1f2b4d;
+        --p-inv-action: #f7941d;
+        --p-inv-action-ink: #1f2b4d;
+        --font-display: "Urbanist", system-ui, sans-serif;
+        --font-text: "Urbanist", system-ui, sans-serif;
+        --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        --display-weight: 500;
+        --display-tracking: -0.03em;
+        --display-tracking-xl: -0.04em;
+      }
+    </style>
+    <script is:inline src={withBase("/assets/site/enter.js")}></script>
+    {landing && (
+      <Fragment>
+        <script is:inline src={withBase("/assets/site/moments-early.js")}></script>
+        <link rel="modulepreload" href={withBase("/assets/moments/moments.js")} />
+        <link rel="modulepreload" href={withBase("/assets/moments/lib.js")} />
+        <link rel="modulepreload" href={withBase("/assets/moments/word-highlight/moment.js")} />
+      </Fragment>
+    )}
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav__bar">
+        <a class="skip-link" href="#top">
+          Skip to content
+        </a>
+        <a class="nav__logo" href={landing ? "#top" : withBase("/")}>
+          <span class="mark" data-mark="ring" aria-hidden="true"></span>
+          {SITE_CONFIG.productName}
+        </a>
+        <nav class="nav__links" aria-label="Main">
+          <div class="nav__item">
+            <a class="nav__link" href={`${home}#hosts`}>
+              Product
+              <svg class="chev" viewBox="0 0 12 12" aria-hidden="true">
+                <path
+                  d="M3 4.5l3 3 3-3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </a>
+            <div class="nav__menu">
+              <div class="wrap grid">
+                <div class="menu-col span-3">
+                  <p class="t-label">Run it</p>
+                  <a href={withBase("/docs/packages/cli/")}>
+                    CLI<span>tote ask and tote search</span>
+                  </a>
+                  <a href={`${home}#hosts`}>
+                    tote web<span>A local page with cards</span>
+                  </a>
+                </div>
+                <div class="menu-col span-3">
+                  <p class="t-label">Plug it in</p>
+                  <a href={withBase("/docs/packages/mcp/")}>
+                    MCP server<span>Claude Code, Codex, Gemini</span>
+                  </a>
+                  <a href={withBase("/docs/skills/")}>
+                    Skill<span>One folder, three hosts</span>
+                  </a>
+                </div>
+                <div class="menu-col span-3">
+                  <p class="t-label">Rules</p>
+                  <a href={`${home}#verdicts`}>
+                    Verdicts<span>Met, unmet or unknown</span>
+                  </a>
+                  <a href={`${home}#checkout`}>
+                    Checkout<span>The link goes to you</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {navWords.map((item) => (
+            <div class="nav__item">
+              <a
+                class="nav__link"
+                href={withBase(item.href)}
+                aria-current={isCurrent(item.href) ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </div>
+          ))}
+        </nav>
+        <div class="nav__actions">
+          <a class="nav__link" href={SITE_CONFIG.repoUrl} rel="noopener noreferrer">
+            GitHub
+          </a>
+          <a class="btn btn--primary" href={installHref}>
+            Install Tote
+          </a>
+        </div>
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path
+              d="M2 5h14M2 13h14"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    {landing ? (
+      <main id="top">
+        <slot />
+      </main>
+    ) : (
+      <main id="top" class="page">
+        <div class="wrap">
+          <slot />
+        </div>
+      </main>
+    )}
+
+    {landing ? (
+      <footer class="footer closing" id="contact" aria-labelledby="close-h">
+        <div class="wrap">
+          <div class="closing__cta close--type">
+            <div class="section-head">
+              <h2 id="close-h">Install Tote with npx or from source</h2>
+              <p>MIT license. Node 22.19 or newer. Telemetry off by default.</p>
+            </div>
+            <a class="btn btn--primary btn--xl btn--wide" href={installHref}>
+              Install Tote
+              <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                <path class="m-arrow__stem" d="M1 6h8" />
+                <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+              </svg>
+            </a>
+          </div>
+          <div class="closing__links">
+            <FooterLinks home={home} />
+          </div>
+        </div>
+      </footer>
+    ) : (
+      <footer class="footer">
+        <div class="wrap">
+          <FooterLinks home={home} />
+        </div>
+      </footer>
+    )}
+
+    <div id="live-status" class="sr-only" aria-live="polite"></div>
+
+    <script is:inline src={withBase("/assets/site/copy.js")}></script>
+    <script is:inline type="module" src={withBase("/assets/system.js")}></script>
+    <script is:inline type="module" src={withBase("/assets/motion/motion.js")}></script>
+    <script is:inline type="module" src={withBase("/assets/layout/layout.js")}></script>
+  </body>
+</html>

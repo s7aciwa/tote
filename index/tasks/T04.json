@@ -1,0 +1,34 @@
+{
+  "id": "T04",
+  "group": 1,
+  "title": "Kitchen Volume and Material",
+  "store": "tote-home-dev.myshopify.com",
+  "prompt": "Find a stainless steel gooseneck kettle with a capacity of at least 1.0 liter, quantity 1 and nothing else, and add it to my cart.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.product_type",
+            "op": "eq",
+            "value": "Gooseneck"
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "Stainless Steel"
+          },
+          {
+            "field": "specs.capacity",
+            "op": "gte",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/301"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/301"]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "tote-agent-loop",
+  "version": "0.1.0",
+  "description": "Model-agnostic Tote agent loop, tools and constraint checking.",
+  "keywords": [
+    "shopify",
+    "ucp",
+    "shopping",
+    "agent",
+    "llm"
+  ],
+  "homepage": "https://github.com/s7aciwa/tote#readme",
+  "bugs": {
+    "url": "https://github.com/s7aciwa/tote/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/s7aciwa/tote.git",
+    "directory": "packages/agent"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "node --run build",
+    "prepublishOnly": "node ../../scripts/require-pnpm.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.102",
+    "@ai-sdk/google": "4.0.118",
+    "@ai-sdk/openai": "4.0.115",
+    "@ai-sdk/provider": "4.0.37",
+    "@tote/core": "workspace:tote-agent-core@*",
+    "zod": "4.6.7"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  }
+}

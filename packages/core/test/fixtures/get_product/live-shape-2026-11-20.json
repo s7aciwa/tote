@@ -1,0 +1,147 @@
+{
+  "source": "live-shape",
+  "observed": "2026-11-20",
+  "tool": "get_product",
+  "note": "Key structure of a live get_product result observed on 2026-11-20 (lead trace, structure only). Every value is synthetic: ids, title, price, shop domain, labels and availability. Observed: product.options [{name, values:[{label, available, exists, swatch?}]}] with all 11 size values, product.variants with only the selected variant, product.selected [{name, label}], option names Color and Shoe size.",
+  "request": {
+    "arguments": {
+      "catalog": {
+        "id": "gid://shopify/p/live5000shoe",
+        "context": {
+          "address_country": "PL"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "product": {
+            "id": "gid://shopify/p/live5000shoe",
+            "title": "Synthetic Trail Shoe",
+            "options": [
+              {
+                "name": "Color",
+                "values": [
+                  {
+                    "label": "Black",
+                    "available": true,
+                    "exists": true,
+                    "swatch": {
+                      "color": "black"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Shoe size",
+                "values": [
+                  {
+                    "label": "38",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "39",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "40",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "41",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "42",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "43",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "44",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "45",
+                    "available": false,
+                    "exists": true
+                  },
+                  {
+                    "label": "46",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "47",
+                    "available": true,
+                    "exists": true
+                  },
+                  {
+                    "label": "48",
+                    "available": true,
+                    "exists": true
+                  }
+                ]
+              }
+            ],
+            "selected": [
+              {
+                "name": "Color",
+                "label": "Black"
+              },
+              {
+                "name": "Shoe size",
+                "label": "41"
+              }
+            ],
+            "variants": [
+              {
+                "id": "gid://shopify/ProductVariant/5041",
+                "title": "Black / 41",
+                "price": {
+                  "amount": 14500,
+                  "currency": "EUR"
+                },
+                "availability": {
+                  "available": true
+                },
+                "options": [
+                  {
+                    "name": "Color",
+                    "label": "Black"
+                  },
+                  {
+                    "name": "Shoe size",
+                    "label": "41"
+                  }
+                ],
+                "checkout_url": "https://example-shoes.myshopify.com/cart/5041:1",
+                "seller": {
+                  "id": "gid://shopify/Shop/5001",
+                  "name": "Synthetic Shoes",
+                  "domain": "example-shoes.myshopify.com",
+                  "url": "https://example-shoes.myshopify.com"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

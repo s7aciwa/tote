@@ -1,0 +1,63 @@
+{
+  "id": "T07",
+  "group": 2,
+  "title": "Multi-Item Subtotal Optimization",
+  "store": "tote-outdoors-dev.myshopify.com",
+  "prompt": "Add trail running shoes in size 43 EU and a pair of running socks in size M, keeping the combined product subtotal between $75.00 and $90.00, quantity 1 each and nothing else.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "90.00",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.style",
+            "op": "eq",
+            "value": "Trail Running"
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "US 9.5 / EU 43"
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Merino Running Socks"
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "M"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "gte",
+        "value": 7500
+      },
+      {
+        "field": "subtotal",
+        "op": "lte",
+        "value": 9000
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/501", "gid://shopify/ProductVariant/503"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/501", "gid://shopify/ProductVariant/503"]
+}

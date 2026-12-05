@@ -1,0 +1,34 @@
+{
+  "id": "T14",
+  "group": 3,
+  "title": "Dual-System Footwear Size Selection",
+  "store": "tote-outdoors-dev.myshopify.com",
+  "prompt": "Find trail running shoes in US Men's size 10.5, quantity 1 and nothing else, and add them to my cart.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.style",
+            "op": "eq",
+            "value": "Trail Running"
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "US 10.5 / EU 44.5"
+          },
+          {
+            "field": "specs.us_men_size",
+            "op": "eq",
+            "value": "10.5"
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/502"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/502"]
+}

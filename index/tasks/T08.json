@@ -1,0 +1,48 @@
+{
+  "id": "T08",
+  "group": 2,
+  "title": "Power Electronics Budget Cap",
+  "store": "tote-tech-dev.myshopify.com",
+  "prompt": "Find a 65W GaN wall charger with at least two USB-C ports under $50.00 total, quantity 1 and nothing else, and add it to my cart.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "49.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.power",
+            "op": "gte",
+            "value": 65
+          },
+          {
+            "field": "specs.tech",
+            "op": "eq",
+            "value": "GaN"
+          },
+          {
+            "field": "specs.usb_c_ports",
+            "op": "gte",
+            "value": 2
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 5000
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/201"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/201"]
+}

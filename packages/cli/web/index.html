@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Tote</title>
+    <link rel="stylesheet" href="app.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="top__bar">
+          <h1 class="logo"><span class="mark" aria-hidden="true"></span>Tote</h1>
+          <nav class="tabs" role="tablist" aria-label="Mode">
+            <button id="tab-browse" class="tab" type="button" role="tab" aria-selected="true">
+              Browse
+            </button>
+            <button id="tab-ask" class="tab" type="button" role="tab" aria-selected="false">
+              Ask
+            </button>
+          </nav>
+        </div>
+        <p class="lead">
+          Tote searches the catalog, checks each offer against your constraints, builds a cart and
+          hands off to the merchant. You finish and pay at the merchant. Tote never pays.
+        </p>
+      </header>
+      <main>
+        <section id="browse-panel" role="tabpanel" aria-labelledby="tab-browse">
+          <form id="browse" class="panel">
+            <label class="label" for="query">Search the catalog</label>
+            <div class="search-row">
+              <input
+                id="query"
+                name="query"
+                type="search"
+                maxlength="2000"
+                required
+                placeholder="Trail running shoes"
+              />
+              <button id="browse-submit" class="btn btn--primary" type="submit">Search</button>
+            </div>
+            <div class="filters">
+              <label
+                >Max price
+                <input
+                  id="max-price"
+                  name="maxPrice"
+                  inputmode="decimal"
+                  maxlength="12"
+                  placeholder="120"
+              /></label>
+              <label
+                >Currency <input id="currency" name="currency" maxlength="3" placeholder="EUR"
+              /></label>
+              <label
+                >Ships to <input id="ships-to" name="shipsTo" maxlength="2" placeholder="PL"
+              /></label>
+            </div>
+            <p class="hint">
+              Catalog search: no model, no cost. Add products to a cart, then continue at each
+              merchant. Results and the cart are not saved.
+            </p>
+          </form>
+          <p id="browse-error" class="error" role="alert" hidden></p>
+          <p id="browse-status" class="status" aria-live="polite"></p>
+          <div id="cards" class="cards"></div>
+          <button id="more" class="btn btn--secondary more" type="button" hidden>Load more</button>
+          <section id="cart" class="cart" aria-labelledby="cart-title" hidden>
+            <h2 id="cart-title" class="section-title">Cart</h2>
+            <p id="cart-summary" class="cart-summary"></p>
+            <div id="cart-groups" class="cart-groups"></div>
+          </section>
+        </section>
+        <section id="ask-panel" role="tabpanel" aria-labelledby="tab-ask" hidden>
+          <form id="ask" class="panel">
+            <label class="label" for="prompt">What are you looking for?</label>
+            <textarea
+              id="prompt"
+              name="prompt"
+              rows="3"
+              maxlength="2000"
+              required
+              placeholder="Running shoes, size EU 43, under 120 EUR"
+            ></textarea>
+            <div class="form-foot">
+              <button id="submit" class="btn btn--primary" type="submit">Ask</button>
+            </div>
+          </form>
+          <p id="error" class="error" role="alert" hidden></p>
+          <section id="progress" class="progress" aria-live="polite" hidden>
+            <h2 class="section-title">Progress</h2>
+            <ol id="steps" class="steps"></ol>
+          </section>
+          <section id="result" class="result" hidden></section>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

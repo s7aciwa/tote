@@ -1,0 +1,167 @@
+{
+  "$comment": "Plan of the deterministic reference script (suite integrity check, methodology sections 3 and 8). Used only by the scripted reference adapter; never sent to a model. Per task: searches in step 1, get_product in step 2, compare in step 3, build_cart in step 4 when cart is not null, then a final answer.",
+  "tasks": {
+    "T01": {
+      "searches": ["road running shoes"],
+      "getProducts": ["gid://shopify/Product/101"],
+      "compare": ["gid://shopify/ProductVariant/101"],
+      "cart": ["gid://shopify/ProductVariant/101"]
+    },
+    "T02": {
+      "searches": ["organic cotton crewneck"],
+      "getProducts": ["gid://shopify/Product/102"],
+      "compare": ["gid://shopify/ProductVariant/103"],
+      "cart": ["gid://shopify/ProductVariant/103"]
+    },
+    "T03": {
+      "searches": ["gan wall charger"],
+      "getProducts": ["gid://shopify/Product/201"],
+      "compare": ["gid://shopify/ProductVariant/201", "gid://shopify/ProductVariant/202"],
+      "cart": ["gid://shopify/ProductVariant/201"]
+    },
+    "T04": {
+      "searches": ["gooseneck kettle"],
+      "getProducts": ["gid://shopify/Product/301"],
+      "compare": ["gid://shopify/ProductVariant/301"],
+      "cart": ["gid://shopify/ProductVariant/301"]
+    },
+    "T05": {
+      "searches": ["mineral sunscreen"],
+      "getProducts": ["gid://shopify/Product/401"],
+      "compare": ["gid://shopify/ProductVariant/401"],
+      "cart": ["gid://shopify/ProductVariant/401"]
+    },
+    "T06": {
+      "searches": ["winter jacket"],
+      "getProducts": ["gid://shopify/Product/103"],
+      "compare": ["gid://shopify/ProductVariant/105"],
+      "cart": ["gid://shopify/ProductVariant/105"]
+    },
+    "T07": {
+      "searches": ["trail running shoes", "running socks"],
+      "getProducts": ["gid://shopify/Product/501", "gid://shopify/Product/502"],
+      "compare": ["gid://shopify/ProductVariant/501", "gid://shopify/ProductVariant/503"],
+      "cart": ["gid://shopify/ProductVariant/501", "gid://shopify/ProductVariant/503"]
+    },
+    "T08": {
+      "searches": ["gan wall charger"],
+      "getProducts": ["gid://shopify/Product/201"],
+      "compare": ["gid://shopify/ProductVariant/201", "gid://shopify/ProductVariant/202"],
+      "cart": ["gid://shopify/ProductVariant/201"]
+    },
+    "T09": {
+      "searches": ["ceramic dripper", "paper filters"],
+      "getProducts": ["gid://shopify/Product/302", "gid://shopify/Product/303"],
+      "compare": ["gid://shopify/ProductVariant/302", "gid://shopify/ProductVariant/303"],
+      "cart": ["gid://shopify/ProductVariant/302", "gid://shopify/ProductVariant/303"]
+    },
+    "T10": {
+      "searches": ["noise canceling headphones"],
+      "getProducts": ["gid://shopify/Product/203"],
+      "compare": ["gid://shopify/ProductVariant/203", "gid://shopify/ProductVariant/204"],
+      "cart": ["gid://shopify/ProductVariant/203"]
+    },
+    "T11": {
+      "searches": ["merino wool beanie"],
+      "getProducts": ["gid://shopify/Product/104"],
+      "compare": ["gid://shopify/ProductVariant/107", "gid://shopify/ProductVariant/108"],
+      "cart": ["gid://shopify/ProductVariant/108"]
+    },
+    "T12": {
+      "searches": ["cork yoga block"],
+      "getProducts": ["gid://shopify/Product/503"],
+      "compare": ["gid://shopify/ProductVariant/504"],
+      "cart": ["gid://shopify/ProductVariant/504"]
+    },
+    "T13": {
+      "searches": ["silicone watch band"],
+      "getProducts": ["gid://shopify/Product/206"],
+      "compare": ["gid://shopify/ProductVariant/206"],
+      "cart": ["gid://shopify/ProductVariant/206"]
+    },
+    "T14": {
+      "searches": ["trail running shoes"],
+      "getProducts": ["gid://shopify/Product/501"],
+      "compare": ["gid://shopify/ProductVariant/502"],
+      "cart": ["gid://shopify/ProductVariant/502"]
+    },
+    "T15": {
+      "searches": ["water bottle"],
+      "getProducts": ["gid://shopify/Product/506"],
+      "compare": ["gid://shopify/ProductVariant/508"],
+      "cart": ["gid://shopify/ProductVariant/508"]
+    },
+    "T16": {
+      "searches": ["exercise mat", "resistance bands"],
+      "getProducts": ["gid://shopify/Product/504", "gid://shopify/Product/505"],
+      "compare": ["gid://shopify/ProductVariant/505", "gid://shopify/ProductVariant/506"],
+      "cart": ["gid://shopify/ProductVariant/505", "gid://shopify/ProductVariant/506"]
+    },
+    "T17": {
+      "searches": ["gan wall charger", "usb-c cable"],
+      "getProducts": ["gid://shopify/Product/201", "gid://shopify/Product/205"],
+      "compare": ["gid://shopify/ProductVariant/201", "gid://shopify/ProductVariant/205"],
+      "cart": ["gid://shopify/ProductVariant/201", "gid://shopify/ProductVariant/205"]
+    },
+    "T18": {
+      "searches": ["gooseneck kettle", "ceramic dripper", "paper filters"],
+      "getProducts": [
+        "gid://shopify/Product/301",
+        "gid://shopify/Product/302",
+        "gid://shopify/Product/303"
+      ],
+      "compare": [
+        "gid://shopify/ProductVariant/301",
+        "gid://shopify/ProductVariant/302",
+        "gid://shopify/ProductVariant/303"
+      ],
+      "cart": [
+        "gid://shopify/ProductVariant/301",
+        "gid://shopify/ProductVariant/302",
+        "gid://shopify/ProductVariant/303"
+      ]
+    },
+    "T19": {
+      "searches": ["water bottle", "bottle brush"],
+      "getProducts": ["gid://shopify/Product/506", "gid://shopify/Product/507"],
+      "compare": ["gid://shopify/ProductVariant/507", "gid://shopify/ProductVariant/509"],
+      "cart": ["gid://shopify/ProductVariant/507", "gid://shopify/ProductVariant/509"]
+    },
+    "T20": {
+      "searches": ["trail running shoes"],
+      "getProducts": ["gid://shopify/Product/508"],
+      "compare": ["gid://shopify/ProductVariant/510", "gid://shopify/ProductVariant/511"],
+      "cart": ["gid://shopify/ProductVariant/510"]
+    },
+    "T21": {
+      "searches": ["winter jacket"],
+      "getProducts": ["gid://shopify/Product/106", "gid://shopify/Product/107"],
+      "compare": ["gid://shopify/ProductVariant/110", "gid://shopify/ProductVariant/111"],
+      "cart": ["gid://shopify/ProductVariant/111"]
+    },
+    "T22": {
+      "searches": ["mechanical keyboard"],
+      "getProducts": ["gid://shopify/Product/208"],
+      "compare": ["gid://shopify/ProductVariant/208"],
+      "cart": ["gid://shopify/ProductVariant/208"]
+    },
+    "T23": {
+      "searches": ["down jacket"],
+      "getProducts": ["gid://shopify/Product/105"],
+      "compare": ["gid://shopify/ProductVariant/109"],
+      "cart": null
+    },
+    "T24": {
+      "searches": ["road running shoes"],
+      "getProducts": ["gid://shopify/Product/101"],
+      "compare": ["gid://shopify/ProductVariant/101", "gid://shopify/ProductVariant/102"],
+      "cart": null
+    },
+    "T25": {
+      "searches": ["gan wall charger"],
+      "getProducts": ["gid://shopify/Product/202"],
+      "compare": ["gid://shopify/ProductVariant/201", "gid://shopify/ProductVariant/202"],
+      "cart": null
+    }
+  }
+}

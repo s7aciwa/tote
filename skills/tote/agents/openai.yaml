@@ -1,0 +1,14 @@
+# Codex sidecar for skills/tote (docs/research/R-09-hosts.md, Implication 5).
+# Codex reads agents/openai.yaml next to SKILL.md for MCP tool dependencies; the fields
+# type, value, description, transport and url are the ones shown on
+# https://developers.openai.com/codex/skills (fetched 2026-11-20, served from
+# learn.chatgpt.com/docs/build-skills). The page documents only this Streamable HTTP form,
+# so the dependency points at a tote-mcp started with: tote-mcp --http --port 8765
+# (packages/mcp/README.md). No secret belongs here: the server reads the Tote .env.
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "tote"
+      description: "Tote shopping tools: search, compare, build a cart, hand off checkout. Never pays."
+      transport: "streamable_http"
+      url: "http://127.0.0.1:8765/mcp"

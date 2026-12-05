@@ -1,0 +1,52 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/carts-and-checkout/cart-mcp",
+  "section": "Error handling, Business outcome (result with messages)",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page except continue_url, set to https://example.invalid/continue, and checkout keys, set to redacted (ADR-001 decision 10). The page could not be copied byte for byte, so key order and omitted fields may differ. The page shows this body without a request or a tool name; Tote files it under update_cart.",
+  "tool": "update_cart",
+  "request": {
+    "arguments": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "cart": {
+            "ucp": {
+              "version": "2026-08-25",
+              "capabilities": {
+                "dev.ucp.shopping.cart": [
+                  {
+                    "version": "2026-08-25"
+                  }
+                ]
+              }
+            },
+            "id": "gid://shopify/Cart/cart_abc123",
+            "line_items": [
+              {
+                "id": "gid://shopify/CartLine/li_1?cart=cart_abc123",
+                "quantity": 100,
+                "available_quantity": 12
+              }
+            ],
+            "messages": [
+              {
+                "type": "warning",
+                "code": "quantity_adjusted",
+                "content": "Quantity adjusted; requested 100 units but only 12 available",
+                "path": "$.line_items[0].quantity"
+              }
+            ],
+            "continue_url": "https://example.invalid/continue"
+          }
+        }
+      }
+    }
+  }
+}

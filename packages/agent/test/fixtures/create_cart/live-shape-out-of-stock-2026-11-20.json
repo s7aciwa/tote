@@ -1,0 +1,45 @@
+{
+  "source": "live-shape",
+  "observed": "2026-11-20",
+  "tool": "create_cart",
+  "note": "Key structure of a live create_cart answer for a variant that search showed as available (lead, MCP smoke test 2026-11-20). Observed: currency USD, line_items [] and messages with code merchandise_out_of_stock, cart fields at the top level of structuredContent. Every value is synthetic, including the cart id, the message type and content, and ucp; only currency, the empty line_items and the message code were recorded. Other cart fields (totals, links, continue_url) were not recorded and are omitted.",
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "isError": false,
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ucp\": {\"version\": \"2026-08-25\", \"capabilities\": {\"dev.ucp.shopping.cart\": [{\"version\": \"2026-08-25\"}]}}, \"id\": \"gid://shopify/Cart/cart_oos_shape_1\", \"currency\": \"USD\", \"line_items\": [], \"messages\": [{\"type\": \"error\", \"code\": \"merchandise_out_of_stock\", \"content\": \"Synthetic message text.\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "ucp": {
+            "version": "2026-08-25",
+            "capabilities": {
+              "dev.ucp.shopping.cart": [
+                {
+                  "version": "2026-08-25"
+                }
+              ]
+            }
+          },
+          "id": "gid://shopify/Cart/cart_oos_shape_1",
+          "currency": "USD",
+          "line_items": [],
+          "messages": [
+            {
+              "type": "error",
+              "code": "merchandise_out_of_stock",
+              "content": "Synthetic message text."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

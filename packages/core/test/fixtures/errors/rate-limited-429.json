@@ -1,0 +1,26 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/profiles/auth-and-rate-limiting",
+  "section": "Rate-limit responses",
+  "fetched": "2026-11-12",
+  "note": "Body copied from the page example. The page shows the body without a request; the request arguments here are Tote's. The page says 429 carries Retry-After; the value 30 matches the example data text.",
+  "tool": "search_catalog",
+  "request": {
+    "arguments": null
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "retry-after": "30"
+    },
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "error": {
+        "code": -32000,
+        "message": "Rate limit exceeded",
+        "data": "Too many requests, please retry after 30 seconds"
+      }
+    }
+  }
+}

@@ -1,0 +1,479 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CodeSnippet from "../components/CodeSnippet.astro";
+import { SITE_CONFIG } from "../config/site";
+import { extractLandingSnippets, extractMethodologyFacts } from "../lib/docs";
+import { formatCi95, formatPercent, loadLeaderboard, type AggregateRun } from "../lib/leaderboard";
+import { withBase } from "../lib/url";
+
+const snippets = extractLandingSnippets();
+/** The tote search line of the CLI README's run block, shown with its real output layout. */
+const searchCommand =
+  snippets.cliRunCommands.split("\n").find((line) => line.includes(" search ")) ?? "";
+const facts = extractMethodologyFacts();
+const leaderboard = loadLeaderboard();
+
+/** Model runs only, best task success first. Reference and sample rows stay on /leaderboard/. */
+const modelRuns: readonly AggregateRun[] = leaderboard.runs
+  .filter((run) => run.kind === "model")
+  .slice()
+  .sort((a, b) => (b.metrics.tsr.rate ?? -1) - (a.metrics.tsr.rate ?? -1));
+
+const latestRun = modelRuns.reduce<string | undefined>(
+  (latest, run) => (latest === undefined || run.generatedAt > latest ? run.generatedAt : latest),
+  undefined,
+);
+
+/** "2026-12-02" to "2 December 2026"; the raw string when it is not a plain ISO date. */
+function formatDay(iso: string): string {
+  const parsed = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return parsed.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+const attempts = modelRuns.length > 0 ? Math.max(...modelRuns.map((run) => run.attempts)) : 0;
+const efforts = Array.from(new Set(modelRuns.map((run) => run.effort)));
+const pillText =
+  latestRun === undefined
+    ? `${SITE_CONFIG.indexName} ${SITE_CONFIG.indexVersion}`
+    : `Index ${SITE_CONFIG.indexVersion}: ${String(modelRuns.length)} models, ${String(facts.taskCount)} tasks`;
+---
+
+<BaseLayout
+  title={`${SITE_CONFIG.productName}: an open-source shopping agent for Shopify stores`}
+  description={`${SITE_CONFIG.productName} finds products in Shopify stores from one sentence, checks size, budget and delivery country on every offer, builds the cart and hands you the merchant's checkout link.`}
+  currentPath="/"
+  landing
+>
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text">
+        <div class="hero__c">
+          <a class="pill" href="#index">
+            <span>{pillText}</span>
+            {latestRun !== undefined && <span class="muted">{formatDay(latestRun)}</span>}
+          </a>
+          <h1 id="hero-h">
+            <span class="ly-mark" aria-hidden="true"></span>
+            {SITE_CONFIG.productName}, an open-source shopping agent
+          </h1>
+          <p class="hero__lead">
+            It searches the{" "}
+            <a href={SITE_CONFIG.shopifyUrl} rel="noopener noreferrer">
+              Shopify
+            </a>
+            Global Catalog live, checks size, budget and delivery country on every offer, and builds
+            the cart in one shop. {SITE_CONFIG.productName} never pays.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#install">
+              Install Tote
+            </a>
+            <a class="btn btn--secondary" href={withBase("/leaderboard/")}>
+              Read the Index
+            </a>
+          </div>
+        </div>
+        <div
+          class="hero__window"
+          role="img"
+          aria-label="The tote web page comparing three example offers for running shoes in size EU 43 under 120 EUR, shipped to Poland"
+        >
+          <div class="ly-piece tw" aria-hidden="true">
+            <div class="tw__bar">
+              <span class="tw__dots">
+                <i></i>
+                <i></i>
+                <i></i>
+              </span>
+              <b>tote web</b>
+              <span class="tw__tabs">
+                <span>Browse</span>
+                <span class="is-on">Ask</span>
+              </span>
+              <span class="tw__sp"></span>
+              <span class="tw__host">127.0.0.1, local only</span>
+            </div>
+            <div class="tw__body" data-ly-steps="900">
+              <div class="tw__ask">
+                <span class="tw__prompt">Men's running shoes, size EU 43, under 120 EUR</span>
+                <span class="tw__go">Ask</span>
+              </div>
+              <div class="tw__checks" data-step>
+                <span class="tw__label">Constraints Tote checks</span>
+                <span class="tw__chip">1. ships to PL</span>
+                <span class="tw__chip">2. price &lt;= 120.00 EUR</span>
+                <span class="tw__chip">3. Size = 43</span>
+              </div>
+              <div class="tw__cards" data-step>
+                <div class="tw__card is-best">
+                  <span class="tw__img tw__img--a"></span>
+                  <b>Trail Runner Pro</b>
+                  <span class="tw__price">89.99 EUR</span>
+                  <span class="tw__seller">example-running.myshopify.com</span>
+                  <span class="tw__verdict">Verdict: satisfies_pending_shipping</span>
+                  <span class="tw__marks">
+                    <i class="deferred">ships to PL: at checkout</i>
+                    <i class="met">price: met</i>
+                    <i class="met">Size = 43: met</i>
+                  </span>
+                </div>
+                <div class="tw__card">
+                  <span class="tw__img tw__img--b"></span>
+                  <b>Trail Runner Max</b>
+                  <span class="tw__price">129.99 EUR</span>
+                  <span class="tw__seller">example-running.myshopify.com</span>
+                  <span class="tw__verdict">Verdict: violates</span>
+                  <span class="tw__marks">
+                    <i class="deferred">ships to PL: at checkout</i>
+                    <i class="unmet">price: UNMET</i>
+                    <i class="met">Size = 43: met</i>
+                  </span>
+                </div>
+                <div class="tw__card">
+                  <span class="tw__img tw__img--c"></span>
+                  <b>Trail Runner Pro</b>
+                  <span class="tw__price">89.99 EUR</span>
+                  <span class="tw__seller">example-shoes.myshopify.com</span>
+                  <span class="tw__verdict">Verdict: violates</span>
+                  <span class="tw__marks">
+                    <i class="deferred">ships to PL: at checkout</i>
+                    <i class="met">price: met</i>
+                    <i class="unmet">Size = 43: UNMET</i>
+                  </span>
+                </div>
+              </div>
+              <div class="tw__next" data-step>
+                <span>example-running.myshopify.com: cart ready, finish at the merchant.</span>
+                <span class="tw__btn">Show checkout link</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="verdicts" aria-labelledby="verdicts-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 verdicts__text">
+          <h2 id="verdicts-h">Every constraint gets a verdict</h2>
+          <p class="t-lead">
+            Tote reads the constraints from your sentence and checks each offer against them in
+            code, so the model cannot wave one through.
+          </p>
+          <ul class="verdicts__list">
+            <li>
+              <code>met</code> and <code>UNMET</code> come from the product data.
+            </li>
+            <li>
+              <code>unknown</code> is never counted as met.
+            </li>
+            <li>
+              <code>at checkout</code>: the merchant confirms delivery after you enter an address.
+            </li>
+          </ul>
+          <a class="link" href={withBase("/docs/overview/#example")}>
+            See the full example
+          </a>
+        </div>
+        <div class="frame frame--split frame--lit span-6 start-7">
+          <div class="stage stage--fade-br">
+            <div
+              class="at-corner to-edge term"
+              role="img"
+              aria-label="Output of tote ask for running shoes in size EU 43 under 120 EUR, from the README"
+            >
+              <div class="term__bar" aria-hidden="true">
+                <span class="tw__dots">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
+                <span>tote ask</span>
+              </div>
+              <pre aria-hidden="true"><code>{snippets.cliExampleOutput}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="section statement"
+    id="checkout"
+    data-moment="word-highlight"
+    aria-labelledby="checkout-h"
+  >
+    <div class="wrap">
+      <h2 class="t-label" id="checkout-h">
+        Checkout
+      </h2>
+      <p class="mo-wh__text">
+        Tote builds the cart and stops. The merchant's checkout link goes to you, never to the
+        model, and <strong>you pay</strong> on the shop's own page. Tote never sees card data.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="hosts" aria-labelledby="hosts-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="hosts-h">One agent in four places</h2>
+      </div>
+      <div class="grid hosts">
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>Ask from the terminal</h3>
+          <p>
+            <code>tote ask</code> builds a cart. <code>tote search</code> lists variants and stops.
+          </p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise to-edge mini mini--term" aria-hidden="true">
+                <span class="mini__cmd">$ {searchCommand}</span>
+                <pre class="mini__out">{snippets.cliSearchOutput}</pre>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>Compare cards in the browser</h3>
+          <p>
+            <code>tote web</code> serves a local page on 127.0.0.1 with one mark per constraint.
+          </p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise to-edge mini mini--card" aria-hidden="true">
+                <span class="tw__img tw__img--a"></span>
+                <span class="mini__col">
+                  <b>Trail Runner Pro</b>
+                  <span>89.99 EUR, example-running.myshopify.com</span>
+                  <span class="tw__marks">
+                    <i class="deferred">ships to PL: at checkout</i>
+                    <i class="met">price: met</i>
+                    <i class="met">Size = 43: met</i>
+                  </span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>Add the MCP server to your host</h3>
+          <p>
+            Claude Code, Codex and Gemini CLI call six tools. The host model never sees the link.
+          </p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise to-edge mini mini--hosts">
+                <span class="mini__icons">
+                  <img
+                    class="ic ic-40 ic-land"
+                    src={withBase("/assets/icons/claude-code.svg")}
+                    alt="Claude Code"
+                    width="40"
+                    height="25"
+                    loading="lazy"
+                  />
+                  <img
+                    class="ic ic-40 ic-ink"
+                    src={withBase("/assets/icons/openai.svg")}
+                    alt="OpenAI Codex"
+                    width="39"
+                    height="40"
+                    loading="lazy"
+                  />
+                  <img
+                    class="ic ic-40"
+                    src={withBase("/assets/icons/gemini.svg")}
+                    alt="Gemini CLI"
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                  />
+                </span>
+                <span class="mini__cmd" aria-hidden="true">
+                  $ {snippets.npxMcpCommand}
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>Copy the skill folder</h3>
+          <p>
+            One <code>skills/tote/</code> folder works in all three hosts.
+          </p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise to-edge mini mini--term" aria-hidden="true">
+                <span class="mini__cmd">$ {snippets.skillClaudeCommand.split("\n")[1] ?? ""}</span>
+                <span>skills/tote/SKILL.md</span>
+                <span>skills/tote/agents/openai.yaml</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="index" aria-labelledby="index-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="index-h">
+          {SITE_CONFIG.indexName}
+          {SITE_CONFIG.indexVersion}.
+          <span class="muted">How often a model meets every constraint.</span>
+        </h2>
+      </div>
+      <div class="grid">
+        <div class="span-7 index__table">
+          {modelRuns.length === 0 ? (
+            <p>No model results are committed yet.</p>
+          ) : (
+            <table>
+              <caption class="sr-only">
+                Task success on attempt 1, with the 95% confidence interval and the constraint
+                violation rate
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col" class="num">
+                    Tasks passed
+                  </th>
+                  <th scope="col" class="num">
+                    95% interval
+                  </th>
+                  <th scope="col" class="num">
+                    Violations
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {modelRuns.map((run) => (
+                  <tr>
+                    <th scope="row">{run.displayName}</th>
+                    <td class="num">
+                      {run.metrics.tsr.passed} of {run.metrics.tsr.total}
+                    </td>
+                    <td class="num">{formatCi95(run.metrics.tsr.ci95)}</td>
+                    <td class="num">{formatPercent(run.metrics.cvr)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+        <div class="span-4 start-9 index__notes">
+          <h3>Read it with these limits</h3>
+          <ul>
+            <li>A synthetic catalog of {facts.productCount} products, offline.</li>
+            <li>
+              {facts.taskCount} tasks, {attempts} {attempts === 1 ? "attempt" : "attempts"} per
+              model.
+            </li>
+            <li>Wide confidence intervals: the ranks can change.</li>
+            <li>Effort: {efforts.join(", ")}.</li>
+          </ul>
+          <a class="link" href={withBase("/methodology/")}>
+            Read the methodology
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install" aria-labelledby="install-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="install-h">
+            Install with npx. <span class="muted">Node 22.19 or newer.</span>
+          </h2>
+          {!snippets.npmPublished && (
+            <p class="install__note">
+              The npm packages are not published yet. Until the first release, install from source.
+            </p>
+          )}
+        </div>
+        <div class="grid install">
+          <div class="span-4 install__step">
+            <h3>Run the CLI</h3>
+            <CodeSnippet
+              id="cmd-npx"
+              label={SITE_CONFIG.npmCli}
+              source="README.md"
+              code={snippets.npxCommands}
+            />
+          </div>
+          <div class="span-4 install__step">
+            <h3>Connect Claude Code</h3>
+            <CodeSnippet
+              id="cmd-mcp"
+              label={SITE_CONFIG.npmMcp}
+              source="README.md"
+              code={snippets.npxMcpCommand}
+            />
+          </div>
+          <div class="span-4 install__step">
+            <h3>Or run from source</h3>
+            <CodeSnippet
+              id="cmd-source"
+              label="From source"
+              source="README.md"
+              code={snippets.sourceCommands}
+            />
+            <a class="link" href={SITE_CONFIG.repoUrl} rel="noopener noreferrer">
+              The repository on GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="section-head">
+          <h3 class="install__sub">Other hosts and transports</h3>
+        </div>
+        <div class="grid install">
+          <div class="span-4 install__step">
+            <CodeSnippet
+              id="cmd-skill-codex"
+              label="Codex CLI skill"
+              source="skills/README.md"
+              code={snippets.skillCodexCommand}
+            />
+          </div>
+          <div class="span-4 install__step">
+            <CodeSnippet
+              id="cmd-skill-gemini"
+              label="Gemini CLI skill"
+              source="skills/README.md"
+              code={snippets.skillGeminiCommand}
+            />
+          </div>
+          <div class="span-4 install__step">
+            <CodeSnippet
+              id="cmd-mcp-run"
+              label="MCP server, stdio or HTTP"
+              source="packages/mcp/README.md"
+              code={snippets.mcpRunCommands}
+            />
+          </div>
+        </div>
+        <p class="install__more">
+          <a class="link" href={withBase("/docs/overview/#setup")}>
+            Read the setup guide
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

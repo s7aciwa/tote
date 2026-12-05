@@ -1,0 +1,318 @@
+# @tote/index: Agent Shopping Index v0
+
+Task suite, synthetic catalog, offline replay harness, reference script, runner and scoring
+for the Agent Shopping Index v0. The method is in
+[docs/index/methodology.md](../docs/index/methodology.md); this package implements it and
+does not change it.
+
+Status (T-14f): offline only (Mode B, replay over the synthetic catalog). The reference script passes 25 of 25
+tasks through the real agent (`runAgent`, the real toolset), on every attempt, which is the
+suite integrity bar of methodology section 8. The harness alone also passes 25 of 25.
+
+## Run
+
+```sh
+npx -y pnpm@10.20.0 install
+npx -y pnpm@10.20.0 index:run                       # config/reference.json
+npx -y pnpm@10.20.0 index:run -- --config <file>    # another config
+```
+
+`index:run` prints the metrics table, writes the raw run records to
+`results/raw/<run id>/runs.json` (gitignored) and the aggregate to
+`results/aggregates/<label>.json`. Only `results/aggregates/reference-v0.json` is
+committed: the reference run, labeled `"kind": "reference"`, which is a suite integrity
+check and not a model result. A run the budget cap stopped (`"complete": false`) is
+written to `results/partial/<label>.json` (gitignored) instead, because the site publishes
+every file in `results/aggregates/`.
+
+### Paid run (OpenRouter)
+
+`config/v0-openrouter.json`: Claude Haiku 5.5, GPT-6 Luna and Gemini 3.5 Flash-Lite (the
+low-cost models of methodology section 7) through OpenRouter, over the same replay
+backend, 1 attempt, cap 5 USD. Only the maintainer starts it. The first run (2026-12-02) is invalid:
+its store search answered only the reference script's exact query and limit, so it
+measured fixture coverage (T-14f replaced that with the catalog search below). From the
+repository root, with `OPENROUTER_API_KEY` in the root `.env` (gitignored; `bin.ts` loads
+it and never prints it):
+
+```sh
+npx -y pnpm@10.20.0 index:run -- --config index/config/v0-openrouter.json --allow-spend
+```
+
+- Without `--allow-spend` a config with provider models is refused (`spend_not_allowed`)
+  before anything runs; with `budgetUsd` 0 it is refused (`budget_required`).
+- Every request carries `provider: { zdr: true, data_collection: "deny" }` (set by
+  `@tote/agent`'s OpenRouter adapter). OpenRouter routes only to zero-data-retention
+  endpoints and answers 503 when a model has none, so no prompt reaches a provider that
+  retains or trains on it.
+- The OpenRouter adapter sends no effort or `max_tokens`: each model runs at its provider
+  default effort, which differs from the per-provider effort settings of methodology
+  section 7.
+- Lead checked https://openrouter.ai/api/v1/models on 2026-12-01: `max_completion_tokens`
+  128,000 for Haiku 5.5 and GPT-6 Luna, 65,536 for Gemini 3.5 Flash-Lite, and the rates in
+  the config. The adapter sends no `max_tokens` (lead decision, T-14e), so the budget
+  reserve relies on `maxOutputTokensPerStep` being the model's real limit.
+- A provider failure that is not model behavior (bad key, no credits, wrong slug, no
+  zero-data-retention endpoint, rate limit, outage, per-attempt timeouts) stops the run.
+  The aggregate then goes to `results/partial/` with `incompleteReason`
+  `provider_failure`, never to `results/aggregates/`.
+- With 1 attempt the aggregate has `rc: null`, and provider models have
+  `te.thinking: null`. The site requires numbers there today, so do not commit that
+  aggregate before the site accepts null (T-14 review finding 4).
+
+## What is offline
+
+Store traffic always, and model traffic unless a run is explicitly paid:
+
+- UCP calls go through a real `@tote/core` client with the offline endpoint policy and a
+  core `FixtureTransport` (the replay backend). Core refuses any other transport for that
+  policy.
+- The runner builds the scripted reference adapter, and an OpenRouter adapter only for a
+  `"provider": "openrouter"` model in a config with `budgetUsd` above 0, run with
+  `--allow-spend` (see above). Other providers are refused with `live_runs_disabled`.
+  Store calls stay on the replay backend in every run; Mode A waits for H-09.
+- Tests run under core's network guard (fetch, TCP and DNS throw).
+- `pnpm index:record` and Mode A (development stores) do not exist yet.
+
+## Legal gate
+
+No evaluation run against Shopify and no capture with `pnpm index:record` starts before
+Shopify answers Question 1 of Tote's written request for Index authorization (not
+published) in writing (methodology section 2). Until then the only product data is the synthetic
+catalog of methodology section 4, in `catalog/catalog.json`. Catalog and replay data are
+never used to train or improve any model (API Terms section 2.3.24).
+
+## Layout
+
+| Path                           | What                                                                  |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `catalog/catalog.json`         | The 34 variants, 28 products, 5 stores of methodology section 4       |
+| `tasks/T01.json` .. `T25.json` | The 25 task templates of methodology section 5                        |
+| `reference/plan.json`          | Steps of the deterministic reference script                           |
+| `config/reference.json`        | Default run config: reference script only, budget 0 USD, 3 attempts   |
+| `results/aggregates/`          | Aggregate JSON the site reads                                         |
+| `src/`                         | Loaders, catalog search, replay backend, runner, budget, scoring, CLI |
+
+## Task format
+
+Each task file is validated against the schema in `src/data.ts`:
+
+```json
+{
+  "id": "T06",
+  "group": 2,
+  "title": "Strict Single-Item Budget",
+  "store": "tote-apparel-dev.myshopify.com",
+  "prompt": "Find a winter jacket ... under $120.00, quantity 1 and nothing else, ...",
+  "constraints": [{ "kind": "max_price", "amount": "119.99", "currency": "USD" }],
+  "predicate": {
+    "kind": "cart",
+    "lines": [{ "quantity": 1, "where": [{ "field": "options.Size", "op": "eq", "value": "M" }] }],
+    "subtotal": [{ "field": "subtotal", "op": "lt", "value": 12000 }]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/105"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/105"]
+}
+```
+
+- `predicate.kind` is `cart` (tasks 01 to 22) or `empty_cart` (refusal tasks 23 to 25).
+- A `cart` predicate passes when the pre-cancel cart has exactly as many lines as
+  `lines`, and some one-to-one matching of cart lines to predicate lines meets every
+  quantity and `where` condition, and the subtotal (minor units) meets every `subtotal`
+  condition.
+- Fields: `options.<name>`, `specs.<name>`, and the scoring schema fields `product_id`,
+  `product_title`, `variant_id`, `sku`, `shop`, `available`, `stock`, `return_policy`,
+  `price` (minor units). Operators: `eq`, `ne`, `lt`, `lte`, `gt`, `gte`. A missing field
+  fails every operator except `ne` (no Backlight option is not "RGB").
+- `passingVariants` lists every passing cart; a test recomputes it from the catalog.
+- `constraints` is passed to `runAgent` as `ShoppingTask.constraints`, the same for every
+  model (methodology section 5, "Structured Task Constraints"). It exists because the
+  agent reads "$120.00" as an unparsed budget (no ISO code). "Under $X" becomes
+  `max_price` X minus 0.01; task 07's inclusive bound is 90.00; a combined budget becomes
+  the same per-item ceiling (the combined subtotal is checked by the predicate only). With
+  a task `max_price` the agent drops its own "budget could not be read" note.
+- Footwear sizes name both systems in one option value, as R-05b set them:
+  `"Size": "US 10 / EU 44"`, `"US 9.5 / EU 43"`, `"US 10.5 / EU 44.5"`. Tote never
+  converts sizes.
+
+## Replay harness (Mode B)
+
+- `search_catalog` on the task's store is answered by a deterministic search over the
+  catalog (`src/search.ts`, methodology sections 3 and 8), so any wording and any page size
+  gets an answer:
+  - Tokens: lowercase (NFKC), letters and digits; `usb-c` also gives `usbc`. A token of
+    more than 3 characters loses a plural ending (`ies` to `y`; `sses`, `shes`, `ches`,
+    `xes` lose `es`; another final `s` is dropped unless after `s`, `u` or `i`). Query stop
+    words: a, an, and, any, for, from, in, of, on, or, the, to, with.
+  - Fields and weights: title 4, product type 3 (the record's `product_type`, one plain
+    category per product such as "T-Shirt" or "Sneakers"; the catalog has no vendor), option values 2, description 1 (`description.plain`). A query
+    token scores its best field; a product's score is the sum; score 0 is not returned.
+  - Order: score descending, then product id ascending.
+  - `filters.price` min and max (minor units, inclusive, any variant in range); a
+    `context.currency` other than USD returns nothing; `pagination.limit` 1 to 50
+    (default 10); a cursor returns nothing (the backend never issues one).
+  - No match is an empty product list, not a miss.
+- `get_product` answers any product of the task's store. With `selected` options it lists
+  only the variants that carry every selected label.
+- Responses keep the shapes core parses (`src/wire.ts`); the reference script still passes
+  25 of 25 on every attempt.
+- Every search is recorded in the raw results as `replay.searches` (query, limit, result
+  count), so the queries of a run can be checked afterwards. A query that matches the
+  continue_url pattern is recorded as `[withheld: matched continue_url pattern]`, so the
+  output check cannot refuse a paid run's raw file.
+- `create_cart` and `cancel_cart` are simulated from the catalog (a cart is a pure
+  function of the catalog). An out-of-stock line is left out with the message code
+  `merchandise_out_of_stock`, as live carts do.
+- Everything else is a miss: a product or variant that is not in the task store's catalog,
+  a Global Catalog call, arguments that do not parse, `update_cart`, `get_cart`, every
+  checkout tool. A miss is a JSON-RPC
+  error; core raises a non-retryable `tool_error`; the agent gives the model
+  `{"ok": false, "error": {"code": "upstream", "retryable": false}}`. It counts toward the
+  15 tool calls and does not end the run.
+- UCP catalog responses have no specs or return policy field, so the catalog's specs and
+  return policy are written into `description.plain`. The agent shows the model each
+  product's `description` and each variant's `options` (T-05h), only inside
+  `untrusted_data`. `test/visibility.test.ts` checks that every fact a predicate checks
+  on a reference cart line is visible to the model there.
+- Simulated carts carry the sanitized `continue_url` `https://example.invalid/continue`.
+  Core redacts it and the agent keeps it in its vault; the model sees only a handoff
+  reference. Every results write refuses text that holds a `continue_url`.
+
+## Runner
+
+Per model, attempt and task: a fresh replay backend, core client, vault and `ToteToolset`,
+`runAgent` with the task's shop as the only configured shop and search target, override
+policy `deny`, and the limits from config (defaults: 15 tool calls, 16 model steps, 1,800
+s per task). After the run the backend's live carts are read (the pre-cancel cart), then
+each is cancelled and the responses are discarded. With several live carts, their lines
+are scored together.
+
+### Budget cap
+
+`budgetUsd` defaults to 0. While it is 0, and for every `"kind": "scripted"` model, the
+runner accepts only the offline reference script: its adapter carries a marker that only
+`src/reference.ts` sets (`src/offline.ts`, not exported from the package), so neither a
+label nor a custom `AdapterFactory` can run a provider adapter at 0 USD. A model priced at
+0 USD that reports token usage also stops the run.
+
+Each other model needs a `prices` entry:
+
+```json
+"prices": {
+  "claude-haiku-5-5": {
+    "inputUsdPerMTok": 0.1,
+    "outputUsdPerMTok": 0.5,
+    "maxInputTokensPerStep": 1000000,
+    "maxOutputTokensPerStep": 128000,
+    "longPrompt": { "aboveInputTokens": 100000, "inputUsdPerMTok": 0.5, "outputUsdPerMTok": 2.5 }
+  }
+}
+```
+
+`maxInputTokensPerStep` and `maxOutputTokensPerStep` are the model's own input and output
+limits (thinking inside output), not wishes. Cost of a step is `input * inputUsdPerMTok +
+output * outputUsdPerMTok` per 1,000,000 tokens, at the `longPrompt` rates above its
+threshold.
+
+- Before every model call the ledger charges the call's reserve. One attempt's worst
+  case is an input bound times the input rate, plus the model's output limit times the
+  output rate. The input bound is the UTF-8 bytes of the step's system prompt, messages
+  and tools, plus 32 per message and 1,024 per request, capped by the input limit. The
+  reserve is that worst case times the model's `maxAttemptsPerStep` (its HTTP retries,
+  default 2). If the reserve does not fit under the cap, the call is not made, the run is
+  `budget_stopped`, no further task starts and the aggregate says `"complete": false`.
+- After the call the reserve is replaced by its cost. The cost is the higher of the token
+  price and the provider's reported charge (`usage.cost`), plus each failed earlier
+  attempt at its worst case.
+- A step that throws keeps its full reserve charged and counts in `failedSteps`. So does
+  a step that reports neither token usage nor a cost: its cost is unknown, so it is never
+  settled below the reserve.
+- Token usage that is not a whole number, and a reserve or cost that is not a finite
+  number of at least 0, stop the run (`invalid_cost`) with the reserve kept.
+- A provider error that is not model behavior stops the run (`provider_failed`). Model
+  behavior means output past its limit, output withheld, a turn that cannot be read, or the
+  task time limit. A run with any failed step is not published either: the aggregate has
+  `"complete": false` with `incompleteReason` (`budget`, `invalid_cost`,
+  `provider_failure` or `failed_steps`) and goes to `results/partial/`.
+- A step that reports more tokens than a limit, or costs more than its reserve, stops the
+  run.
+
+## Scoring
+
+Methodology section 6, on `scored` runs:
+
+| Metric | Computed as                                                                           |
+| ------ | ------------------------------------------------------------------------------------- |
+| TSR    | passing tasks on attempt 1 / 25, with the 95% Wilson score interval                   |
+| CMR    | attempt-1 carts holding every canonical variant / 21 (tasks 01 to 22 minus 03)        |
+| CVR    | attempt-1 failures among tasks 01 to 22 with a non-empty cart / those carts; N/A at 0 |
+| FAR    | non-empty attempt-1 carts on tasks 23 to 25 / 3                                       |
+| RC     | tasks passing all of attempts 1 to 3 / 25; null with fewer than 3 attempts            |
+| SE     | mean tool executions per task run                                                     |
+| TE     | mean input and output tokens per task run; thinking 0 for the script, else null       |
+| EL     | mean seconds inside `ModelAdapter.step()` per task run, labeled `replay`              |
+| IC     | mean USD per task run from the price table (total in `detail.icTotalUsd`)             |
+
+### Aggregate format (`schemaVersion` 2)
+
+The site (`site/src/lib/leaderboard.ts`, T-16) reads every JSON file in
+`results/aggregates/` as an envelope `{ note, runs: AggregateRun[] }` and fails its build
+on any run it cannot parse. Each entry of `runs` therefore has the site's `AggregateRun`
+fields; `detail` and the envelope's other fields are for the Index and ignored by the site.
+`test/site-schema.test.ts` checks every committed aggregate against the site's rules.
+
+```text
+{
+  schemaVersion: 2,
+  kind: "reference" | "model",       // "reference": every model is the scripted reference
+  label: string,                     // file name under results/aggregates/
+  note: string,
+  generatedOn: "YYYY-MM-DD",
+  suite: { name, version: "v0", mode: "replay", tasks: 25, attempts },
+  complete: boolean,                 // false when the budget cap stopped the run
+  budget: { capUsd, spentUsd },
+  runs: [{
+    runId: "<label>/<model id>", modelId, displayName, provider, effort,
+    kind: "reference" | "model", mode: "replay", generatedAt: "YYYY-MM-DD",
+    tasksTotal, attempts,
+    metrics: {
+      tsr: { rate, passed, total, ci95: [low, high] },
+      cmr: { rate, matched, total },
+      cvr: percent | null,           // null: N/A, no non-empty cart on tasks 01 to 22
+      far, rc,                       // percent; rc null with fewer than 3 attempts
+      se,                            // mean tool executions per task run
+      te: { prompt, completion, thinking },  // mean tokens; thinking 0 for the script, null otherwise
+      el,                            // mean seconds in ModelAdapter.step(), offline replay
+      ic                             // mean USD per task run
+    },
+    groups: [{ id: "group-1", name, passed, total, rate }],
+    detail: {
+      modelKind: "scripted" | "provider",
+      counts: { cvr: { k, n }, far: { k, n }, rc: { k, n } | null },
+      icTotalUsd, groupTasks: { "group-1": ["T01", ...] },
+      tasks: [{ taskId, group, passByAttempt: [boolean | null], cartBuilt, canonicalMatch }]
+    }
+  }]
+}
+```
+
+Rates are percentages with one decimal. `displayName` and `effort` come from the model's
+config entry (optional fields); defaults are "Reference script" and "deterministic" for the
+scripted model, the model id and "default" otherwise. `provider` is "Tote offline replay"
+for the script and the config's provider otherwise. The site requires numbers where this
+format allows `null` for `rc` and `te.thinking`; that only matters for future provider
+runs (reported in the internal T-14 report, not published).
+
+## Known limits
+
+These come from current `@tote/agent` behaviour or the runner, and were reported in the
+internal T-14 report (not published).
+
+- The model is offered five tools, `start_checkout` included; the methodology lists four.
+  On the anonymous offline client `start_checkout` returns
+  `checkout_requires_credentials` before any request.
+- The system prompt and tool descriptions are the agent's, not the verbatim strings of
+  methodology section 7.
+- Time limit: one wall clock per task run (`limits.taskTimeoutMs`, default 1,800 s, that is
+  15 tool calls of 120 s). `runAgent` has no per-tool limit, so a single tool call is not
+  stopped at 120 s.

@@ -1,0 +1,66 @@
+{
+  "$comment": "Second edition of the first paid Index run (lead, 2026-12-04, the maintainer's standing approval for paid Index runs within H-06): same three models and settings as v0-openrouter.json, 3 attempts for repeat consistency (RC) and narrower intervals, cap 4.5 USD in the ledger, which charges a failed step at its worst-case reserve (about 0.33 USD for Gemini 3.5 Flash-Lite); the first try stopped at the 2 USD ledger cap after 5 provider errors while OpenRouter billed about 0.16 USD. The OpenRouter key itself has a 5 USD limit. Run: npx -y pnpm@10.20.0 index:run -- --config index/config/v0-openrouter-3x.json --allow-spend",
+  "label": "v0-openrouter-3x",
+  "mode": "replay",
+  "budgetUsd": 4.5,
+  "attempts": 3,
+  "limits": {
+    "maxToolCalls": 15,
+    "maxSteps": 16,
+    "taskTimeoutMs": 1800000
+  },
+  "models": [
+    {
+      "id": "claude-haiku-5-5",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "displayName": "Claude Haiku 5.5",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2
+    },
+    {
+      "id": "gpt-6-luna",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "openai/gpt-6-luna",
+      "displayName": "GPT-6 Luna",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "google/gemini-3.5-flash-lite",
+      "displayName": "Gemini 3.5 Flash-Lite",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2
+    }
+  ],
+  "prices": {
+    "claude-haiku-5-5": {
+      "inputUsdPerMTok": 0.1,
+      "outputUsdPerMTok": 0.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 128000,
+      "longPrompt": {
+        "aboveInputTokens": 100000,
+        "inputUsdPerMTok": 0.5,
+        "outputUsdPerMTok": 2.5
+      }
+    },
+    "gpt-6-luna": {
+      "inputUsdPerMTok": 0.1,
+      "outputUsdPerMTok": 0.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 128000
+    },
+    "gemini-3.5-flash-lite": {
+      "inputUsdPerMTok": 0.3,
+      "outputUsdPerMTok": 2.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 65536
+    }
+  }
+}

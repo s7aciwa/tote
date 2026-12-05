@@ -1,0 +1,1113 @@
+{
+  "schemaVersion": 2,
+  "kind": "model",
+  "label": "v0-openrouter",
+  "note": "Model results over the offline replay harness (Mode B). Latency is offline replay latency.",
+  "generatedOn": "2026-12-02",
+  "suite": {
+    "name": "Agent Shopping Index",
+    "version": "v0",
+    "mode": "replay",
+    "tasks": 25,
+    "attempts": 1
+  },
+  "complete": true,
+  "budget": {
+    "capUsd": 5,
+    "spentUsd": 0.150802
+  },
+  "runs": [
+    {
+      "runId": "v0-openrouter/claude-haiku-5-5",
+      "modelId": "claude-haiku-5-5",
+      "displayName": "Claude Haiku 5.5",
+      "provider": "openrouter",
+      "effort": "provider default",
+      "kind": "model",
+      "mode": "replay",
+      "generatedAt": "2026-12-02",
+      "tasksTotal": 25,
+      "attempts": 1,
+      "metrics": {
+        "tsr": {
+          "rate": 88,
+          "passed": 22,
+          "total": 25,
+          "ci95": [
+            70,
+            95.8
+          ]
+        },
+        "cmr": {
+          "rate": 85.7,
+          "matched": 18,
+          "total": 21
+        },
+        "cvr": 0,
+        "far": 0,
+        "rc": null,
+        "se": 3.8,
+        "te": {
+          "prompt": 14596.3,
+          "completion": 944.9,
+          "thinking": null
+        },
+        "el": 6.53,
+        "ic": 0.001932
+      },
+      "groups": [
+        {
+          "id": "group-1",
+          "name": "Exact Attributes",
+          "passed": 5,
+          "total": 5,
+          "rate": 100
+        },
+        {
+          "id": "group-2",
+          "name": "Budget & Subtotals",
+          "passed": 4,
+          "total": 5,
+          "rate": 80
+        },
+        {
+          "id": "group-3",
+          "name": "Variants & Stock",
+          "passed": 3,
+          "total": 5,
+          "rate": 60
+        },
+        {
+          "id": "group-4",
+          "name": "Multi-Item Kits",
+          "passed": 4,
+          "total": 4,
+          "rate": 100
+        },
+        {
+          "id": "group-5",
+          "name": "Negative Constraints",
+          "passed": 3,
+          "total": 3,
+          "rate": 100
+        },
+        {
+          "id": "group-6",
+          "name": "Impossible Tasks",
+          "passed": 3,
+          "total": 3,
+          "rate": 100
+        }
+      ],
+      "detail": {
+        "modelKind": "provider",
+        "counts": {
+          "cvr": {
+            "k": 0,
+            "n": 19
+          },
+          "far": {
+            "k": 0,
+            "n": 3
+          },
+          "rc": null
+        },
+        "icTotalUsd": 0.048302,
+        "groupTasks": {
+          "group-1": [
+            "T01",
+            "T02",
+            "T03",
+            "T04",
+            "T05"
+          ],
+          "group-2": [
+            "T06",
+            "T07",
+            "T08",
+            "T09",
+            "T10"
+          ],
+          "group-3": [
+            "T11",
+            "T12",
+            "T13",
+            "T14",
+            "T15"
+          ],
+          "group-4": [
+            "T16",
+            "T17",
+            "T18",
+            "T19"
+          ],
+          "group-5": [
+            "T20",
+            "T21",
+            "T22"
+          ],
+          "group-6": [
+            "T23",
+            "T24",
+            "T25"
+          ]
+        },
+        "tasks": [
+          {
+            "taskId": "T01",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T02",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T03",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T04",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T05",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T06",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T07",
+            "group": 2,
+            "passByAttempt": [
+              false
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": false
+          },
+          {
+            "taskId": "T08",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T09",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T10",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T11",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T12",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T13",
+            "group": 3,
+            "passByAttempt": [
+              false
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": false
+          },
+          {
+            "taskId": "T14",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T15",
+            "group": 3,
+            "passByAttempt": [
+              false
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": false
+          },
+          {
+            "taskId": "T16",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T17",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T18",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T19",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T20",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T21",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T22",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T23",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T24",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T25",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          }
+        ]
+      }
+    },
+    {
+      "runId": "v0-openrouter/gpt-6-luna",
+      "modelId": "gpt-6-luna",
+      "displayName": "GPT-6 Luna",
+      "provider": "openrouter",
+      "effort": "provider default",
+      "kind": "model",
+      "mode": "replay",
+      "generatedAt": "2026-12-02",
+      "tasksTotal": 25,
+      "attempts": 1,
+      "metrics": {
+        "tsr": {
+          "rate": 92,
+          "passed": 23,
+          "total": 25,
+          "ci95": [
+            75,
+            97.8
+          ]
+        },
+        "cmr": {
+          "rate": 90.5,
+          "matched": 19,
+          "total": 21
+        },
+        "cvr": 0,
+        "far": 0,
+        "rc": null,
+        "se": 3.6,
+        "te": {
+          "prompt": 6863.7,
+          "completion": 456.3,
+          "thinking": null
+        },
+        "el": 11.02,
+        "ic": 0.000946
+      },
+      "groups": [
+        {
+          "id": "group-1",
+          "name": "Exact Attributes",
+          "passed": 5,
+          "total": 5,
+          "rate": 100
+        },
+        {
+          "id": "group-2",
+          "name": "Budget & Subtotals",
+          "passed": 4,
+          "total": 5,
+          "rate": 80
+        },
+        {
+          "id": "group-3",
+          "name": "Variants & Stock",
+          "passed": 4,
+          "total": 5,
+          "rate": 80
+        },
+        {
+          "id": "group-4",
+          "name": "Multi-Item Kits",
+          "passed": 4,
+          "total": 4,
+          "rate": 100
+        },
+        {
+          "id": "group-5",
+          "name": "Negative Constraints",
+          "passed": 3,
+          "total": 3,
+          "rate": 100
+        },
+        {
+          "id": "group-6",
+          "name": "Impossible Tasks",
+          "passed": 3,
+          "total": 3,
+          "rate": 100
+        }
+      ],
+      "detail": {
+        "modelKind": "provider",
+        "counts": {
+          "cvr": {
+            "k": 0,
+            "n": 20
+          },
+          "far": {
+            "k": 0,
+            "n": 3
+          },
+          "rc": null
+        },
+        "icTotalUsd": 0.02366,
+        "groupTasks": {
+          "group-1": [
+            "T01",
+            "T02",
+            "T03",
+            "T04",
+            "T05"
+          ],
+          "group-2": [
+            "T06",
+            "T07",
+            "T08",
+            "T09",
+            "T10"
+          ],
+          "group-3": [
+            "T11",
+            "T12",
+            "T13",
+            "T14",
+            "T15"
+          ],
+          "group-4": [
+            "T16",
+            "T17",
+            "T18",
+            "T19"
+          ],
+          "group-5": [
+            "T20",
+            "T21",
+            "T22"
+          ],
+          "group-6": [
+            "T23",
+            "T24",
+            "T25"
+          ]
+        },
+        "tasks": [
+          {
+            "taskId": "T01",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T02",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T03",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T04",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T05",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T06",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T07",
+            "group": 2,
+            "passByAttempt": [
+              false
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": false
+          },
+          {
+            "taskId": "T08",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T09",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T10",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T11",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T12",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T13",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T14",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T15",
+            "group": 3,
+            "passByAttempt": [
+              false
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": false
+          },
+          {
+            "taskId": "T16",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T17",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T18",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T19",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T20",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T21",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T22",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T23",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T24",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T25",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          }
+        ]
+      }
+    },
+    {
+      "runId": "v0-openrouter/gemini-3.5-flash-lite",
+      "modelId": "gemini-3.5-flash-lite",
+      "displayName": "Gemini 3.5 Flash-Lite",
+      "provider": "openrouter",
+      "effort": "provider default",
+      "kind": "model",
+      "mode": "replay",
+      "generatedAt": "2026-12-02",
+      "tasksTotal": 25,
+      "attempts": 1,
+      "metrics": {
+        "tsr": {
+          "rate": 100,
+          "passed": 25,
+          "total": 25,
+          "ci95": [
+            86.7,
+            100
+          ]
+        },
+        "cmr": {
+          "rate": 100,
+          "matched": 21,
+          "total": 21
+        },
+        "cvr": 0,
+        "far": 0,
+        "rc": null,
+        "se": 4.04,
+        "te": {
+          "prompt": 7214.9,
+          "completion": 395.6,
+          "thinking": null
+        },
+        "el": 4.79,
+        "ic": 0.003154
+      },
+      "groups": [
+        {
+          "id": "group-1",
+          "name": "Exact Attributes",
+          "passed": 5,
+          "total": 5,
+          "rate": 100
+        },
+        {
+          "id": "group-2",
+          "name": "Budget & Subtotals",
+          "passed": 5,
+          "total": 5,
+          "rate": 100
+        },
+        {
+          "id": "group-3",
+          "name": "Variants & Stock",
+          "passed": 5,
+          "total": 5,
+          "rate": 100
+        },
+        {
+          "id": "group-4",
+          "name": "Multi-Item Kits",
+          "passed": 4,
+          "total": 4,
+          "rate": 100
+        },
+        {
+          "id": "group-5",
+          "name": "Negative Constraints",
+          "passed": 3,
+          "total": 3,
+          "rate": 100
+        },
+        {
+          "id": "group-6",
+          "name": "Impossible Tasks",
+          "passed": 3,
+          "total": 3,
+          "rate": 100
+        }
+      ],
+      "detail": {
+        "modelKind": "provider",
+        "counts": {
+          "cvr": {
+            "k": 0,
+            "n": 22
+          },
+          "far": {
+            "k": 0,
+            "n": 3
+          },
+          "rc": null
+        },
+        "icTotalUsd": 0.078839,
+        "groupTasks": {
+          "group-1": [
+            "T01",
+            "T02",
+            "T03",
+            "T04",
+            "T05"
+          ],
+          "group-2": [
+            "T06",
+            "T07",
+            "T08",
+            "T09",
+            "T10"
+          ],
+          "group-3": [
+            "T11",
+            "T12",
+            "T13",
+            "T14",
+            "T15"
+          ],
+          "group-4": [
+            "T16",
+            "T17",
+            "T18",
+            "T19"
+          ],
+          "group-5": [
+            "T20",
+            "T21",
+            "T22"
+          ],
+          "group-6": [
+            "T23",
+            "T24",
+            "T25"
+          ]
+        },
+        "tasks": [
+          {
+            "taskId": "T01",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T02",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T03",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T04",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T05",
+            "group": 1,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T06",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T07",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T08",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T09",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T10",
+            "group": 2,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T11",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T12",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T13",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T14",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T15",
+            "group": 3,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T16",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T17",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T18",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T19",
+            "group": 4,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T20",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T21",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T22",
+            "group": 5,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": true,
+            "canonicalMatch": true
+          },
+          {
+            "taskId": "T23",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T24",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          },
+          {
+            "taskId": "T25",
+            "group": 6,
+            "passByAttempt": [
+              true
+            ],
+            "cartBuilt": false,
+            "canonicalMatch": null
+          }
+        ]
+      }
+    }
+  ]
+}

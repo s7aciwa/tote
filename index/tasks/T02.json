@@ -1,0 +1,39 @@
+{
+  "id": "T02",
+  "group": 1,
+  "title": "Fabric Material, Fit, and Color",
+  "store": "tote-apparel-dev.myshopify.com",
+  "prompt": "Find a men's crewneck t-shirt made of 100% organic cotton in size L, color black, quantity 1 and nothing else, and add it to my cart.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.gender",
+            "op": "eq",
+            "value": "Men"
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "100% Organic Cotton"
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "L"
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Black"
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/103"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/103"]
+}

@@ -1,0 +1,64 @@
+{
+  "name": "tote-mcp",
+  "version": "0.1.0",
+  "description": "MCP server exposing the Tote tools.",
+  "keywords": [
+    "shopify",
+    "ucp",
+    "shopping",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "homepage": "https://github.com/s7aciwa/tote#readme",
+  "bugs": {
+    "url": "https://github.com/s7aciwa/tote/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/s7aciwa/tote.git",
+    "directory": "packages/mcp"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "bin": {
+    "tote-mcp": "./bin/tote-mcp.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "tote-mcp": "node bin/tote-mcp.js",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "node --run build",
+    "prepublishOnly": "node ../../scripts/require-pnpm.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@tote/agent": "workspace:tote-agent-loop@*",
+    "@tote/core": "workspace:tote-agent-core@*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "bin": {
+      "tote-mcp": "./dist/bin.js"
+    }
+  }
+}

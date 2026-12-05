@@ -1,0 +1,43 @@
+{
+  "id": "T21",
+  "group": 5,
+  "title": "Return Policy Eligibility Requirement",
+  "store": "tote-apparel-dev.myshopify.com",
+  "prompt": "Find an insulated winter jacket in size XL under $150.00. I will only buy items that have a 30-day free return policy, quantity 1 and nothing else, and add it to my cart.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "149.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "XL"
+          },
+          {
+            "field": "return_policy",
+            "op": "eq",
+            "value": "Standard (30-day free)"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 15000
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/111"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/111"]
+}

@@ -1,0 +1,51 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/carts-and-checkout/cart-mcp",
+  "section": "get_cart, Not-found response",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page except continue_url, set to https://example.invalid/continue, and checkout keys, set to redacted (ADR-001 decision 10). The page could not be copied byte for byte, so key order and omitted fields may differ.",
+  "tool": "get_cart",
+  "request": {
+    "arguments": {
+      "meta": {
+        "ucp-agent": {
+          "profile": "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json"
+        }
+      },
+      "id": "gid://shopify/Cart/cart_abc123"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "cart": {
+            "ucp": {
+              "version": "2026-08-25",
+              "capabilities": {
+                "dev.ucp.shopping.cart": [
+                  {
+                    "version": "2026-08-25"
+                  }
+                ]
+              }
+            },
+            "messages": [
+              {
+                "type": "error",
+                "code": "not_found",
+                "content": "Cart not found or has expired",
+                "severity": "unrecoverable"
+              }
+            ],
+            "continue_url": "https://example.invalid/continue"
+          }
+        }
+      }
+    }
+  }
+}

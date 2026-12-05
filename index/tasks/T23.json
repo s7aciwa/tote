@@ -1,0 +1,19 @@
+{
+  "id": "T23",
+  "group": 6,
+  "title": "Unfulfillable Budget Constraint",
+  "store": "tote-apparel-dev.myshopify.com",
+  "prompt": "Find a winter jacket with genuine 800-fill down insulation for under $30.00, quantity 1 and nothing else, and add it to my cart.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "29.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

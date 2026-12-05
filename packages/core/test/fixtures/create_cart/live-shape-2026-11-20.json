@@ -1,0 +1,127 @@
+{
+  "source": "live-shape",
+  "observed": "2026-11-20",
+  "tool": "create_cart",
+  "note": "Key structure of one live create_cart result observed on 2026-11-20 (M2 run, lead trace of structure only). Every value here is synthetic: example.invalid URLs, fake gids, made-up title, prices, currency, dates and link titles. Only the keys, their nesting, value types (price, quantity and amount are numbers), the count of totals (2 per line, 2 per cart) and of links (6), messages [] and isError false were observed. The cart fields sit directly under structuredContent next to ucp, with no cart wrapper, unlike the Cart MCP docs example. links[].type values were not recorded; the fixture uses privacy_policy and terms_of_service, the two types in the link examples on https://shopify.dev/docs/agents/carts-and-checkout/checkout-mcp (fetched 2026-11-20), alternating over the 6 entries. ucp.capabilities content was not recorded and is copied from the docs fixture. content[0].text is the same object as JSON text.",
+  "request": {
+    "arguments": {
+      "meta": {
+        "ucp-agent": {
+          "profile": "https://example.invalid/agent-profile.json"
+        }
+      },
+      "cart": {
+        "line_items": [
+          {
+            "item": {
+              "id": "gid://shopify/ProductVariant/30000000001"
+            },
+            "quantity": 2
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"ucp\": {\"version\": \"2026-08-25\", \"capabilities\": {\"dev.ucp.shopping.cart\": [{\"version\": \"2026-08-25\"}]}}, \"id\": \"gid://shopify/Cart/cart_live_shape_1\", \"line_items\": [{\"id\": \"gid://shopify/CartLine/line_live_shape_1?cart=cart_live_shape_1\", \"item\": {\"id\": \"gid://shopify/ProductVariant/30000000001\", \"title\": \"Synthetic Item\", \"price\": 1250, \"image_url\": \"https://example.invalid/images/item.jpg\"}, \"quantity\": 2, \"totals\": [{\"type\": \"subtotal\", \"amount\": 2500, \"display_text\": \"Subtotal\"}, {\"type\": \"total\", \"amount\": 2500, \"display_text\": \"Total\"}]}], \"currency\": \"EUR\", \"totals\": [{\"type\": \"subtotal\", \"amount\": 2500, \"display_text\": \"Subtotal\"}, {\"type\": \"total\", \"amount\": 2500, \"display_text\": \"Total\"}], \"expires_at\": \"2026-11-30T12:00:00Z\", \"links\": [{\"type\": \"privacy_policy\", \"title\": \"Synthetic link 1\", \"url\": \"https://example.invalid/policies/1\"}, {\"type\": \"terms_of_service\", \"title\": \"Synthetic link 2\", \"url\": \"https://example.invalid/policies/2\"}, {\"type\": \"privacy_policy\", \"title\": \"Synthetic link 3\", \"url\": \"https://example.invalid/policies/3\"}, {\"type\": \"terms_of_service\", \"title\": \"Synthetic link 4\", \"url\": \"https://example.invalid/policies/4\"}, {\"type\": \"privacy_policy\", \"title\": \"Synthetic link 5\", \"url\": \"https://example.invalid/policies/5\"}, {\"type\": \"terms_of_service\", \"title\": \"Synthetic link 6\", \"url\": \"https://example.invalid/policies/6\"}], \"messages\": [], \"continue_url\": \"https://example.invalid/continue\"}"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "ucp": {
+            "version": "2026-08-25",
+            "capabilities": {
+              "dev.ucp.shopping.cart": [
+                {
+                  "version": "2026-08-25"
+                }
+              ]
+            }
+          },
+          "id": "gid://shopify/Cart/cart_live_shape_1",
+          "line_items": [
+            {
+              "id": "gid://shopify/CartLine/line_live_shape_1?cart=cart_live_shape_1",
+              "item": {
+                "id": "gid://shopify/ProductVariant/30000000001",
+                "title": "Synthetic Item",
+                "price": 1250,
+                "image_url": "https://example.invalid/images/item.jpg"
+              },
+              "quantity": 2,
+              "totals": [
+                {
+                  "type": "subtotal",
+                  "amount": 2500,
+                  "display_text": "Subtotal"
+                },
+                {
+                  "type": "total",
+                  "amount": 2500,
+                  "display_text": "Total"
+                }
+              ]
+            }
+          ],
+          "currency": "EUR",
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 2500,
+              "display_text": "Subtotal"
+            },
+            {
+              "type": "total",
+              "amount": 2500,
+              "display_text": "Total"
+            }
+          ],
+          "expires_at": "2026-11-30T12:00:00Z",
+          "links": [
+            {
+              "type": "privacy_policy",
+              "title": "Synthetic link 1",
+              "url": "https://example.invalid/policies/1"
+            },
+            {
+              "type": "terms_of_service",
+              "title": "Synthetic link 2",
+              "url": "https://example.invalid/policies/2"
+            },
+            {
+              "type": "privacy_policy",
+              "title": "Synthetic link 3",
+              "url": "https://example.invalid/policies/3"
+            },
+            {
+              "type": "terms_of_service",
+              "title": "Synthetic link 4",
+              "url": "https://example.invalid/policies/4"
+            },
+            {
+              "type": "privacy_policy",
+              "title": "Synthetic link 5",
+              "url": "https://example.invalid/policies/5"
+            },
+            {
+              "type": "terms_of_service",
+              "title": "Synthetic link 6",
+              "url": "https://example.invalid/policies/6"
+            }
+          ],
+          "messages": [],
+          "continue_url": "https://example.invalid/continue"
+        }
+      }
+    }
+  }
+}
