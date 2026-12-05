@@ -1,0 +1,58 @@
+{
+  "id": "T19",
+  "group": 4,
+  "title": "Outdoor Hydration Bundle",
+  "store": "tote-outdoors-dev.myshopify.com",
+  "prompt": "Add a 32oz stainless steel bottle with chug cap and a bottle cleaning brush under $42.00 total, quantity 1 each and nothing else.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "41.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.capacity",
+            "op": "eq",
+            "value": "32oz"
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "Stainless Steel"
+          },
+          {
+            "field": "options.Cap",
+            "op": "eq",
+            "value": "Standard Chug Lid"
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Long Handle Bottle Cleaning Brush"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 4200
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/507", "gid://shopify/ProductVariant/509"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/507", "gid://shopify/ProductVariant/509"]
+}

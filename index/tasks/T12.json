@@ -1,0 +1,36 @@
+{
+  "id": "T12",
+  "group": 3,
+  "title": "Low Inventory Single-Unit Order",
+  "store": "tote-outdoors-dev.myshopify.com",
+  "prompt": "Add the cork yoga block to my cart, quantity 1 and nothing else.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Sustainable Cork Yoga Block"
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "Natural Cork"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "eq",
+        "value": 1600
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/504"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/504"]
+}

@@ -1,0 +1,90 @@
+---
+import { SITE_CONFIG } from "../config/site";
+import { withBase } from "../lib/url";
+
+interface Props {
+  /** "" on the landing page, "/" (or base) elsewhere, so section links resolve to the landing page. */
+  home: string;
+}
+
+const { home } = Astro.props;
+const year = new Date().getUTCFullYear();
+---
+
+<div class="grid">
+  <div class="span-4 stack-4">
+    <a class="nav__logo" href={home === "" ? "#top" : withBase("/")}>
+      <span class="mark" data-mark="ring" aria-hidden="true"></span>
+      {SITE_CONFIG.productName}
+    </a>
+    <p class="footer__lede">A shopping agent that never pays.</p>
+  </div>
+  <div class="span-2 footer__col">
+    <h3>Product</h3>
+    <ul>
+      <li>
+        <a href={`${home}#install`}>Install</a>
+      </li>
+      <li>
+        <a href={`${home}#verdicts`}>Verdicts</a>
+      </li>
+      <li>
+        <a href={`${home}#hosts`}>Hosts</a>
+      </li>
+    </ul>
+  </div>
+  <div class="span-2 footer__col">
+    <h3>Docs</h3>
+    <ul>
+      <li>
+        <a href={withBase("/docs/")}>All docs</a>
+      </li>
+      <li>
+        <a href={withBase("/docs/packages/cli/")}>CLI</a>
+      </li>
+      <li>
+        <a href={withBase("/docs/packages/mcp/")}>MCP server</a>
+      </li>
+      <li>
+        <a href={SITE_CONFIG.repoUrl} rel="noopener noreferrer">
+          GitHub
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div class="span-2 footer__col">
+    <h3>Index</h3>
+    <ul>
+      <li>
+        <a href={withBase("/leaderboard/")}>Results</a>
+      </li>
+      <li>
+        <a href={withBase("/methodology/")}>Methodology</a>
+      </li>
+    </ul>
+  </div>
+  <div class="span-2 footer__col">
+    <h3>Safety</h3>
+    <ul>
+      <li>
+        <a href={`${home}#checkout`}>Checkout</a>
+      </li>
+      <li>
+        <a href={withBase("/docs/overview/#safety")}>Rules</a>
+      </li>
+    </ul>
+  </div>
+</div>
+<div class="footer__legal">
+  <span>
+    &copy; {year} {SITE_CONFIG.productName}, MIT license.
+  </span>
+  <span>
+    Independent open-source project. Not affiliated with
+    <a href={SITE_CONFIG.shopifyUrl} rel="noopener noreferrer">
+      Shopify
+    </a>
+    and not sponsored or endorsed by it.
+  </span>
+  <span>Product names and logos are trademarks of their owners.</span>
+</div>

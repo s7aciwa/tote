@@ -1,0 +1,107 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/carts-and-checkout/checkout-mcp",
+  "section": "get_checkout",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page except continue_url, set to https://example.invalid/continue, and checkout keys, set to redacted (ADR-001 decision 10). The page could not be copied byte for byte, so key order and omitted fields may differ. Line items and totals are taken from the create_checkout example on the same page.",
+  "tool": "get_checkout",
+  "request": {
+    "arguments": {
+      "meta": {
+        "ucp-agent": {
+          "profile": "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json"
+        }
+      },
+      "id": "gid://shopify/Checkout/abc123?key=redacted"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "ucp": {
+            "version": "2026-08-25",
+            "capabilities": {
+              "dev.ucp.shopping.checkout": [
+                {
+                  "version": "2026-08-25"
+                }
+              ],
+              "dev.ucp.shopping.fulfillment": [
+                {
+                  "version": "2026-08-25"
+                }
+              ]
+            }
+          },
+          "id": "gid://shopify/Checkout/abc123?key=redacted",
+          "status": "incomplete",
+          "currency": "USD",
+          "line_items": [
+            {
+              "id": "gid://shopify/CartLine/li_1?cart=abc123",
+              "item": {
+                "id": "gid://shopify/ProductVariant/12345678901",
+                "title": "Organic Cotton Sweater",
+                "price": 8900
+              },
+              "quantity": 2,
+              "totals": [
+                {
+                  "type": "subtotal",
+                  "amount": 17800,
+                  "display_text": "Subtotal"
+                },
+                {
+                  "type": "items_discount",
+                  "amount": 0,
+                  "display_text": "Discount"
+                },
+                {
+                  "type": "total",
+                  "amount": 17800,
+                  "display_text": "Total"
+                }
+              ]
+            }
+          ],
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 17800,
+              "display_text": "Subtotal"
+            },
+            {
+              "type": "fulfillment",
+              "amount": 500,
+              "display_text": "Shipping"
+            },
+            {
+              "type": "tax",
+              "amount": 1466,
+              "display_text": "Tax"
+            },
+            {
+              "type": "total",
+              "amount": 19766,
+              "display_text": "Total"
+            }
+          ],
+          "messages": [
+            {
+              "type": "warning",
+              "code": "missing_shipping_address",
+              "content": "Shipping address is required",
+              "path": "$.fulfillment"
+            }
+          ],
+          "continue_url": "https://example.invalid/continue"
+        }
+      }
+    }
+  }
+}

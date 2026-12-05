@@ -1,0 +1,28 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  source: string;
+  code: string;
+}
+
+const { id, label, source, code } = Astro.props;
+---
+
+<div class="code-snippet">
+  <div class="snippet-bar">
+    <div>
+      <span class="snippet-title">{label}</span>
+      <span class="snippet-source"> ({source})</span>
+    </div>
+    <button
+      type="button"
+      class="copy-btn"
+      data-copy-target={id}
+      aria-label={`Copy ${label} command`}
+    >
+      Copy
+    </button>
+  </div>
+  <pre tabindex="0"><code id={id}>{code}</code></pre>
+</div>

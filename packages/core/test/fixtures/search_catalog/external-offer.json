@@ -1,0 +1,99 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/catalog/global-catalog-extension",
+  "section": "External variant differences",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). The product object is the example in the section \"External variant differences\", with every field the example has; key order may differ. The search envelope around it (jsonrpc, id, result.structuredContent.products) is added from the search_catalog response on https://shopify.dev/docs/agents/catalog/global-catalog. request.arguments.catalog is the \"Selecting sources\" example on the cited page (query, sources, filters.ships_to.country). request.arguments.meta is not on the cited page: it is copied from the Global Catalog tools/call examples, which is where the other catalog fixtures take it from.",
+  "tool": "search_catalog",
+  "request": {
+    "arguments": {
+      "meta": {
+        "ucp-agent": {
+          "profile": "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json"
+        }
+      },
+      "catalog": {
+        "query": "linen throw pillow",
+        "sources": ["shopify", "external"],
+        "filters": {
+          "ships_to": {
+            "country": "US"
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "products": [
+            {
+              "id": "gid://shopify/p/3kQx9Lm2Vb7Rt",
+              "title": "Oversized Linen Throw Pillow",
+              "description": {
+                "plain": "Stonewashed European linen pillow cover with hidden zipper."
+              },
+              "media": [
+                {
+                  "type": "image",
+                  "url": "https://cdn.shopify.com/catalog/ext/2a9f1c7e/a1.jpg",
+                  "alt_text": "Oversized Linen Throw Pillow"
+                }
+              ],
+              "price_range": {
+                "min": {
+                  "amount": 4800,
+                  "currency": "USD"
+                },
+                "max": {
+                  "amount": 4800,
+                  "currency": "USD"
+                }
+              },
+              "variants": [
+                {
+                  "id": "gid://catalog/ExternalVariant/8c41d2b0",
+                  "title": "Oatmeal / 24x24",
+                  "url": "https://www.example-linen.com/products/oversized-linen-throw-pillow?variant=oatmeal-24",
+                  "source": "external",
+                  "price": {
+                    "amount": 4800,
+                    "currency": "USD"
+                  },
+                  "condition": ["new"],
+                  "eligible": {
+                    "native_checkout": false
+                  },
+                  "availability": {
+                    "available": true
+                  },
+                  "options": [
+                    {
+                      "name": "Color",
+                      "label": "Oatmeal"
+                    },
+                    {
+                      "name": "Size",
+                      "label": "24x24"
+                    }
+                  ],
+                  "seller": {
+                    "id": "gid://catalog/ExternalMerchant/5e0b77",
+                    "name": "Example Linen Co.",
+                    "url": "https://www.example-linen.com",
+                    "domain": "example-linen.com"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,957 @@
+/*
+  The tote web page (T-22). The same product as the site (site/, T-20): its palette, fonts,
+  radius set (data-radius="sharp") and pill buttons (data-buttons="pill"), copied as plain
+  tokens here because the page loads nothing but its own files (CSP default-src 'self').
+  Dark follows the system and takes the site's inverse palette.
+*/
+
+/* Fonts: the site's self-hosted files, SIL Open Font License 1.1 (texts in fonts/). */
+@font-face {
+  font-family: "Urbanist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/urbanist-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/dm-mono-latin-400-normal.woff2") format("woff2");
+}
+
+/* Tokens ---------------------------------------------------------------------------------- */
+:root {
+  color-scheme: light dark;
+
+  /* the site's palette (BaseLayout.astro --p-*) */
+  --bg: #ffffff;
+  --surface: #f4f4f2;
+  --ink: #1f2b4d;
+  --muted: #646b81;
+  --accent: #f7941d;
+  --accent-text: #a85c00;
+  --action: #f7941d;
+  --action-ink: #1f2b4d;
+  --error: #b42318;
+  --line: color-mix(in oklab, var(--ink) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--ink) 20%, transparent);
+  --tint: color-mix(in oklab, var(--ink) 6%, var(--bg));
+  --tint-strong: color-mix(in oklab, var(--ink) 12%, var(--bg));
+  --shadow: 0 1px 2px rgb(31 43 77 / 0.06);
+  --shadow-lift: 0 18px 36px -24px rgb(31 43 77 / 0.45);
+
+  /* constraint marks, as in the site's tote web window */
+  --met-bg: #dcefe1;
+  --met-ink: #17442a;
+  --unmet-bg: #f8dcd6;
+  --unmet-ink: #7a1f12;
+  --unknown-bg: #f6ebcc;
+  --unknown-ink: #5c4300;
+  --deferred-bg: #e6e9f1;
+  --deferred-ink: #2c3757;
+
+  /* fonts */
+  --font-text: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+
+  /* spacing: the site's 4/8 scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* type: the site's scale */
+  --t-label: 13px;
+  --t-small: 14px;
+  --t-body: 16px;
+  --t-lead: 18px;
+  --t-card: 18px;
+  --t-h3: 24px;
+
+  /* radius: the site's "sharp" set, pill buttons */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-btn: 999px;
+
+  /* controls and motion */
+  --btn-h: 44px;
+  --btn-h-sm: 36px;
+  --gut: 24px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 180ms;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gut: 48px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* the site's inverse palette (--p-inv-*) */
+    --bg: #05070a;
+    --surface: #111417;
+    --ink: #ffffff;
+    --muted: #939597;
+    --accent-text: #f7941d;
+    --error: #ff8f85;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-lift: 0 18px 36px -20px rgb(0 0 0 / 0.8);
+    --met-bg: #12261a;
+    --met-ink: #8fdca6;
+    --unmet-bg: #2e1410;
+    --unmet-ink: #ffa497;
+    --unknown-bg: #2a220b;
+    --unknown-ink: #e8c968;
+    --deferred-bg: #181d2b;
+    --deferred-ink: #b9c3e0;
+  }
+}
+
+/* Base ------------------------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t-body) / 1.55 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  /* the orange is 2.2:1 on white, so the ring takes the ink (the site does the same) */
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gut), 1120px);
+  margin-inline: auto;
+  padding-block: var(--s-5) var(--s-7);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Header ---------------------------------------------------------------------------------- */
+.top {
+  display: grid;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+
+.top__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font: var(--display-weight) 22px / 1 var(--font-text);
+  letter-spacing: -0.02em;
+}
+
+/* the site's ring mark, drawn with a gradient: the CSP allows no data: images */
+.mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 44%, var(--accent) 45%);
+}
+
+.lead {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Tabs: a segmented pill, as in the site's tote web window ------------------------------- */
+.tabs {
+  display: inline-flex;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border-radius: var(--r-btn);
+  background: var(--tint);
+}
+
+.tab {
+  height: var(--btn-h-sm);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: var(--muted);
+  font: 500 var(--t-small) / 1 var(--font-text);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+/* Buttons: the site's pill pair ----------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: var(--btn-h);
+  padding: 0 var(--s-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-btn);
+  font: 500 var(--t-body) / 1 var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.btn--primary {
+  background: var(--action);
+  color: var(--action-ink);
+}
+
+.btn--primary:hover {
+  background: color-mix(in oklab, var(--action) 86%, var(--ink));
+}
+
+/* the pill look's chevron after the primary label, drawn with borders (no data: images) */
+.btn--primary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-top: 1.6px solid currentColor;
+  border-right: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--dur) var(--ease);
+}
+
+.btn--secondary {
+  background: var(--tint-strong);
+  color: var(--ink);
+}
+
+.btn--secondary:hover {
+  background: color-mix(in oklab, var(--ink) 18%, var(--bg));
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover:not(:disabled)::after {
+    transform: translateX(3px) rotate(45deg);
+  }
+}
+
+/* Forms ----------------------------------------------------------------------------------- */
+.panel {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.label {
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+input,
+textarea {
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+input {
+  height: var(--btn-h);
+  padding: 0 var(--s-3);
+}
+
+textarea {
+  width: 100%;
+  padding: var(--s-3);
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+input:hover,
+textarea:hover {
+  border-color: color-mix(in oklab, var(--ink) 35%, transparent);
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+.search-row {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.search-row input {
+  flex: 1;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.filters input {
+  width: 5.5rem;
+  height: var(--btn-h-sm);
+  font-size: var(--t-small);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.form-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 479px) {
+  .search-row {
+    flex-direction: column;
+  }
+
+  .search-row .btn,
+  .form-foot .btn {
+    width: 100%;
+  }
+}
+
+/* Status lines ---------------------------------------------------------------------------- */
+.status {
+  margin-top: var(--s-5);
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.status:empty {
+  display: none;
+}
+
+.error {
+  margin-top: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid color-mix(in oklab, var(--error) 35%, transparent);
+  border-radius: var(--r-md);
+  background: color-mix(in oklab, var(--error) 7%, var(--bg));
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--tint);
+}
+
+/* Product cards: the site's card on the sharp radius set ---------------------------------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s-4);
+  margin: var(--s-4) 0;
+}
+
+@media (min-width: 1024px) {
+  .cards {
+    gap: var(--s-5);
+  }
+}
+
+.card,
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  overflow: clip;
+}
+
+.card {
+  overflow-wrap: anywhere;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-2px);
+  }
+
+  .card:hover .card-media img {
+    transform: scale(1.03);
+  }
+}
+
+.card-media {
+  aspect-ratio: 1;
+  overflow: clip;
+  background: var(--surface);
+}
+
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform 400ms var(--ease);
+}
+
+@media (prefers-color-scheme: dark) {
+  .card-media {
+    background: #f4f4f2;
+  }
+}
+
+.no-image {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #646b81;
+  font-size: var(--t-small);
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-4);
+}
+
+.card .title {
+  font-size: var(--t-body);
+  font-weight: 560;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.card .price {
+  font-size: var(--t-card);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.card .seller,
+.card .rating {
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.card .description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: color-mix(in oklab, var(--ink) 84%, var(--bg));
+  font-size: var(--t-small);
+}
+
+.card .verdict {
+  margin-top: var(--s-2);
+  font: 400 var(--t-label) / 1.4 var(--font-mono);
+}
+
+.card .marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin-top: var(--s-1);
+  padding: 0;
+  list-style: none;
+}
+
+.marks li {
+  padding: 3px var(--s-2);
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  font: 400 12px / 1.4 var(--font-mono);
+}
+
+.marks .met {
+  background: var(--met-bg);
+  color: var(--met-ink);
+}
+
+.marks .unmet {
+  background: var(--unmet-bg);
+  color: var(--unmet-ink);
+  font-weight: 600;
+}
+
+.marks .unknown {
+  background: var(--unknown-bg);
+  color: var(--unknown-ink);
+}
+
+.marks .deferred {
+  background: var(--deferred-bg);
+  color: var(--deferred-ink);
+}
+
+.offer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  margin-top: auto;
+  padding-top: var(--s-3);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.offer-link::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-top: 1.6px solid currentColor;
+  border-right: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--dur) var(--ease);
+}
+
+.offer-link:hover {
+  color: var(--accent-text);
+}
+
+.offer-link:hover::after {
+  transform: translateX(2px) rotate(45deg);
+}
+
+/* the placeholder cards while a search loads */
+.skeleton {
+  box-shadow: none;
+}
+
+.skeleton-media {
+  aspect-ratio: 1;
+  background: var(--surface);
+}
+
+.skeleton-line {
+  height: 12px;
+  margin: var(--s-4) var(--s-4) 0;
+  border-radius: var(--r-sm);
+  background: var(--tint-strong);
+}
+
+.skeleton-line:last-child {
+  width: 55%;
+  margin-bottom: var(--s-5);
+}
+
+.skeleton > * {
+  animation: pulse 1.4s var(--ease) infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.more {
+  display: flex;
+  margin: var(--s-5) auto 0;
+}
+
+/* Ask: progress, answer, constraints, handoff --------------------------------------------- */
+.section-title {
+  margin: var(--s-6) 0 var(--s-3);
+  font-size: var(--t-small);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.steps {
+  display: grid;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+  font: 400 var(--t-small) / 1.5 var(--font-mono);
+  color: var(--muted);
+}
+
+.step {
+  position: relative;
+  padding-left: var(--s-5);
+  overflow-wrap: anywhere;
+}
+
+.step::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.steps .step:last-child {
+  color: var(--ink);
+}
+
+.steps .step:last-child::before {
+  background: var(--accent);
+}
+
+.is-running .step:last-child::before {
+  animation: pulse 0.9s var(--ease) infinite alternate;
+}
+
+.answer {
+  padding: var(--s-4) var(--s-5);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--t-lead);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 6px var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--tint);
+  font: 400 var(--t-label) / 1.4 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.notes {
+  display: grid;
+  gap: var(--s-1);
+  padding-left: var(--s-5);
+  color: var(--muted);
+}
+
+.handoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin: var(--s-3) 0;
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.handoff .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* Add to cart on a Browse card (T-25) ---------------------------------------------------- */
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.add-label {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--s-1);
+  font-size: var(--t-label);
+  color: var(--muted);
+}
+
+.add-select {
+  min-width: 0;
+  height: var(--btn-h-sm);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t-small) / 1.2 var(--font-text);
+}
+
+.add-none {
+  margin: 0;
+  font-size: var(--t-small);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  height: var(--btn-h-sm);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-btn);
+}
+
+.step-btn {
+  width: var(--btn-h-sm);
+  height: 100%;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: var(--ink);
+  font: 500 var(--t-body) / 1 var(--font-text);
+  cursor: pointer;
+}
+
+.step-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.step-value {
+  min-width: 2ch;
+  text-align: center;
+  font: 400 var(--t-small) / 1 var(--font-mono);
+}
+
+.add-btn {
+  height: var(--btn-h-sm);
+  padding: 0 var(--s-4);
+  font-size: var(--t-small);
+}
+
+/* The Browse cart panel: sticks to the bottom while the cards scroll ---------------------- */
+.cart {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin-top: var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+
+.cart .section-title {
+  margin-top: 0;
+}
+
+.cart-summary {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.cart-shop {
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.cart-seller {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+
+.cart-lines {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--t-small);
+}
+
+.cart-name {
+  flex: 1 1 16ch;
+  overflow-wrap: anywhere;
+}
+
+.cart-qty {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.btn-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: 500 var(--t-small) / 1.4 var(--font-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.cart-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.cart-subtotal {
+  margin: 0;
+  font: 400 var(--t-small) / 1.4 var(--font-mono);
+}
+
+.cart-shop .error {
+  margin: var(--s-2) 0 0;
+}
+
+/* Reduced motion: no movement, no pulsing ------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .card:hover,
+  .card:hover .card-media img,
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+
+  .btn--primary:hover:not(:disabled)::after,
+  .offer-link:hover::after {
+    transform: rotate(45deg);
+  }
+}

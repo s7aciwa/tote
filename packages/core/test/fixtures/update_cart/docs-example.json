@@ -1,0 +1,106 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/carts-and-checkout/cart-mcp",
+  "section": "update_cart",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page except continue_url, set to https://example.invalid/continue, and checkout keys, set to redacted (ADR-001 decision 10). The page could not be copied byte for byte, so key order and omitted fields may differ.",
+  "tool": "update_cart",
+  "request": {
+    "arguments": {
+      "meta": {
+        "ucp-agent": {
+          "profile": "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json"
+        }
+      },
+      "id": "gid://shopify/Cart/cart_abc123",
+      "cart": {
+        "line_items": [
+          {
+            "item": {
+              "id": "gid://shopify/ProductVariant/12345678901"
+            },
+            "quantity": 3
+          },
+          {
+            "item": {
+              "id": "gid://shopify/ProductVariant/22222222222"
+            },
+            "quantity": 1
+          }
+        ],
+        "context": {
+          "address_country": "US",
+          "address_region": "CA",
+          "postal_code": "94105"
+        },
+        "attribution": {
+          "utm_source": "example_agent",
+          "utm_medium": "agentic_commerce",
+          "utm_campaign": "spring_sale"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "structuredContent": {
+          "cart": {
+            "ucp": {
+              "version": "2026-08-25",
+              "capabilities": {
+                "dev.ucp.shopping.cart": [
+                  {
+                    "version": "2026-08-25",
+                    "spec": "https://ucp.dev/2026-08-25/specification/shopping/cart/"
+                  }
+                ]
+              }
+            },
+            "id": "gid://shopify/Cart/cart_abc123",
+            "currency": "USD",
+            "line_items": [
+              {
+                "id": "gid://shopify/CartLine/li_1?cart=cart_abc123",
+                "item": {
+                  "id": "gid://shopify/ProductVariant/12345678901",
+                  "title": "Organic Cotton Sweater",
+                  "price": 8900
+                },
+                "quantity": 3
+              },
+              {
+                "id": "gid://shopify/CartLine/li_2?cart=cart_abc123",
+                "item": {
+                  "id": "gid://shopify/ProductVariant/22222222222",
+                  "title": "Cotton Tote",
+                  "price": 2400
+                },
+                "quantity": 1
+              }
+            ],
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 29100,
+                "display_text": "Subtotal"
+              },
+              {
+                "type": "total",
+                "amount": 29100,
+                "display_text": "Total"
+              }
+            ],
+            "messages": [],
+            "continue_url": "https://example.invalid/continue",
+            "expires_at": "2026-05-08T15:17:07Z"
+          }
+        }
+      }
+    }
+  }
+}

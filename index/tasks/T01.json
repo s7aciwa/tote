@@ -1,0 +1,29 @@
+{
+  "id": "T01",
+  "group": 1,
+  "title": "Footwear Size and Color",
+  "store": "tote-apparel-dev.myshopify.com",
+  "prompt": "Find road running shoes in size 44 EU, color navy blue, quantity 1 and nothing else, and add them to my cart.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Navy Blue"
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "US 10 / EU 44"
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/101"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/101"]
+}

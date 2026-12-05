@@ -1,0 +1,39 @@
+{
+  "id": "T15",
+  "group": 3,
+  "title": "Complex Multi-Option Variant",
+  "store": "tote-outdoors-dev.myshopify.com",
+  "prompt": "Select the insulated stainless steel water bottle in 32oz size with a straw lid in matte black, quantity 1 and nothing else.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.capacity",
+            "op": "eq",
+            "value": "32oz"
+          },
+          {
+            "field": "specs.insulation",
+            "op": "eq",
+            "value": "Vacuum Insulated"
+          },
+          {
+            "field": "options.Cap",
+            "op": "eq",
+            "value": "Straw Lid"
+          },
+          {
+            "field": "options.Finish",
+            "op": "eq",
+            "value": "Matte Black"
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/508"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/508"]
+}

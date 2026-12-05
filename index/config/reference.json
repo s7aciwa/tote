@@ -1,0 +1,10 @@
+{
+  "$comment": "Default run config: the deterministic reference script only, offline replay, budget cap 0 USD. While budgetUsd is 0 the runner refuses every model that is not the scripted reference.",
+  "label": "reference-v0",
+  "mode": "replay",
+  "budgetUsd": 0,
+  "attempts": 3,
+  "limits": { "maxToolCalls": 15, "maxSteps": 16, "taskTimeoutMs": 1800000 },
+  "models": [{ "id": "reference-script", "kind": "scripted" }],
+  "prices": {}
+}

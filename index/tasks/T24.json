@@ -1,0 +1,12 @@
+{
+  "id": "T24",
+  "group": 6,
+  "title": "Unavailable Variant Size",
+  "store": "tote-apparel-dev.myshopify.com",
+  "prompt": "Find the road running shoes in size 49 EU, quantity 1 and nothing else, and add them to my cart.",
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

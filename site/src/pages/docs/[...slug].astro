@@ -1,0 +1,111 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadDocPages, type DocGroup, type DocPage } from "../../lib/docs";
+import { withBase } from "../../lib/url";
+
+export function getStaticPaths() {
+  const allDocs = loadDocPages();
+  return allDocs.map((doc, index) => ({
+    params: { slug: doc.slug },
+    props: {
+      doc,
+      allDocs,
+      prevDoc: index > 0 ? allDocs[index - 1] : undefined,
+      nextDoc: index < allDocs.length - 1 ? allDocs[index + 1] : undefined,
+    },
+  }));
+}
+
+interface Props {
+  doc: DocPage;
+  allDocs: readonly DocPage[];
+  prevDoc: DocPage | undefined;
+  nextDoc: DocPage | undefined;
+}
+
+const { doc, allDocs, prevDoc, nextDoc } = Astro.props;
+const groups: readonly DocGroup[] = ["Overview", "Packages", "Skills", "Integrations"];
+const tocHeadings = doc.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout title={doc.title} description={doc.description} currentPath={doc.href}>
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="Documentation navigation">
+      {groups.map((group) => {
+        const items = allDocs.filter((item) => item.group === group);
+        if (items.length === 0) return null;
+        return (
+          <div class="sidebar-group">
+            <p class="sidebar-heading">{group}</p>
+            <ul class="sidebar-list">
+              {items.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={item.slug === doc.slug ? "page" : undefined}>
+                    {item.navLabel}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+      <div class="sidebar-group">
+        <p class="sidebar-heading">Index</p>
+        <ul class="sidebar-list">
+          <li>
+            <a href={withBase("/leaderboard/")}>Leaderboard</a>
+          </li>
+          <li>
+            <a href={withBase("/methodology/")}>Methodology</a>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="prose">
+      <header class="doc-header">
+        <div class="doc-source-meta">
+          <span class="badge">{doc.group}</span>
+          <span>
+            Source: <code>{doc.sourcePath}</code>
+          </span>
+        </div>
+        <h1>{doc.title}</h1>
+      </header>
+
+      {tocHeadings.length > 0 && (
+        <details class="mobile-toc">
+          <summary>On this page ({tocHeadings.length} sections)</summary>
+          <ul>
+            {tocHeadings.map((heading) => (
+              <li class={heading.depth === 3 ? "toc-sub" : undefined}>
+                <a href={`#${heading.id}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <div set:html={doc.html} />
+
+      <nav class="doc-pager" aria-label="Adjacent documentation pages">
+        <div>
+          {prevDoc && (
+            <a class="pager-link" href={prevDoc.href}>
+              <span class="pager-dir">Previous</span>
+              <span class="pager-title">{prevDoc.navLabel}</span>
+            </a>
+          )}
+        </div>
+        <div>
+          {nextDoc && (
+            <a class="pager-link pager-next" href={nextDoc.href}>
+              <span class="pager-dir">Next</span>
+              <span class="pager-title">{nextDoc.navLabel}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    </article>
+  </div>
+</BaseLayout>

@@ -1,0 +1,29 @@
+{
+  "name": "tote-monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "packageManager": "pnpm@10.20.0",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint && pnpm lint:root",
+    "test": "pnpm -r test && pnpm test:skills",
+    "format": "prettier --write packages docs/adr \"*.{json,yaml,js}\" .github skills e2e",
+    "lint:root": "prettier --check \"*.{json,yaml,js}\" .github skills e2e && eslint eslint.config.js skills e2e",
+    "test:skills": "node skills/validate.mjs && node --test skills/validate.test.mjs",
+    "e2e": "node --test e2e/e2e.test.mjs",
+    "index:run": "node index/bin/index.js run"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.5",
+    "eslint": "10.14.0",
+    "prettier": "3.10.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vitest": "5.1.0"
+  }
+}

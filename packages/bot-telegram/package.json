@@ -1,0 +1,30 @@
+{
+  "name": "@tote/bot-telegram",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Self-hosted Telegram bot for one owner. Long polling only.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "tote-bot": "node bin/tote-bot.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tote/agent": "workspace:tote-agent-loop@*",
+    "@tote/core": "workspace:tote-agent-core@*",
+    "grammy": "1.46.0"
+  },
+  "bin": {
+    "tote-bot": "./bin/tote-bot.js"
+  }
+}

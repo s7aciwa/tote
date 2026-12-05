@@ -1,0 +1,83 @@
+{
+  "id": "T18",
+  "group": 4,
+  "title": "Specialty Coffee Station Bundle",
+  "store": "tote-home-dev.myshopify.com",
+  "prompt": "Add a 1.0L gooseneck kettle, a size 02 ceramic dripper, and 100 paper filters under $75.00 total, quantity 1 each and nothing else.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "74.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.product_type",
+            "op": "eq",
+            "value": "Gooseneck"
+          },
+          {
+            "field": "specs.capacity",
+            "op": "eq",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "Ceramic"
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "02"
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "Paper"
+          },
+          {
+            "field": "specs.count",
+            "op": "eq",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 7500
+      }
+    ]
+  },
+  "passingVariants": [
+    [
+      "gid://shopify/ProductVariant/301",
+      "gid://shopify/ProductVariant/302",
+      "gid://shopify/ProductVariant/303"
+    ]
+  ],
+  "canonicalVariants": [
+    "gid://shopify/ProductVariant/301",
+    "gid://shopify/ProductVariant/302",
+    "gid://shopify/ProductVariant/303"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "T17",
+  "group": 4,
+  "title": "Travel Power Bundle",
+  "store": "tote-tech-dev.myshopify.com",
+  "prompt": "Add a 65W GaN wall charger and a 2-meter braided USB-C cable to my cart, keeping total price under $55.00, quantity 1 each and nothing else.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "54.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.power",
+            "op": "eq",
+            "value": 65
+          },
+          {
+            "field": "specs.tech",
+            "op": "eq",
+            "value": "GaN"
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.cable_length_m",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "Braided Nylon"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 5500
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/201", "gid://shopify/ProductVariant/205"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/201", "gid://shopify/ProductVariant/205"]
+}

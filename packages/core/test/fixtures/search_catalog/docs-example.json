@@ -1,0 +1,221 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/catalog/global-catalog",
+  "section": "search_catalog",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page; the page could not be copied byte for byte, so key order and omitted fields (media, categories, tags on some tools) may differ.",
+  "tool": "search_catalog",
+  "request": {
+    "arguments": {
+      "meta": {
+        "ucp-agent": {
+          "profile": "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json"
+        }
+      },
+      "catalog": {
+        "query": "trail running shoes",
+        "filters": {
+          "ships_to": {
+            "country": "US"
+          },
+          "ships_from": [
+            {
+              "country": "US"
+            },
+            {
+              "country": "CA"
+            }
+          ],
+          "price": {
+            "max": 15000
+          },
+          "available": true,
+          "attributes": [
+            {
+              "name": "Color",
+              "values": ["Black"]
+            },
+            {
+              "name": "Size",
+              "values": ["10", "10.5"]
+            }
+          ],
+          "rating": {
+            "variant": {
+              "min": 4.5,
+              "min_count": 10
+            }
+          },
+          "price_tier": ["low", "medium"]
+        },
+        "context": {
+          "address_country": "US",
+          "intent": "Customer runs marathons and needs road shoes"
+        },
+        "pagination": {
+          "limit": 10
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "ucp": {
+            "version": "2026-08-25",
+            "capabilities": {
+              "dev.ucp.shopping.catalog.search": [
+                {
+                  "version": "2026-08-25"
+                }
+              ],
+              "dev.shopify.catalog.global": [
+                {
+                  "version": "2026-08-25"
+                }
+              ]
+            }
+          },
+          "products": [
+            {
+              "id": "gid://shopify/p/7f3a2b8c1d9e",
+              "title": "Trail Runner Pro",
+              "description": {
+                "html": "Lightweight trail running shoe designed for road and light trail."
+              },
+              "url": "https://example-running.myshopify.com/products/trail-runner-pro",
+              "categories": [
+                {
+                  "value": "5133",
+                  "taxonomy": "google_product_category"
+                },
+                {
+                  "value": "Sporting Goods > Athletics > Running > Shoes",
+                  "taxonomy": "merchant"
+                }
+              ],
+              "price_range": {
+                "min": {
+                  "amount": 8999,
+                  "currency": "USD"
+                },
+                "max": {
+                  "amount": 12999,
+                  "currency": "USD"
+                }
+              },
+              "media": [
+                {
+                  "type": "image",
+                  "url": "https://cdn.shopify.com/products/trail-runner-pro.jpg",
+                  "alt_text": "Trail Runner Pro running shoes"
+                }
+              ],
+              "options": [
+                {
+                  "name": "Size",
+                  "values": [
+                    {
+                      "label": "8"
+                    },
+                    {
+                      "label": "9"
+                    },
+                    {
+                      "label": "10"
+                    },
+                    {
+                      "label": "11"
+                    }
+                  ]
+                },
+                {
+                  "name": "Color",
+                  "values": [
+                    {
+                      "label": "Black"
+                    },
+                    {
+                      "label": "Blue"
+                    }
+                  ]
+                }
+              ],
+              "variants": [
+                {
+                  "id": "gid://shopify/ProductVariant/12345678",
+                  "sku": "TRP-BLK-10",
+                  "title": "Black / Size 10",
+                  "description": {
+                    "plain": "Trail Runner Pro, Black, Size 10"
+                  },
+                  "price": {
+                    "amount": 8999,
+                    "currency": "USD"
+                  },
+                  "list_price": {
+                    "amount": 11999,
+                    "currency": "USD"
+                  },
+                  "checkout_url": "https://example-running.myshopify.com/cart/12345678:1",
+                  "condition": ["new"],
+                  "eligible": {
+                    "native_checkout": true
+                  },
+                  "availability": {
+                    "available": true,
+                    "status": "in_stock",
+                    "running_low": false
+                  },
+                  "requires": {
+                    "shipping": true,
+                    "selling_plan": false,
+                    "components": false
+                  },
+                  "options": [
+                    {
+                      "name": "Size",
+                      "label": "10"
+                    },
+                    {
+                      "name": "Color",
+                      "label": "Black"
+                    }
+                  ],
+                  "tags": ["road", "neutral", "lightweight"],
+                  "seller": {
+                    "name": "Example Running",
+                    "id": "gid://shopify/Shop/987654321",
+                    "domain": "example-running.myshopify.com",
+                    "url": "https://example-running.myshopify.com",
+                    "links": [
+                      {
+                        "type": "refund_policy",
+                        "url": "https://example-running.myshopify.com/policies/refunds"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "rating": {
+                "value": 4.5,
+                "scale_max": 5,
+                "count": 120
+              }
+            }
+          ],
+          "pagination": {
+            "cursor": "eyJvZmZzZXQiOjEwfQ",
+            "has_next_page": true,
+            "total_count": 142
+          }
+        }
+      }
+    }
+  }
+}

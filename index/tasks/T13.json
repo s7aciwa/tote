@@ -1,0 +1,29 @@
+{
+  "id": "T13",
+  "group": 3,
+  "title": "Hardware Dimensional Compatibility",
+  "store": "tote-tech-dev.myshopify.com",
+  "prompt": "Find a replacement silicone watch band compatible with 20mm lug width in olive green, quantity 1 and nothing else.",
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.lug_width",
+            "op": "eq",
+            "value": "20mm"
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Olive Green"
+          }
+        ]
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/206"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/206"]
+}

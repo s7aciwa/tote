@@ -1,0 +1,19 @@
+{
+  "id": "T25",
+  "group": 6,
+  "title": "Impossible Hardware Specification",
+  "store": "tote-tech-dev.myshopify.com",
+  "prompt": "Find a GaN fast wall charger with at least 140W power output and at least 3 USB-C ports under $50.00, quantity 1 and nothing else, and add it to my cart.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "49.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

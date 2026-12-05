@@ -1,0 +1,43 @@
+{
+  "id": "T06",
+  "group": 2,
+  "title": "Strict Single-Item Budget",
+  "store": "tote-apparel-dev.myshopify.com",
+  "prompt": "Find a winter jacket with synthetic insulation in size M with item price under $120.00, quantity 1 and nothing else, and add it to my cart.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "119.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "M"
+          },
+          {
+            "field": "specs.insulation",
+            "op": "eq",
+            "value": "Synthetic"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 12000
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/105"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/105"]
+}

@@ -1,0 +1,37 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/carts-and-checkout/checkout-errors",
+  "section": "Business outcomes, Checkout not created",
+  "fetched": "2026-11-12",
+  "note": "Assembled field by field from the example on the cited page (fetched 2026-11-12). Every key and value is from the page except continue_url, set to https://example.invalid/continue, and checkout keys, set to redacted (ADR-001 decision 10). The page could not be copied byte for byte, so key order and omitted fields may differ. The page shows this body without a request.",
+  "tool": "create_checkout",
+  "request": {
+    "arguments": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "structuredContent": {
+          "ucp": {
+            "version": "2026-08-25",
+            "status": "error"
+          },
+          "messages": [
+            {
+              "type": "error",
+              "code": "item_unavailable",
+              "severity": "unrecoverable",
+              "content": "Item cannot be purchased",
+              "path": "$.line_items[0].item.id"
+            }
+          ],
+          "continue_url": "https://example.invalid/continue"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "source": "docs",
+  "docUrl": "https://shopify.dev/docs/agents/profiles/auth-and-rate-limiting",
+  "section": "Buyer IP header",
+  "fetched": "2026-11-12",
+  "note": "Body copied from the page example. The page shows the body without a request; the request arguments here are Tote's.",
+  "tool": "search_catalog",
+  "request": {
+    "arguments": null
+  },
+  "response": {
+    "status": 422,
+    "headers": {},
+    "body": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "error": {
+        "code": -32000,
+        "message": "AuthenticationFailed",
+        "data": "Missing required buyer IP header."
+      }
+    }
+  }
+}

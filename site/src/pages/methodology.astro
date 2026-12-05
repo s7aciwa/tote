@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_CONFIG } from "../config/site";
+import { extractMethodologyFacts, loadMethodology } from "../lib/docs";
+import { withBase } from "../lib/url";
+
+const methodology = loadMethodology();
+const facts = extractMethodologyFacts();
+const sectionHeadings = methodology.headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout
+  title="Methodology"
+  description={`${SITE_CONFIG.indexName} ${SITE_CONFIG.indexVersion} methodology, ${String(facts.variantCount)}-variant synthetic catalog, ${String(facts.taskCount)} task templates, and ${String(facts.metricCount)} evaluation metrics.`}
+  currentPath="/methodology/"
+>
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="Methodology sections">
+      <div class="sidebar-group">
+        <p class="sidebar-heading">Sections</p>
+        <ul class="sidebar-list">
+          {sectionHeadings.map((heading) => (
+            <li>
+              <a href={`#${heading.id}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="sidebar-group">
+        <p class="sidebar-heading">Related</p>
+        <ul class="sidebar-list">
+          <li>
+            <a href={withBase("/leaderboard/")}>Index Leaderboard</a>
+          </li>
+          <li>
+            <a href={withBase("/docs/")}>Project Docs</a>
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="prose">
+      <header class="doc-header">
+        <div class="doc-source-meta">
+          <span class="badge">
+            {SITE_CONFIG.indexName} {SITE_CONFIG.indexVersion}
+          </span>
+          <span>
+            Rendered from <code>{methodology.sourcePath}</code>
+          </span>
+        </div>
+        <h1>{methodology.title}</h1>
+      </header>
+
+      <details class="mobile-toc mobile-toc-only">
+        <summary>Jump to section ({sectionHeadings.length} sections)</summary>
+        <ul>
+          {sectionHeadings.map((heading) => (
+            <li>
+              <a href={`#${heading.id}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <div set:html={methodology.html} />
+    </article>
+  </div>
+</BaseLayout>

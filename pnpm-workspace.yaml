@@ -1,0 +1,6 @@
+packages:
+  - "packages/*"
+  - "integrations/*"
+  - "index"
+  - "site"
+  - "e2e"

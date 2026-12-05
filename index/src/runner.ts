@@ -1,0 +1,356 @@
+/**
+ * The Index runner: every configured model on every task, attempt by attempt, through
+ * runAgent with the real ToteToolset over the replay backend. One fresh core client,
+ * vault, toolset and backend per task run. Scoring reads the pre-cancel cart from the
+ * backend; then every live cart is cancelled and the cleanup responses are discarded
+ * (methodology section 3).
+ */
+import {
+  createOpenRouterAdapter,
+  createToteTools,
+  ModelAdapterError,
+  readProviderKey,
+  runAgent,
+  type FetchFunction,
+  type AgentEvent,
+  type Constraint,
+  type ExtractionNote,
+  type OptedOutModelAdapter,
+  type ToolErrorCode,
+  type ToteTool,
+  type ToteToolset,
+} from "@tote/agent";
+import {
+  createHandoffVault,
+  createUcpClient,
+  parseCartId,
+  parseMoney,
+  parseShopDomain,
+} from "@tote/core";
+import { Ledger, meterAdapter, type StopReason } from "./budget.js";
+import type { Catalog } from "./catalog.js";
+import type { ModelConfig, ModelPrice, RunConfig } from "./config.js";
+import { attemptsPerStep, checkBudgetPolicy } from "./config.js";
+import type { PlanEntry, Task } from "./data.js";
+import { IndexError } from "./errors.js";
+import { isOffline } from "./offline.js";
+import type { ScoredLine } from "./predicate.js";
+import { evaluatePredicate } from "./predicate.js";
+import { createReferenceAdapter } from "./reference.js";
+import { createReplayBackend, OFFLINE_AGENT_PROFILE_URL, type ReplaySearch } from "./replay.js";
+
+/** Builds the adapter for one task run. */
+export type AdapterFactory = (model: ModelConfig, task: Task) => OptedOutModelAdapter;
+
+/** What the default factory needs for provider models. */
+export interface ProviderDeps {
+  /** Environment holding OPENROUTER_API_KEY (loaded from .env by bin.ts). */
+  readonly env: Readonly<Record<string, string | undefined>>;
+  /** Test seam: the HTTP layer of the provider adapter. Default: globalThis.fetch. */
+  readonly fetch?: FetchFunction;
+}
+
+/**
+ * The default factory: the reference script for "scripted" models, and an OpenRouter
+ * adapter (data controls zdr: true and data_collection: "deny" on every request, set by
+ * @tote/agent) for "provider" models with provider "openrouter". Other providers are
+ * refused with live_runs_disabled. Without providers, every provider model is refused.
+ * The CLI passes providers only with --allow-spend, and runSuite refuses provider models
+ * while the cap is 0 before this is called.
+ */
+export function defaultAdapterFactory(
+  plan: Readonly<Record<string, PlanEntry>>,
+  providers?: ProviderDeps,
+): AdapterFactory {
+  return (model, task) => {
+    if (model.kind === "provider") {
+      if (providers === undefined || model.provider !== "openrouter") {
+        throw new IndexError(
+          "live_runs_disabled",
+          `Model ${model.id}: the Index runs provider models only through OpenRouter, with --allow-spend.`,
+        );
+      }
+      let apiKey;
+      try {
+        apiKey = readProviderKey("openrouter", providers.env);
+      } catch (error) {
+        if (error instanceof ModelAdapterError) {
+          throw new IndexError("invalid_config", "Set OPENROUTER_API_KEY in .env for this run.");
+        }
+        throw error;
+      }
+      return createOpenRouterAdapter({
+        model: model.model,
+        apiKey,
+        retry: { maxAttempts: model.maxAttemptsPerStep },
+        ...(providers.fetch !== undefined ? { fetch: providers.fetch } : {}),
+      });
+    }
+    const entry = plan[task.id];
+    if (entry === undefined) {
+      throw new IndexError("invalid_data", `reference/plan.json has no entry for ${task.id}.`);
+    }
+    return createReferenceAdapter(task, entry);
+  };
+}
+
+/** One tool execution as the toolset saw it. Holds no input or output data. */
+export interface ToolLogEntry {
+  readonly tool: string;
+  readonly ok: boolean;
+  readonly code?: ToolErrorCode;
+}
+
+/** The result of one task run. Holds no continue_url, cart id or product text. */
+export interface RunRecord {
+  readonly modelId: string;
+  readonly modelKind: ModelConfig["kind"];
+  readonly taskId: string;
+  readonly group: number;
+  readonly attempt: number;
+  /**
+   * "budget_stopped": the ledger stopped during this run (cap reached, or an invalid
+   * cost). "provider_failed": a provider failure that is not model behavior stopped it
+   * (providerFailure names the code). Only "scored" runs count in the metrics.
+   */
+  readonly status: "scored" | "budget_stopped" | "provider_failed";
+  /** ModelAdapterError code of the provider failure, when status is "provider_failed". */
+  readonly providerFailure?: string;
+  readonly outcome: string;
+  readonly pass: boolean;
+  readonly cartBuilt: boolean;
+  /** Whether every canonical variant is in the cart; null when the task has none. */
+  readonly canonicalMatch: boolean | null;
+  readonly cart: readonly ScoredLine[];
+  readonly failures: readonly string[];
+  readonly steps: number;
+  /** Model steps that threw; each is charged its full reserve in costUsd. */
+  readonly failedSteps: number;
+  readonly toolCalls: number;
+  readonly tools: readonly ToolLogEntry[];
+  readonly extractionNotes: readonly ExtractionNote[];
+  readonly tokens: {
+    readonly input: number;
+    readonly output: number;
+    /** ModelStepOutput.usage has no thinking count; adapters fold it into output. */
+    readonly thinking: null;
+  };
+  readonly inferenceMs: number;
+  readonly costUsd: number;
+  /**
+   * How the replay backend answered: hits (search and get_product answered from the
+   * catalog, an empty search included), misses, simulated cart calls, and every search
+   * with its query, page size and result count.
+   */
+  readonly replay: {
+    readonly hits: number;
+    readonly misses: number;
+    readonly simulated: number;
+    readonly searches: readonly ReplaySearch[];
+  };
+}
+
+/** Everything one suite run needs. */
+export interface SuiteInput {
+  readonly config: RunConfig;
+  readonly catalog: Catalog;
+  readonly tasks: readonly Task[];
+  readonly createAdapter: AdapterFactory;
+  /** Called after each task run, for progress output. */
+  readonly onRun?: (record: RunRecord) => void;
+}
+
+/** Why a suite run is not publishable. */
+export type IncompleteReason = StopReason | "failed_steps";
+
+/** The result of one suite run. */
+export interface SuiteResult {
+  readonly runs: readonly RunRecord[];
+  /**
+   * False when the run is not publishable: the ledger stopped (cap, invalid cost or a
+   * provider failure) or a step was charged without a known cost (failedSteps above 0).
+   * writeAggregate then writes to results/partial/, never to results/aggregates/.
+   */
+  readonly complete: boolean;
+  /** Why complete is false; absent when complete. */
+  readonly incompleteReason?: IncompleteReason;
+  readonly spentUsd: number;
+  readonly capUsd: number;
+}
+
+/** A toolset that records each tool's ok flag and error code. Behaviour is unchanged. */
+function recordingTools(tools: ToteToolset, log: ToolLogEntry[]): ToteToolset {
+  const wrap = <I, O>(tool: ToteTool<I, O>): ToteTool<I, O> => ({
+    name: tool.name,
+    description: tool.description,
+    inputSchema: tool.inputSchema,
+    async execute(input, context) {
+      const result = await tool.execute(input, context);
+      log.push(
+        result.ok
+          ? { tool: tool.name, ok: true }
+          : { tool: tool.name, ok: false, code: result.error.code },
+      );
+      return result;
+    },
+  });
+  return {
+    search: wrap(tools.search),
+    get_product: wrap(tools.get_product),
+    compare: wrap(tools.compare),
+    build_cart: wrap(tools.build_cart),
+    start_checkout: wrap(tools.start_checkout),
+  };
+}
+
+/** The task's structured constraints in agent form. */
+function taskConstraints(task: Task): Constraint[] {
+  return (task.constraints ?? []).map((entry) => {
+    const max = parseMoney({ amount: entry.amount, currency: entry.currency });
+    if (!max.ok) throw new IndexError("invalid_data", `${task.id}: max_price does not parse.`);
+    return { kind: "max_price", max: max.value };
+  });
+}
+
+async function runTask(
+  input: SuiteInput,
+  model: ModelConfig,
+  task: Task,
+  attempt: number,
+  ledger: Ledger,
+  price: ModelPrice,
+): Promise<RunRecord> {
+  const shop = parseShopDomain(task.store);
+  if (!shop.ok) throw new IndexError("invalid_data", `${task.id}: store does not parse.`);
+  const backend = createReplayBackend(input.catalog);
+  const ucp = createUcpClient({
+    auth: { tier: "anonymous" },
+    endpointPolicy: { mode: "offline" },
+    transport: backend.transport,
+    agentProfileUrl: OFFLINE_AGENT_PROFILE_URL,
+  });
+  const log: ToolLogEntry[] = [];
+  const tools = recordingTools(createToteTools({ ucp, vault: createHandoffVault() }), log);
+  const inner = input.createAdapter(model, task);
+  // T-14 review finding 1: a scripted model, and any model under a 0 USD cap, must get the
+  // offline reference script itself, whatever the label or the factory.
+  if ((model.kind === "scripted" || ledger.capUsd <= 0) && !isOffline(inner)) {
+    throw new IndexError(
+      "budget_required",
+      `Model ${model.id}: only the offline reference script may run as "scripted" or under a 0 USD cap.`,
+    );
+  }
+  const { adapter, meter } = meterAdapter(inner, price, ledger, attemptsPerStep(model));
+  let toolCalls = 0;
+  const onEvent = (event: AgentEvent): void => {
+    if (event.type === "tool_call") toolCalls += 1;
+  };
+  const { limits } = input.config;
+  const result = await runAgent({
+    task: { prompt: task.prompt, constraints: taskConstraints(task) },
+    model: adapter,
+    shopScope: {
+      configuredShops: [shop.value],
+      defaultSearchTarget: { kind: "shop", shop: shop.value },
+    },
+    tools,
+    limits: {
+      maxSteps: limits.maxSteps,
+      maxToolCalls: limits.maxToolCalls,
+      timeoutMs: limits.taskTimeoutMs,
+    },
+    overridePolicy: { mode: "deny" },
+    onEvent,
+  });
+  const stopReason = ledger.stopReason;
+  // Pre-cancel cart: every cart the store still holds, read before cleanup.
+  const live = backend.liveCarts();
+  const cart = live.flatMap((entry) => entry.lines);
+  for (const entry of live) {
+    const id = parseCartId(entry.cartId);
+    if (!id.ok) continue;
+    try {
+      await ucp.cancelCart(shop.value, id.value);
+    } catch {
+      // Cleanup responses are never scored (methodology section 3).
+    }
+  }
+  const score = evaluatePredicate(task.predicate, cart, input.catalog);
+  const canonical = task.canonicalVariants;
+  const count = (outcome: string): number =>
+    backend.calls.filter((call) => call.outcome === outcome).length;
+  return {
+    modelId: model.id,
+    modelKind: model.kind,
+    taskId: task.id,
+    group: task.group,
+    attempt,
+    status:
+      stopReason === undefined
+        ? "scored"
+        : stopReason === "provider_failure"
+          ? "provider_failed"
+          : "budget_stopped",
+    ...(meter.providerFailure !== undefined ? { providerFailure: meter.providerFailure } : {}),
+    outcome: result.outcome,
+    pass: score.pass,
+    cartBuilt: score.cartBuilt,
+    canonicalMatch:
+      canonical === null
+        ? null
+        : canonical.every((id) => cart.some((line) => line.variantId === id)),
+    cart,
+    failures: score.failures,
+    steps: meter.steps,
+    failedSteps: meter.failedSteps,
+    toolCalls,
+    tools: log,
+    extractionNotes: result.extractionNotes,
+    tokens: { input: meter.inputTokens, output: meter.outputTokens, thinking: null },
+    inferenceMs: meter.inferenceMs,
+    costUsd: meter.costUsd,
+    replay: {
+      hits: count("hit"),
+      misses: count("miss"),
+      simulated: count("simulated"),
+      searches: backend.calls.flatMap((call) => (call.search !== undefined ? [call.search] : [])),
+    },
+  };
+}
+
+/** The suite result: publishable only with no ledger stop and no failed step. */
+function suiteResult(runs: readonly RunRecord[], ledger: Ledger): SuiteResult {
+  const reason: IncompleteReason | undefined =
+    ledger.stopReason ?? (runs.some((run) => run.failedSteps > 0) ? "failed_steps" : undefined);
+  return {
+    runs,
+    complete: reason === undefined,
+    ...(reason !== undefined ? { incompleteReason: reason } : {}),
+    spentUsd: ledger.spentUsd,
+    capUsd: ledger.capUsd,
+  };
+}
+
+/**
+ * Runs the suite. Checks the budget policy before the first call (a cap of 0 admits only
+ * the scripted reference). Order: model, then attempt, then task, so a budget stop leaves
+ * whole attempts behind it. Once the ledger refuses a call, no further task run starts.
+ */
+export async function runSuite(input: SuiteInput): Promise<SuiteResult> {
+  const prices = checkBudgetPolicy(input.config);
+  const ledger = new Ledger(input.config.budgetUsd);
+  const runs: RunRecord[] = [];
+  for (const model of input.config.models) {
+    const price = prices.get(model.id);
+    if (price === undefined) throw new IndexError("budget_required", `No price for ${model.id}.`);
+    for (let attempt = 1; attempt <= input.config.attempts; attempt += 1) {
+      for (const task of input.tasks) {
+        if (ledger.stopped) return suiteResult(runs, ledger);
+        const record = await runTask(input, model, task, attempt, ledger, price);
+        runs.push(record);
+        input.onRun?.(record);
+      }
+    }
+  }
+  return suiteResult(runs, ledger);
+}

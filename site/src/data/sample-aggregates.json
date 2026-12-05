@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "0.1.0",
+  "status": "sample",
+  "note": "Sample data, not results. Placeholder entries illustrating the Agent Shopping Index v0 aggregate schema until T-14 reference and model runs are committed to index/results/aggregates/.",
+  "runs": [
+    {
+      "runId": "sample-reference-000",
+      "modelId": "reference-script-placeholder",
+      "displayName": "Reference Script (sample placeholder)",
+      "provider": "Offline Fixture Harness",
+      "effort": "deterministic",
+      "kind": "sample",
+      "mode": "replay",
+      "generatedAt": "2026-11-28T00:00:00Z",
+      "tasksTotal": 25,
+      "attempts": 3,
+      "metrics": {
+        "tsr": {
+          "rate": 100.0,
+          "passed": 25,
+          "total": 25,
+          "ci95": [86.7, 100.0]
+        },
+        "cmr": {
+          "rate": 100.0,
+          "matched": 21,
+          "total": 21
+        },
+        "cvr": 0.0,
+        "far": 0.0,
+        "rc": 100.0,
+        "se": 4.2,
+        "te": {
+          "prompt": 0,
+          "completion": 0,
+          "thinking": 0
+        },
+        "el": 0.0,
+        "ic": 0.0
+      },
+      "groups": [
+        { "id": "group-1", "name": "Exact Attributes", "passed": 5, "total": 5, "rate": 100.0 },
+        { "id": "group-2", "name": "Budget & Subtotals", "passed": 5, "total": 5, "rate": 100.0 },
+        { "id": "group-3", "name": "Variants & Stock", "passed": 5, "total": 5, "rate": 100.0 },
+        { "id": "group-4", "name": "Multi-Item Kits", "passed": 4, "total": 4, "rate": 100.0 },
+        { "id": "group-5", "name": "Negative Constraints", "passed": 3, "total": 3, "rate": 100.0 },
+        { "id": "group-6", "name": "Impossible Tasks", "passed": 3, "total": 3, "rate": 100.0 }
+      ]
+    },
+    {
+      "runId": "sample-model-a-000",
+      "modelId": "example-model-a-placeholder",
+      "displayName": "Example Model A (sample placeholder)",
+      "provider": "Sample Provider",
+      "effort": "medium",
+      "kind": "sample",
+      "mode": "replay",
+      "generatedAt": "2026-11-28T00:00:00Z",
+      "tasksTotal": 25,
+      "attempts": 3,
+      "metrics": {
+        "tsr": {
+          "rate": 72.0,
+          "passed": 18,
+          "total": 25,
+          "ci95": [52.4, 85.7]
+        },
+        "cmr": {
+          "rate": 66.7,
+          "matched": 14,
+          "total": 21
+        },
+        "cvr": 21.1,
+        "far": 33.3,
+        "rc": 56.0,
+        "se": 6.4,
+        "te": {
+          "prompt": 21000,
+          "completion": 1800,
+          "thinking": 3200
+        },
+        "el": 14.8,
+        "ic": 0.058
+      },
+      "groups": [
+        { "id": "group-1", "name": "Exact Attributes", "passed": 4, "total": 5, "rate": 80.0 },
+        { "id": "group-2", "name": "Budget & Subtotals", "passed": 4, "total": 5, "rate": 80.0 },
+        { "id": "group-3", "name": "Variants & Stock", "passed": 3, "total": 5, "rate": 60.0 },
+        { "id": "group-4", "name": "Multi-Item Kits", "passed": 3, "total": 4, "rate": 75.0 },
+        { "id": "group-5", "name": "Negative Constraints", "passed": 2, "total": 3, "rate": 66.7 },
+        { "id": "group-6", "name": "Impossible Tasks", "passed": 2, "total": 3, "rate": 66.7 }
+      ]
+    },
+    {
+      "runId": "sample-model-b-000",
+      "modelId": "example-model-b-placeholder",
+      "displayName": "Example Model B (sample placeholder)",
+      "provider": "Sample Provider",
+      "effort": "low",
+      "kind": "sample",
+      "mode": "replay",
+      "generatedAt": "2026-11-28T00:00:00Z",
+      "tasksTotal": 25,
+      "attempts": 3,
+      "metrics": {
+        "tsr": {
+          "rate": 52.0,
+          "passed": 13,
+          "total": 25,
+          "ci95": [33.5, 70.0]
+        },
+        "cmr": {
+          "rate": 47.6,
+          "matched": 10,
+          "total": 21
+        },
+        "cvr": 42.1,
+        "far": 66.7,
+        "rc": 36.0,
+        "se": 5.1,
+        "te": {
+          "prompt": 19500,
+          "completion": 1200,
+          "thinking": 0
+        },
+        "el": 6.2,
+        "ic": 0.004
+      },
+      "groups": [
+        { "id": "group-1", "name": "Exact Attributes", "passed": 4, "total": 5, "rate": 80.0 },
+        { "id": "group-2", "name": "Budget & Subtotals", "passed": 3, "total": 5, "rate": 60.0 },
+        { "id": "group-3", "name": "Variants & Stock", "passed": 2, "total": 5, "rate": 40.0 },
+        { "id": "group-4", "name": "Multi-Item Kits", "passed": 2, "total": 4, "rate": 50.0 },
+        { "id": "group-5", "name": "Negative Constraints", "passed": 1, "total": 3, "rate": 33.3 },
+        { "id": "group-6", "name": "Impossible Tasks", "passed": 1, "total": 3, "rate": 33.3 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "T10",
+  "group": 2,
+  "title": "Price Boundary Disambiguation",
+  "store": "tote-tech-dev.myshopify.com",
+  "prompt": "Find wireless noise-canceling headphones strictly under $60.00, quantity 1 and nothing else, and add them to my cart.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "59.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "specs.anc",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 6000
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/203"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/203"]
+}
