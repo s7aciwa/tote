@@ -2,6 +2,8 @@
 
 The tote command line. Design: [ADR-001](../../docs/adr/001-architecture.md).
 
+Trust boundaries: [docs/architecture/trust-boundaries.md](../../docs/architecture/trust-boundaries.md).
+
 On npm: `tote-agent`. Release steps: [scripts/release.md](../../scripts/release.md).
 
 Commands:

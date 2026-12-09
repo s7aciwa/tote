@@ -4,6 +4,8 @@ UCP client for Tote: auth tiers, rate limits, retries, endpoint policy. The desi
 [ADR-001](../../docs/adr/001-architecture.md); the public types in `src/index.ts` are the
 contract.
 
+Trust boundaries: [docs/architecture/trust-boundaries.md](../../docs/architecture/trust-boundaries.md).
+
 On npm: `tote-agent-core`. Release steps: [scripts/release.md](../../scripts/release.md).
 
 Status (T-04): catalog, cart and checkout are implemented and tested offline on fixtures

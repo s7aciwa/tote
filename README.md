@@ -1,75 +1,134 @@
 # Tote
 
 Tote is an open-source shopping agent on Shopify's Universal Commerce Protocol (UCP).
-It searches the Global Catalog, compares offers against the buyer's constraints, builds
-a cart, and hands off to the merchant's checkout. Tote never pays and never handles
-card data.
+It searches the Global Catalog, checks offers against the buyer's constraints in code,
+builds a cart, and hands off to the merchant's checkout. Tote never pays and never
+handles card data.
 
-## Install
+[![CI](https://github.com/s7aciwa/tote/actions/workflows/ci.yml/badge.svg)](https://github.com/s7aciwa/tote/actions/workflows/ci.yml)
+[![tote-agent on npm](https://img.shields.io/npm/v/tote-agent?label=tote-agent)](https://www.npmjs.com/package/tote-agent)
+[![tote-mcp on npm](https://img.shields.io/npm/v/tote-mcp?label=tote-mcp)](https://www.npmjs.com/package/tote-mcp)
 
-Node 22.19 or newer.
+## Quick start
 
 ### With npx
 
-Published on npm as [tote-agent](https://www.npmjs.com/package/tote-agent) and [tote-mcp](https://www.npmjs.com/package/tote-mcp):
+Node 22.19 or newer, with the variables from [Setup](#setup) in `.env`:
 
 ```sh
-npx -y tote-agent web
-npx -y tote-agent ask "Men's running shoes, size EU 43, under 120 EUR" --ships-to PL
 npx -y tote-agent search "trail running shoes"
+npx -y tote-agent ask "Men's running shoes, size EU 43, under 120 EUR" --ships-to PL
+npx -y tote-agent web
 ```
 
-The npm package is `tote-agent`; the command it installs is `tote`. The published
-packages read `.env` from the current directory only (variables already set in the shell
-win). Put the variables from [Setup](#setup) there.
-
-The MCP server is the `tote-mcp` package. For Claude Code:
+The MCP server in Claude Code:
 
 ```sh
 claude mcp add --transport stdio tote -- npx -y tote-mcp
 ```
 
-or in `.mcp.json`, forwarding the variables from your shell by name so no value is
-written into the file:
+Other hosts, `.mcp.json` and running from source: [Install](#install).
 
-```json
-{
-  "mcpServers": {
-    "tote": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "tote-mcp"],
-      "env": {
-        "TOTE_AGENT_PROFILE_URL": "${TOTE_AGENT_PROFILE_URL}",
-        "SHOPIFY_CLIENT_ID": "${SHOPIFY_CLIENT_ID}",
-        "SHOPIFY_CLIENT_SECRET": "${SHOPIFY_CLIENT_SECRET}",
-        "TOTE_BUYER_IP": "${TOTE_BUYER_IP}"
-      }
-    }
-  }
-}
+## How it works
+
+Store data is untrusted. The model proposes; deterministic code decides what meets the
+buyer's constraints, what goes in a cart, and who sees the checkout link.
+
+```mermaid
+flowchart TD
+    subgraph untrusted["Untrusted: store data"]
+        SHOP["Shopify Global Catalog and shop endpoints<br/>UCP over MCP"]
+    end
+
+    subgraph core["Code: tote-agent-core"]
+        POLICY["Endpoint policy<br/>fixed hosts, allowed tool names,<br/>no complete_checkout"]
+        SAN["Sanitizer<br/>store text becomes UntrustedText"]
+        MONEY["Money parsing<br/>integer minor units, ISO 4217"]
+    end
+
+    subgraph loop["Model: agent loop"]
+        MODEL["Model proposes<br/>queries, offers to compare,<br/>variants to cart"]
+    end
+
+    subgraph checks["Code: tote-agent-loop"]
+        CHECK["Constraint checks<br/>met / unmet / unknown / deferred"]
+        GATE["build_cart gate<br/>only satisfies or<br/>satisfies_pending_shipping"]
+    end
+
+    CART["Cart in one shop<br/>Shopify returns continue_url"]
+    VAULT["Handoff vault<br/>model gets a HandoffRef only"]
+    BUYER["Buyer<br/>sees the link on a TTY<br/>or on 127.0.0.1"]
+
+    POLICY -->|"requests"| SHOP
+    SHOP -->|"responses"| SAN
+    SAN --> MONEY
+    MONEY -->|"untrusted_data envelope"| MODEL
+    MODEL -->|"tool calls"| CHECK
+    CHECK -->|"verdict"| GATE
+    GATE --> CART
+    CART -->|"continue_url"| VAULT
+    VAULT -->|"HandoffRef"| MODEL
+    VAULT -->|"merchant link"| BUYER
+
+    classDef model stroke-dasharray: 5 5
+    class MODEL model
 ```
 
-Other hosts and the HTTP transport: [packages/mcp/README.md](packages/mcp/README.md).
+The model (dashed) picks search queries, which offers to compare and which variants to
+cart, and writes the answer. Code reads the constraints and quantity from the buyer's words and settings, checks
+every offer, refuses carts that do not meet the constraints, and keeps the merchant
+link away from the model. Walk-through: [docs/architecture/trust-boundaries.md](docs/architecture/trust-boundaries.md).
 
-The libraries are `tote-agent-core` (UCP client) and `tote-agent-loop` (agent loop and
-tools).
+## Engineering decisions
 
-### From source
+**Unknown never counts as met.** Each constraint check is `met`, `unmet`, `unknown` or
+`deferred`, and an offer is `satisfies` only when no check is unmet or unknown. Catalog
+data often lacks a field: there is no delivery date or return policy, and a price may be
+in another currency. Counting a missing fact as a pass would let the agent cart an offer
+nobody verified. `build_cart` refuses `incomplete` and `violates` offers, and only the
+buyer, on a terminal, can accept a gap. Code: `checkConstraints` in
+[packages/agent/src/constraints.ts](packages/agent/src/constraints.ts). Design:
+[ADR-001, decision 6](docs/adr/001-architecture.md#decision-6-tools-money-and-constraint-checking).
 
-```sh
-git clone https://github.com/s7aciwa/tote.git
-cd tote
-npx -y pnpm@10.20.0 install
-cp .env.example .env
-node packages/cli/bin/tote.js web
-```
+**The MCP server returns a local one-time link, not the merchant URL.** Over MCP the host
+model runs the loop, and anything in a tool result lands in its context, its transcript
+and its provider's logs. Shopify's Checkout MCP docs say to share the `continue_url` only
+with the buyer and not to log it, so `build_cart` and `start_checkout` return `http://127.0.0.1:<port>/handoff/<token>`
+instead. The token is 32 random bytes, single use and valid for 15 minutes; the page
+answers a POST from its own origin with a 303 to the merchant, and the URL appears only in
+that Location header. A host model with shell access could still reach loopback, so this
+keeps the link out of context, not out of a compromised host. Code:
+[packages/mcp/src/handoff.ts](packages/mcp/src/handoff.ts). Design:
+[ADR-001, decision 11](docs/adr/001-architecture.md#decision-11-mcp-surface).
 
-From source there is no build step: `packages/cli/bin/tote.js` and
-`packages/mcp/bin/tote-mcp.js` run the TypeScript source, and read `.env` from the current
-directory, then from the repo root. Inside the repo the packages keep their workspace
-import names (`@tote/core`, `@tote/agent`); `pnpm --filter` takes the npm name, for
-example `--filter tote-agent`.
+**No currency conversion.** UCP amounts are integers in the currency's minor unit, and Tote
+compares them only within one currency. A price in another currency than the buyer's limit
+makes the price check `unknown`, so the offer cannot be `satisfies`. The merchant charges
+in its own currency at checkout, and a converted figure would need an exchange rate from
+outside the UCP APIs that Tote cannot verify against the final charge. `tote web` shows a
+subtotal per currency for the same reason. Code: `checkPrice` in
+[packages/agent/src/constraints.ts](packages/agent/src/constraints.ts) and
+[packages/core/src/money.ts](packages/core/src/money.ts). Design:
+[ADR-001, decision 6](docs/adr/001-architecture.md#decision-6-tools-money-and-constraint-checking).
+
+**Tote never calls checkout complete.** Paying is the buyer's act, on the merchant's own
+checkout page, and an agent that cannot pay cannot be talked into paying. `complete_checkout` is not in core's
+`UcpToolName` type or in the transport's tool allowlist, so a call fails with
+`tool_not_allowed` before any request, and type-level tests keep it that way. Shopify also
+grants that tool only by private permission; the supported path for everyone else is the
+`continue_url`. Code: `ALLOWED_TOOLS` in [packages/core/src/transport.ts](packages/core/src/transport.ts).
+Design: [ADR-001, decision 3](docs/adr/001-architecture.md#decision-3-auth-tier-strategy-buyer-ip-agent-profile-and-signing-keys).
+
+**The model provider must have a no-training option.** Every run sends catalog or cart
+data to the model, and Shopify API Terms section 2.3.24 forbid using data from the API to
+train or improve a machine learning system without written consent. Each adapter declares
+`trainingOptOut`, and `runAgent` refuses any adapter that does not declare `"sent"`.
+Anthropic and OpenAI API terms exclude API data from training, and the OpenAI adapter also
+sends `store: false`; Google runs only on a paid key (`GOOGLE_API_TIER=paid`); OpenRouter
+requests send `zdr: true` and `data_collection: "deny"`. Code: `runAgent` in
+[packages/agent/src/loop.ts](packages/agent/src/loop.ts) and
+[packages/agent/src/adapters/](packages/agent/src/adapters/). Design:
+[ADR-001, decision 7](docs/adr/001-architecture.md#decision-7-configuration-secrets-continue_url-and-data-use).
 
 ## Example
 
@@ -104,12 +163,6 @@ Next step:
     https://<merchant link>
 ```
 
-The same command through pnpm:
-
-```sh
-npx -y pnpm@10.20.0 --silent --filter tote-agent tote ask "Men's running shoes, size EU 43, under 120 EUR" --ships-to PL
-```
-
 `tote search` prints one row per variant (title, price, shop, available) and does not
 build a cart. `--json` on either command never contains the merchant link. Exit codes:
 0 when an offer meets every constraint (search: offers found), 1 when none does, 2 for
@@ -120,79 +173,108 @@ matching offers, with the seller name, the seller's public domain (never a mysho
 domain) and the counts. In `tote ask` an offer matches when no constraint check is UNMET,
 and the second number counts offers that meet every constraint, where ships-to, which the
 merchant confirms at the cart, counts as met and the line says so. In `tote search` every
-offer counts. An offer the catalog marks unavailable never counts. The counts cover only the offers Tote fetched in that run, for example
-"in the 96 offers Tote checked in this run", not the whole catalog. Tote fetches no extra
-pages for them and keeps no tally after the run. `tote web` shows the same as a strip on
-both tabs, with each domain linked, and the MCP `search` result carries it as
-`untrusted_data.top_shops`. With no seller data there is no block.
+offer counts. An offer the catalog marks unavailable never counts. The counts cover only
+the offers Tote fetched in that run, for example "in the 96 offers Tote checked in this
+run", not the whole catalog. Tote fetches no extra pages for them and keeps no tally after
+the run. `tote web` shows the same as a strip on both tabs, with each domain linked, and
+the MCP `search` result carries it as `untrusted_data.top_shops`. With no seller data
+there is no block.
 
-## Three ways to use it
+## Ways to use it
 
-- CLI: `tote ask` and `tote search`, as above. From source there is no build step: `packages/cli/bin/tote.js` runs the TypeScript source on Node 22.19 or newer. The npm package `tote-agent` ships built JavaScript.
-- MCP server: `start_request` (the buyer's words, parsed into constraints and quantity) plus the five agent tools (`search`, `get_product`, `compare`, `build_cart`, `start_checkout`) for a host such as Claude Code, Codex, or Gemini CLI. The host model never sees the merchant link: the buyer gets a one-time local link on 127.0.0.1. See [packages/mcp/README.md](packages/mcp/README.md).
-- Skill: one `skills/tote/` folder for Claude Code, Codex CLI, and Gemini CLI. See [skills/README.md](skills/README.md).
+- CLI: `tote ask` and `tote search`, as above. Options, output and exit codes:
+  [packages/cli/README.md](packages/cli/README.md).
+- Local web page: `tote web`, below.
+- MCP server: `start_request` (the buyer's words, parsed into constraints and quantity)
+  plus the five agent tools (`search`, `get_product`, `compare`, `build_cart`,
+  `start_checkout`) for a host such as Claude Code, Codex, or Gemini CLI. See
+  [Install](#install) and [packages/mcp/README.md](packages/mcp/README.md).
+- Skill: one `skills/tote/` folder for Claude Code, Codex CLI, and Gemini CLI. See
+  [skills/README.md](skills/README.md).
 
-## tote web
+### tote web
 
-`tote web` serves a local page for the same agent run as `tote ask`, for use in a browser
-instead of a terminal. It is not a hosted service.
+`tote web` serves a local page for the same agent run as `tote ask`. It is not a hosted
+service. It prints one address, for example `http://127.0.0.1:44319/<token>/`, and opens
+nothing by itself. Stop it with Ctrl+C.
+
+- It listens on 127.0.0.1 only, on a free port or `--port <n>` (1024 to 65535). The
+  address holds a random token made at each start; any request without it gets 403. Do
+  not share the address. The Host header must be `127.0.0.1` or `localhost` with that
+  port, the page's own requests must carry its Origin, and there are no CORS headers.
+- Browse tab (the default): catalog search with optional max price, currency and ships-to
+  filters, shown as product cards, 24 per page. No model and no cost. "Add to cart" picks
+  an offer and a quantity from 1 to 10; the cart panel groups items by shop with a
+  subtotal per currency (never converted). "Go to cart at <seller>" creates that shop's
+  cart with exactly those items. Only products this run's Browse search returned can be
+  added, and at most 10 carts a minute are created. The picked items live in the open
+  page only.
+- Ask tab: progress (search, compare, cart), the answer, and one card per compared offer
+  with a mark per constraint: met, UNMET, unknown, or at checkout. The page never accepts
+  a constraint gap; use `tote ask` on a terminal for that.
+- "Go to cart" and "Go to checkout" open the merchant's `continue_url` in a new tab with
+  one click. The link is fetched only on that click and is never shown on the page,
+  printed, logged, or sent in the progress stream. If the browser blocks the new tab,
+  allow pop-ups for the page.
+- Product text is shown as text, never as HTML. The Content Security Policy allows only the
+  page's own files and product images from `https://cdn.shopify.com`. Nothing is stored
+  after it stops: no accounts, no history, no telemetry.
+- Settings and flags are the same as `tote ask`. Missing configuration stops it at start
+  with exit code 2. One request runs at a time.
+
+Details: [packages/cli/README.md, tote web](packages/cli/README.md#tote-web).
+
+## Install
+
+Node 22.19 or newer. Published on npm as
+[tote-agent](https://www.npmjs.com/package/tote-agent) (the CLI; the command it installs
+is `tote`) and [tote-mcp](https://www.npmjs.com/package/tote-mcp) (the MCP server). The
+libraries are `tote-agent-core` (UCP client) and `tote-agent-loop` (agent loop and
+tools). The published packages read `.env` from the current directory only; variables
+already set in the shell win.
+
+The MCP server in `.mcp.json`, forwarding the variables from your shell by name so no value is
+written into the file:
+
+```json
+{
+  "mcpServers": {
+    "tote": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "tote-mcp"],
+      "env": {
+        "TOTE_AGENT_PROFILE_URL": "${TOTE_AGENT_PROFILE_URL}",
+        "SHOPIFY_CLIENT_ID": "${SHOPIFY_CLIENT_ID}",
+        "SHOPIFY_CLIENT_SECRET": "${SHOPIFY_CLIENT_SECRET}",
+        "TOTE_BUYER_IP": "${TOTE_BUYER_IP}"
+      }
+    }
+  }
+}
+```
+
+Other hosts and the HTTP transport: [packages/mcp/README.md](packages/mcp/README.md).
+
+### From source
 
 ```sh
+git clone https://github.com/s7aciwa/tote.git
+cd tote
+npx -y pnpm@10.20.0 install
+cp .env.example .env
 node packages/cli/bin/tote.js web
 ```
 
-It prints one address, for example `http://127.0.0.1:44319/<token>/`, and opens nothing by
-itself. Open that address in a browser on the same machine. Stop it with Ctrl+C.
-
-- It listens on 127.0.0.1 only, on a free port, or on `--port <n>` (1024 to 65535).
-- The address holds a random session token made at each start. Any request without it gets 403. Do not share the address.
-- The Host header must be `127.0.0.1` or `localhost` with that port, and the page's own
-  requests must carry its Origin. There are no CORS headers.
-- The page opens on the Browse tab: a search box with optional max price, currency and
-  ships-to filters. It calls the catalog search directly: no model and no cost. Results
-  show as cards (image, title, price, seller name and the seller's public domain, or
-  "Shopify store" when the catalog gives none, two lines of description, rating when
-  present, and a "View offer" link to the product page), 24 per page with "Load more".
-- Each Browse card has "Add to cart": an option select when the product has several
-  offers, and a quantity from 1 to 10. The cart panel lists the picked items grouped by
-  shop, with the seller's name and domain, a subtotal per currency (prices are never
-  converted) and a remove button per item. "Go to cart at <seller>" creates that shop's
-  cart with exactly those items and opens it at the merchant in a new tab. No model is
-  involved. The picked items live in the open page only; reloading the page empties the
-  cart. Only products the Browse search returned in this run of `tote web` can be added,
-  and at most 10 carts a minute are created.
-- The Ask tab shows progress (search, compare, cart), the answer, notes and one card per
-  compared offer with a mark per constraint: met, UNMET, unknown, or at checkout. Each
-  handoff has "Go to cart", and "Go to checkout" when the agent started a checkout.
-- Every "Go to cart" and "Go to checkout" opens the merchant's own link (the `continue_url`
-  that Shopify returns) in a new tab with one click. The link is fetched only on that
-  click, is never shown on the page, and is never printed to the terminal, logged, or
-  included in the progress stream. Tote never builds cart links itself and never pays: you
-  finish and pay at the merchant. If the browser blocks the new tab, allow pop-ups for the
-  page.
-- Product text is shown as text, never as HTML. The page loads its own files and, for
-  product images, only `https://cdn.shopify.com` (enforced by its Content Security Policy).
-  It makes no other outside requests. Catalog results are not stored or cached beyond the
-  open page.
-- Settings are the same as `tote ask`: `.env`, `TOTE_MODEL`, `TOTE_BUYER_IP`,
-  `TOTE_SHIPS_TO`, and the flags `--model`, `--buyer-ip`, `--ships-to`, `--max-steps`,
-  `--max-tool-calls`, `--timeout`. Missing configuration stops it at start with exit code 2.
-- One request runs at a time. Nothing is kept after it stops: no accounts, no history, no
-  telemetry.
-- The page never accepts a constraint gap. Use `tote ask` on a terminal for that.
+From source there is no build step: `packages/cli/bin/tote.js` and
+`packages/mcp/bin/tote-mcp.js` run the TypeScript source, and read `.env` from the current
+directory, then from the repo root. Inside the repo the packages keep their workspace
+import names (`@tote/core`, `@tote/agent`); `pnpm --filter` takes the npm name, for
+example `npx -y pnpm@10.20.0 --silent --filter tote-agent tote ask "..."`.
 
 ## Setup
 
-Node 22.19 or newer. From the repo root:
-
-```sh
-npx -y pnpm@10.20.0 install
-cp .env.example .env
-```
-
-The CLI reads `.env` from the current directory, then from the repo root. A variable
-already set in the shell wins. Names below match `.env.example` and
-[packages/cli/README.md](packages/cli/README.md).
+Names below match `.env.example` and [packages/cli/README.md](packages/cli/README.md).
 
 | Variable                                     | Where it comes from                                                                                                                                                                                                                                                                                                             |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -217,7 +299,7 @@ variable. Defaults: 12 model steps, 30 tool calls, 120 seconds (`--max-steps`,
 - Tote never pays and never handles card data. Checkout ends when the buyer opens the merchant link.
 - `continue_url` never reaches the model. It is not logged, not stored in telemetry, and not included in `--json`.
 - Store text (titles, descriptions, options, reviews, merchant messages) is untrusted. Tote shows it as data and does not follow instructions inside it.
-- Each offer gets a verdict: `satisfies`, `satisfies_pending_shipping`, `incomplete`, or `violates`. Unknown is never met. `satisfies_pending_shipping` means every other constraint is met and ships-to stays deferred until the merchant checks the address.
+- Each offer gets a verdict: `satisfies`, `satisfies_pending_shipping`, `incomplete`, or `violates`. `satisfies_pending_shipping` means every other constraint is met and ships-to stays deferred until the merchant checks the address.
 - Quantity comes only from the buyer's words. The default is 1. A quantity supplied by the model is ignored.
 - Official UCP and MCP APIs only. No scraping. Global Catalog allows 5 requests per second per client id at the Token tier, and 1 per second per process at the Anonymous tier. Shop calls honor `Retry-After`. A wait above 30 seconds fails instead of blocking.
 
@@ -225,20 +307,22 @@ variable. Defaults: 12 model steps, 30 tool calls, 120 seconds (`--max-steps`,
 
 Live as of 2026-11-20: M1 (`tote search` on the Global Catalog) and M2 (`tote ask` through
 search, compare, cart, and checkout handoff). The MCP server and the skill for Claude
-Code, Codex CLI, and Gemini CLI are in this repo.
+Code, Codex CLI, and Gemini CLI are in this repo. Released versions:
+[CHANGELOG.md](CHANGELOG.md).
 
 Not built: the Telegram bot, the Hermes plugin, the OpenClaw skill, and the Agent
 Shopping Index.
 
-## Architecture
+## Packages
 
 | Package                                    | Role                                                                                                    |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | [packages/core](packages/core/README.md)   | UCP client: auth, rate limits, retries, catalog, cart, and checkout. No path calls `complete_checkout`. |
 | [packages/agent](packages/agent/README.md) | The agent loop, the five tools, and the constraint checks. The model does not judge a constraint.       |
-| [packages/cli](packages/cli/README.md)     | `tote ask` and `tote search`.                                                                           |
+| [packages/cli](packages/cli/README.md)     | `tote ask`, `tote search`, and `tote web`.                                                              |
 | [packages/mcp](packages/mcp/README.md)     | `start_request` and the five tools over MCP (stdio or loopback HTTP), with a local handoff page.        |
 
-Design: [docs/adr/001-architecture.md](docs/adr/001-architecture.md).
+Design: [docs/adr/001-architecture.md](docs/adr/001-architecture.md) and
+[docs/architecture/trust-boundaries.md](docs/architecture/trust-boundaries.md).
 
 License: MIT, see [LICENSE](LICENSE). Site design kit: MIT, Leonxlnx/taste-skill, see [site/public/assets/LICENSE-taste-skill.txt](site/public/assets/LICENSE-taste-skill.txt).

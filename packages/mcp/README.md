@@ -6,6 +6,8 @@ Gemini CLI. The host model
 runs the loop; Tote runs each tool call with the same code the `tote ask` agent uses
 ([ADR-001](../../docs/adr/001-architecture.md) decisions 1, 3, 6, 8 and 11).
 
+Trust boundaries: [docs/architecture/trust-boundaries.md](../../docs/architecture/trust-boundaries.md).
+
 On npm: `tote-mcp`. Release steps: [scripts/release.md](../../scripts/release.md).
 
 ## What the host gets

@@ -3,6 +3,8 @@
 Model-agnostic Tote agent loop, the five Tote tools and deterministic constraint checking.
 Design: [ADR-001](../../docs/adr/001-architecture.md), decisions 5 to 9.
 
+Trust boundaries: [docs/architecture/trust-boundaries.md](../../docs/architecture/trust-boundaries.md).
+
 On npm: `tote-agent-loop`. Release steps: [scripts/release.md](../../scripts/release.md).
 
 Status: loop, tools and constraint checks implemented and tested against fakes (T-05).
