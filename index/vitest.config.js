@@ -7,6 +7,8 @@ const networkGuard = fileURLToPath(
   new URL("../packages/core/test/setup/network-guard.ts", import.meta.url),
 );
 
+// The v1 suite checks 50 tasks against a 541-variant catalog; on a shared CI runner one
+// test takes about 6 s, past vitest's 5 s default.
 export default defineConfig({
-  test: { setupFiles: [networkGuard] },
+  test: { setupFiles: [networkGuard], testTimeout: 30_000 },
 });
