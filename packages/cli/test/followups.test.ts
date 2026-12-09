@@ -1,4 +1,4 @@
-// T-09d: --ships-to and TOTE_SHIPS_TO, withdrawn handoffs never printed, the size hint.
+// --ships-to and TOTE_SHIPS_TO, withdrawn handoffs never printed, the size hint.
 import { describe, expect, it } from "vitest";
 import { fakeUntrustedText } from "@tote/core/testing";
 import { NOTE_TEXT } from "../src/ask-output.js";
@@ -31,7 +31,7 @@ import type { UcpRequest, UcpResponse } from "@tote/core";
 const REQUEST = "Trail running shoes in size 10 under 100.00 USD";
 const search = call("search", { query: "trail running shoes" });
 
-describe("--ships-to and TOTE_SHIPS_TO (T-09d C)", () => {
+describe("--ships-to and TOTE_SHIPS_TO", () => {
   it("adds a ship_to constraint and sends the country as search context", async () => {
     const { model, inputs } = scriptedModel([search, compareAll, final("Done.")]);
     const result = await runAsk([REQUEST, "--ships-to", "pl"], { model });
@@ -39,7 +39,7 @@ describe("--ships-to and TOTE_SHIPS_TO (T-09d C)", () => {
     expect(JSON.stringify(result.requests[0]?.arguments)).toContain('"address_country":"PL"');
     expect(inputs[0]?.messages[0]?.content).toContain('{"kind":"ship_to","country":"PL"}');
     expect(result.stdout).toContain("ships to PL");
-    // ship_to is deferred to the merchant (T-05e): the offer meets every other constraint.
+    // ship_to is deferred to the merchant: the offer meets every other constraint.
     expect(result.stdout).toContain("satisfies_pending_shipping");
     expect(result.code).toBe(0);
   });
@@ -80,7 +80,7 @@ describe("--ships-to and TOTE_SHIPS_TO (T-09d C)", () => {
   });
 });
 
-describe("withdrawn handoffs (T-09d D)", () => {
+describe("withdrawn handoffs", () => {
   it("never prints the cart link of a cart the store cannot deliver", async () => {
     const { model, inputs } = scriptedModel([
       search,
@@ -131,7 +131,7 @@ describe("withdrawn handoffs (T-09d D)", () => {
   });
 });
 
-describe("size hint (T-09d E)", () => {
+describe("size hint", () => {
   it("suggests a size with its system, not a US format", () => {
     expect(NOTE_TEXT.size_unclear).toBe(
       'The size could not be read with certainty, so no size is checked. Write one size with its system, for example "size EU 43" or "UK 9".',
@@ -143,7 +143,7 @@ function fail(): never {
   throw new Error("missing step input");
 }
 
-describe("get_product with only messages (T-05d 5)", () => {
+describe("get_product with only messages", () => {
   /** shopifyFixtures, except get_product answers with merchant messages and no product. */
   function messagesOnly(request: UcpRequest): UcpResponse {
     if (request.tool === "get_product") {
@@ -191,7 +191,7 @@ describe("get_product with only messages (T-05d 5)", () => {
   });
 });
 
-describe("ships-to deferred to the merchant (T-05e)", () => {
+describe("ships-to deferred to the merchant", () => {
   it("a --ships-to run reaches build_cart and start_checkout and says delivery is confirmed at checkout", async () => {
     const { model, inputs } = scriptedModel([
       search,
@@ -243,7 +243,7 @@ describe("ships-to deferred to the merchant (T-05e)", () => {
   });
 });
 
-describe("out_of_stock is a tool outcome, not a run failure (T-05f, T-09e)", () => {
+describe("out_of_stock is a tool outcome, not a run failure", () => {
   /** shopifyFixtures over search, except create_cart for variant 1001 is out of stock. */
   function outOfStock(searchResult: unknown = searchBody()) {
     const base = shopifyFixtures(searchResult);
@@ -325,7 +325,7 @@ describe("out_of_stock is a tool outcome, not a run failure (T-05f, T-09e)", () 
   });
 });
 
-describe("currency mismatch note (T-13b)", () => {
+describe("currency mismatch note", () => {
   const NOTE =
     "Note: Most offers are listed in USD, not PLN. Tote does not convert currencies, so the budget is not checked for them. Restate the budget in USD to check it.";
 

@@ -1,4 +1,4 @@
-// The public runtime surface fixed by T-02b (ADR-001 decision 2), tested through the
+// The public runtime surface fixed (ADR-001 decision 2), tested through the
 // package entry points exactly as agent, mcp and cli import them.
 import { inspect } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +36,7 @@ import {
 } from "@tote/core/testing";
 import { FakeClock, field, fixtureResponse, rejection, TEST_PROFILE, thrown } from "./helpers.js";
 
-/** True for a Redacted value (CartId is one since T-04). */
+/** True for a Redacted value (CartId is one). */
 function isRedacted(value: unknown): boolean {
   return field(value, "redacted") === true;
 }

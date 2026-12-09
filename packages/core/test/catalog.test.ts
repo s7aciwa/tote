@@ -468,7 +468,7 @@ describe("prompt injection in product data (ADR-001 decision 8, point 7)", () =>
     const variant = product?.variants[0];
     const option = variant?.options[0];
     expect(product && text(product.title)).toBe(expected);
-    // Descriptions are read as markup (T-19): the script element is dropped with its content.
+    // Descriptions are read as markup: the script element is dropped with its content.
     expect(product?.description && text(product.description)).toBe("Aevil");
     expect(variant && text(variant.title)).toBe(expected);
     expect(option && [text(option.name), text(option.value)]).toEqual([expected, expected]);

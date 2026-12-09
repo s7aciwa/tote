@@ -7,7 +7,7 @@ import { isRecord } from "./json.js";
  * rejected: core never guesses an exponent (ADR-001 decision 6). Source: ISO 4217 List One
  * as published by SIX, Pblshd 2026-09-17 (https://www.six-group.com/dam/download/
  * financial-information/data-center/iso-currrency/lists/list-one.xml), checked row by row
- * in the internal T-03 fixtures critic review. Codes whose minor unit is N.A. (XAU, XDR and
+ * in the internal fixtures critic review. Codes whose minor unit is N.A. (XAU, XDR and
  * the like) are left out. ANG and BGN are historic (amendments 176 and 180).
  */
 const ZERO_DECIMALS = "BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF";
@@ -45,7 +45,7 @@ function formatMinor(minorUnits: number, exponent: number): string {
 /**
  * Builds Money from an integer in the currency's minor unit: 8900 USD gives "89.00",
  * 1500 JPY gives "1500". Throws "invalid_response" for a non-integer, a negative amount
- * (T-06 critic item 3: a negative price would pass max_price) or an unknown currency,
+ * (a negative price would pass max_price) or an unknown currency,
  * because the inputs come from a UCP response. 0 is valid, a free variant.
  */
 export function moneyFromMinorUnits(minorUnits: unknown, currency: unknown): Money {

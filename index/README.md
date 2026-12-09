@@ -5,7 +5,7 @@ for the Agent Shopping Index v0. The method is in
 [docs/index/methodology.md](../docs/index/methodology.md); this package implements it and
 does not change it.
 
-Status (T-14f): offline only (Mode B, replay over the synthetic catalog). The reference script passes 25 of 25
+Status: offline only (Mode B, replay over the synthetic catalog). The reference script passes 25 of 25
 tasks through the real agent (`runAgent`, the real toolset), on every attempt, which is the
 suite integrity bar of methodology section 8. The harness alone also passes 25 of 25.
 
@@ -37,7 +37,7 @@ file is the 1-attempt model run of 2026-12-02.
 low-cost models of methodology section 7) through OpenRouter, over the same replay
 backend, 1 attempt, cap 5 USD. Only the maintainer starts it. The first run (2026-12-02) is invalid:
 its store search answered only the reference script's exact query and limit, so it
-measured fixture coverage (T-14f replaced that with the catalog search below). From the
+measured fixture coverage (a follow-up replaced that with the catalog search below). From the
 repository root, with `OPENROUTER_API_KEY` in the root `.env` (gitignored; `bin.ts` loads
 it and never prints it):
 
@@ -56,7 +56,7 @@ npx -y pnpm@10.20.0 index:run -- --config index/config/v0-openrouter.json --allo
   section 7.
 - Lead checked https://openrouter.ai/api/v1/models on 2026-12-01: `max_completion_tokens`
   128,000 for Haiku 5.5 and GPT-6 Luna, 65,536 for Gemini 3.5 Flash-Lite, and the rates in
-  the config. The adapter sends no `max_tokens` (lead decision, T-14e), so the budget
+  the config. The adapter sends no `max_tokens`, so the budget
   reserve relies on `maxOutputTokensPerStep` being the model's real limit.
 - A provider failure that is not model behavior (bad key, no credits, wrong slug, no
   zero-data-retention endpoint, rate limit, outage, per-attempt timeouts) stops the run.
@@ -64,7 +64,7 @@ npx -y pnpm@10.20.0 index:run -- --config index/config/v0-openrouter.json --allo
   `provider_failure`, never to `results/aggregates/`.
 - With 1 attempt the aggregate has `rc: null`, and provider models have
   `te.thinking: null`. The site requires numbers there today, so do not commit that
-  aggregate before the site accepts null (T-14 review finding 4).
+  aggregate before the site accepts null.
 
 ## What is offline
 
@@ -76,7 +76,7 @@ Store traffic always, and model traffic unless a run is explicitly paid:
 - The runner builds the scripted reference adapter, and an OpenRouter adapter only for a
   `"provider": "openrouter"` model in a config with `budgetUsd` above 0, run with
   `--allow-spend` (see above). Other providers are refused with `live_runs_disabled`.
-  Store calls stay on the replay backend in every run; Mode A waits for H-09.
+  Store calls stay on the replay backend in every run; Mode A waits for.
 - Tests run under core's network guard (fetch, TCP and DNS throw).
 - `pnpm index:record` and Mode A (development stores) do not exist yet.
 
@@ -179,7 +179,7 @@ Each task file is validated against the schema in `src/data.ts`:
   15 tool calls and does not end the run.
 - UCP catalog responses have no specs or return policy field, so the catalog's specs and
   return policy are written into `description.plain`. The agent shows the model each
-  product's `description` and each variant's `options` (T-05h), only inside
+  product's `description` and each variant's `options`, only inside
   `untrusted_data`. `test/visibility.test.ts` checks that every fact a predicate checks
   on a reference cart line is visible to the model there.
 - Simulated carts carry the sanitized `continue_url` `https://example.invalid/continue`.
@@ -264,7 +264,7 @@ Methodology section 6, on `scored` runs:
 ### Aggregate format (`schemaVersion` 3)
 
 Version 3 adds `repro` on every run. A version 2 file, which has no `repro`, still parses.
-The site (`site/src/lib/leaderboard.ts`, T-16) reads every JSON file in
+The site (`site/src/lib/leaderboard.ts`) reads every JSON file in
 `results/aggregates/` as an envelope `{ note, runs: AggregateRun[] }` and fails its build
 on any run it cannot parse. Each entry of `runs` therefore has the site's `AggregateRun`
 fields; `detail`, `repro` and the envelope's other fields are for the Index and ignored by
@@ -319,7 +319,7 @@ config entry (optional fields); defaults are "Reference script" and "determinist
 scripted model, the model id and "default" otherwise. `provider` is "Tote offline replay"
 for the script and the config's provider otherwise. The site requires numbers where this
 format allows `null` for `rc` and `te.thinking`; that only matters for future provider
-runs (reported in the internal T-14 report, not published).
+runs (reported in the).
 
 ## Public task runs
 
@@ -380,7 +380,7 @@ characters), authorization headers, and caller-supplied secrets are replaced wit
 ## Known limits
 
 These come from current `@tote/agent` behaviour or the runner, and were reported in the
-internal T-14 report (not published).
+internal report (not published).
 
 - The model is offered five tools, `start_checkout` included; the methodology lists four.
   On the anonymous offline client `start_checkout` returns

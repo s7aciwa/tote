@@ -8,7 +8,7 @@ import { parseShopDomain, revealCartId } from "./parsers.js";
 const REF_BYTES = 16;
 const PLACEHOLDER = "[cart ref registry]";
 /**
- * Most carts one registry holds (T-04 review item 6). When full, the cart put or resolved
+ * Most carts one registry holds. When full, the cart put or resolved
  * longest ago is dropped and its ref stops resolving, which the agent reports as an unknown
  * cart. Create one registry per session to keep sessions apart.
  */
@@ -25,7 +25,7 @@ export function mintCartRef(): CartRef {
 }
 
 /**
- * In-memory CartRefRegistry (ADR-001 decision 7, lead decision on the T-04 blocker). The
+ * In-memory CartRefRegistry (ADR-001 decision 7, blocker). The
  * model sees only CartRef values; the agent resolves them to the redacted CartId and its
  * shop. Refs come from node:crypto randomBytes, never Math.random. Putting the same cart
  * id and shop again returns the same ref; the same cart id with another shop is refused.

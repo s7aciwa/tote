@@ -28,7 +28,7 @@ const pricey = variant({ id: "2", shop: SHOP, size: "10", price: money("149.99",
 const elsewhere = variant({ id: "3", shop: OTHER_SHOP, size: "10" });
 const noShop = variant({ id: "4", size: "10" });
 const shoes = product({ id: "shoe", variants: [fits, pricey, elsewhere, noShop] });
-/** fits and pricey as two products, for a cart of two items (one variant per product, T-05i). */
+/** fits and pricey as two products, for a cart of two items (one variant per product). */
 const pair = [
   product({ id: "51", variants: [fits, elsewhere, noShop] }),
   product({ id: "52", variants: [pricey] }),
@@ -317,7 +317,7 @@ describe("build_cart", () => {
     expect(env.createCart).not.toHaveBeenCalled();
   });
 
-  it("ignores the model's quantity (T-06 item 4) and refuses duplicate lines", async () => {
+  it("ignores the model's quantity and refuses duplicate lines", async () => {
     for (const quantity of [0, 11, 1.5, -1, 10]) {
       const run = await searched();
       const result = await run.tools.build_cart.execute(
@@ -426,7 +426,7 @@ describe("build_cart", () => {
   });
 });
 
-describe("CartRef (T-04b)", () => {
+describe("CartRef", () => {
   async function built(env: Awaited<ReturnType<typeof searched>>) {
     const result = await env.tools.build_cart.execute(
       { shop: SHOP, lines: [{ variantId: fits.id, quantity: 1 }] },

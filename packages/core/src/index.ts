@@ -1,6 +1,6 @@
 /**
  * @tote/core: the UCP client. Public types and the runtime surface (ADR-001 decision 2).
- * T-03 implemented the catalog half, T-04 cart and checkout.
+ * implemented the catalog half, cart and checkout.
  *
  * Every Shopify fact behind these types is sourced in docs/adr/001-architecture.md.
  * Types named "Tote ..." are Tote's normalized domain model, not UCP wire shapes.
@@ -55,7 +55,7 @@ export type ProductId = Brand<string, "ProductId">;
 export type VariantId = Brand<string, "VariantId">;
 /**
  * Cart GID returned by create_cart, for example "gid://shopify/Cart/cart_abc123". A cart id
- * that carries "?key=" is a capability (lead decision, T-04), so every CartId is redacted
+ * that carries "?key=" is a capability, so every CartId is redacted
  * like CheckoutId: toJSON gives "[redacted]" and the value is revealed only on the wire.
  */
 export type CartId = Brand<Redacted<string>, "CartId">;
@@ -201,7 +201,7 @@ export interface CatalogPage {
  * One get_product selection, sent as catalog.selected { name, label }. Either Tote's own
  * strings, or a SelectedOption whose name and label are UntrustedText exactly as core
  * returned them in Product.options or Product.selected: core sends the label as Shopify
- * wrote it and refuses UntrustedText it did not mint there (T-03d).
+ * wrote it and refuses UntrustedText it did not mint there.
  */
 export type ProductSelection = { readonly name: string; readonly value: string } | SelectedOption;
 
@@ -236,7 +236,7 @@ export interface SelectedOption {
 }
 
 /**
- * An absolute https URL from a catalog response that core checked (T-19): https only, no
+ * An absolute https URL from a catalog response that core checked: https only, no
  * userinfo, no port, a hostname that is not an IP address, at most 2048 characters, no
  * hidden characters and no registered secret. Normalized by the WHATWG URL parser. Points
  * at merchant or Shopify content: show it as a link or image source, never fetch it in core.
@@ -285,7 +285,7 @@ export interface Product {
   readonly vendor?: UntrustedText;
   /**
    * product.url, the canonical product page (UCP Product). Kept only when its host is the
-   * shop or storefront host of one of the product's variants (T-19).
+   * shop or storefront host of one of the product's variants.
    */
   readonly url?: HttpsUrl;
   /** Images from product.media on cdn.shopify.com, in response order, at most 10. */
@@ -320,11 +320,11 @@ export interface Variant {
   readonly price: Money;
   /** "unknown" when the response does not state availability. */
   readonly available: boolean | "unknown";
-  /** Seller name and storefront URL for display (T-19). Absent when Shopify gives neither. */
+  /** Seller name and storefront URL for display. Absent when Shopify gives neither. */
   readonly seller?: VariantSeller;
   /**
    * variants[].url, the product page of this offer. Kept only when its host is this
-   * variant's shop or storefront host (T-19).
+   * variant's shop or storefront host.
    */
   readonly url?: HttpsUrl;
 }
@@ -380,7 +380,7 @@ export interface CheckoutInput {
 
 /**
  * What a checkout status means for Tote, derived by core from the raw UCP status (lead
- * decision on the T-04 review, ADR-001 decision 7). Status values from the Checkout MCP page
+ * decision on the review, ADR-001 decision 7). Status values from the Checkout MCP page
  * (https://shopify.dev/docs/agents/carts-and-checkout/checkout-mcp, fetched 2026-11-12):
  * - "escalation": status "requires_escalation". The buyer must continue at continueUrl,
  *   which core guarantees is present; a response without it fails with invalid_response.
@@ -409,7 +409,7 @@ export interface Checkout {
   /**
    * The checkout line_items as parsed from the response, one entry per line, in response
    * order. A checkout can carry more units than the cart it came from, so compare these
-   * with the cart before any handoff (T-06 critic re-check 2, item 1). Core always sets it;
+   * with the cart before any handoff. Core always sets it;
    * it is optional only so test doubles written before it existed still compile. Treat a
    * missing value as a mismatch, never as an empty checkout.
    */
@@ -553,7 +553,7 @@ export interface HttpTransport extends Transport {
 /**
  * Replays recorded files, or forwards to a mock server on 127.0.0.1 and nowhere else.
  * Only core's own fixture transport factories implement it. The kind is self-declared, so
- * the type alone cannot prove a transport is offline; T-03 acceptance item: a shared
+ * the type alone cannot prove a transport is offline; an acceptance item: a shared
  * vitest setup makes globalThis.fetch throw, so any transport that fetches fails in tests.
  */
 export interface FixtureTransport extends Transport {
@@ -592,7 +592,7 @@ export interface CommonClientConfig {
   /**
    * Agent profile URL sent as meta["ucp-agent"].profile on every tools/call: catalog, cart
    * and checkout, at every tier. Without it core refuses all of them with
-   * "agent_profile_required". Comes from TOTE_AGENT_PROFILE_URL. Hosted by the maintainer (H-04).
+   * "agent_profile_required". Comes from TOTE_AGENT_PROFILE_URL. Hosted by the maintainer.
    */
   readonly agentProfileUrl?: string;
   readonly retry?: Partial<RetryPolicy>;
@@ -642,7 +642,7 @@ export interface Clock {
 }
 
 /**
- * Test seams of createUcpClient. Production callers pass nothing. T-03 may add further
+ * Test seams of createUcpClient. Production callers pass nothing. A later change may add further
  * optional seams (token fetcher, limiter registry); adding an optional field keeps every
  * caller valid.
  */
@@ -691,8 +691,8 @@ export interface UcpErrorShape {
 }
 
 /*
- * Runtime surface (ADR-001 decision 2, T-02b). These are the only ways code outside core
- * obtains core-minted values. Bodies live in core's internal modules (T-03).
+ * Runtime surface (ADR-001 decision 2). These are the only ways code outside core
+ * obtains core-minted values. Bodies live in core's internal modules.
  */
 
 /** Outcome of an operation that fails as data instead of throwing. */
@@ -733,7 +733,7 @@ export function parseShopDomain(input: unknown): Result<ShopDomain, ParseError> 
 /**
  * Parses a product GID in either form ProductId documents: "gid://shopify/p/{upid}"
  * (Global Catalog) or "gid://shopify/Product/<digits>" (store). The upid must be
- * non-empty with no whitespace, "/", "?" or "#"; its exact charset is fixed by T-03 from
+ * non-empty with no whitespace, "/", "?" or "#"; its exact charset is fixed from
  * documented or recorded fixtures. Never throws.
  */
 export function parseProductId(input: unknown): Result<ProductId, ParseError> {
@@ -814,8 +814,8 @@ export function readUntrustedText(text: UntrustedText): string {
 export type HandoffRef = Brand<string, "HandoffRef">;
 
 /**
- * Opaque reference to a cart, handed to the model instead of the CartId (lead decision on
- * the T-04 blocker, ADR-001 decision 7). Random, unguessable, holds nothing of the cart id
+ * Opaque reference to a cart, handed to the model instead of the CartId (ADR-001 decision 7).
+ * Random, unguessable, holds nothing of the cart id
  * or the shop. Only a CartRefRegistry mints it, and only the registry that minted it
  * resolves it. Not redacted: it is safe to show to the model.
  */
@@ -868,7 +868,7 @@ export function createHandoffVault(): HandoffVault {
   return new MemoryHandoffVault();
 }
 
-// Further runtime exports (T-03). createFixtureTransport is the only way to build the
+// Further runtime exports. createFixtureTransport is the only way to build the
 // FixtureTransport an OfflineClientConfig needs; UcpError lets callers check error codes.
 export { systemClock } from "./clock.js";
 export { UcpError, type UcpErrorOptions } from "./errors.js";

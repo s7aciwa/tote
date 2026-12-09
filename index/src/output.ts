@@ -43,7 +43,6 @@ export function writeRawResults(resultsDir: string, runId: string, suite: SuiteR
  * Writes the aggregate and returns the path: results/aggregates/<label>.json for a
  * complete run, results/partial/<label>.json (gitignored) when the budget cap stopped it.
  * The site publishes every file in results/aggregates/, so a partial run never goes there
- * (T-14 review finding 3).
  */
 export function writeAggregate(resultsDir: string, aggregate: Aggregate): string {
   const folder = aggregate.complete ? "aggregates" : "partial";

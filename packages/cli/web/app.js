@@ -1,4 +1,4 @@
-// The tote web page (T-18, T-19, T-25). Two tabs:
+// The tote web page. Two tabs:
 // - Browse: posts the search box and filters to api/browse (catalog only, no model) and
 //   shows one card per product, with "Load more" while there is a next page. Each card can
 //   add one of its offers to a cart kept in page memory only (no storage). The cart panel
@@ -149,7 +149,7 @@ function plural(count, word) {
 }
 
 /**
- * Fills a "Top shops" box (T-28) with at most three shops, or hides it when there are none.
+ * Fills a "Top shops" box with at most three shops, or hides it when there are none.
  * view is { offersChecked, shops: [{ name, domain, matching, confirmed }] }. The name is
  * store text, set as text; the only link is https://<public domain>, in a new tab.
  */
@@ -440,7 +440,7 @@ const browseShops = document.getElementById("browse-shops");
 let loaded = [];
 
 /**
- * Top shops of the cards shown (T-28). Mirrors topShopsOf in packages/agent/src/shops.ts
+ * Top shops of the cards shown. Mirrors topShopsOf in packages/agent/src/shops.ts
  * (a test checks both rank the same fixture alike): every distinct offer counts once in
  * offersChecked; an offer with a shop matches unless its structured availability is false;
  * ranked by matching offers, then name (case-insensitive), then shop.

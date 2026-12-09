@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Live demo for the 60-second video (T-13). Lead runs it by hand; it makes live Shopify and
+# Live demo for the 60-second video. Lead runs it by hand; it makes live Shopify and
 # model calls with the values in .env (the CLI loads .env itself). It prints no secret: it
 # never echoes a variable, never uses set -x, and never passes --show-handoff, so the
 # checkout link appears only when stdout is a terminal (the CLI's default).

@@ -65,7 +65,7 @@ import {
 
 /**
  * Whether the cart the store returned holds exactly the requested (variantId, quantity)
- * lines, as a multiset (T-06 item 2). Core leaves a line without a variant id out of
+ * lines, as a multiset. Core leaves a line without a variant id out of
  * Cart.lines, so such a line shows up here as a missing or short line: a mismatch.
  */
 function sameLines(requested: readonly CartLine[], returned: readonly CartLine[]): boolean {
@@ -109,7 +109,7 @@ function productKey(state: SessionInternals, id: VariantId): string | undefined 
 
 /**
  * Whether these lines fit what the buyer asked for, counting every cart this session built
- * or is building (T-06 re-check item 5, T-05h, T-05i): at most SessionState.lines distinct
+ * or is building: at most SessionState.lines distinct
  * lines in all, no variant on a second line, and at most one variant of each product, so
  * neither an extra line, a split line, a second size of the same product nor a second
  * build_cart call can put more units or other items on handoffs than the buyer asked for.
@@ -149,21 +149,21 @@ function releaseLines(state: SessionInternals, lines: readonly CartLine[]): void
  * (https://shopify.dev/docs/agents/carts-and-checkout/checkout-errors). UCP Standard
  * Errors: "Cannot deliver to the provided address"
  * (https://ucp.dev/2026-08-25/specification/shopping/checkout/). Both fetched 2026-11-20.
- * Only this structured code counts; merchant content text is never matched (T-05c).
+ * Only this structured code counts; merchant content text is never matched.
  */
 export const UNDELIVERABLE_CODE = "address_undeliverable";
 
 /**
  * The merchant message code for a checkout that has no delivery address yet. Live runs of
  * 2026-11-20 (lead trace) return it with delivery_no_delivery_available on every checkout
- * created without an address, so neither code says the items cannot ship (T-09d A).
+ * created without an address, so neither code says the items cannot ship.
  */
 export const ADDRESS_REQUIRED_CODE = "delivery_address_required";
 
 /**
  * The merchant message code a store returns when it leaves an item out of a cart because it
  * is out of stock (live create_cart, lead trace 2026-11-20). Only this structured code
- * counts; merchant content is never matched (T-05f).
+ * counts; merchant content is never matched.
  */
 export const OUT_OF_STOCK_CODE = "merchandise_out_of_stock";
 
@@ -187,7 +187,7 @@ function droppedVariants(
   return left.length > 0 ? left.map((line) => line.variantId) : undefined;
 }
 
-/** Offers a run may drop for shipping: the first one and at most 2 more (T-05c). */
+/** Offers a run may drop for shipping: the first one and at most 2 more. */
 export const MAX_UNDELIVERABLE_OFFERS = 3;
 
 /** Whether a merchant message list carries the documented cannot-deliver code. */
@@ -208,7 +208,7 @@ function markUndeliverable(
 ): void {
   for (const line of lines) state.undeliverable.add(line.variantId);
   // A stored compare result still says ship_to deferred; redo it so the run result shows
-  // the store's answer: ship_to unmet, verdict violates (T-05g).
+  // the store's answer: ship_to unmet, verdict violates.
   for (const line of lines) redo(state, context, line.variantId);
   state.undeliverableOffers += 1;
   releaseLines(state, lines);
@@ -241,7 +241,7 @@ function callOptions(context: ToolContext): CallOptions {
 
 /**
  * The product as shown to the model, with its description and each variant's options
- * (T-05h). Untrusted fields keep their brand until serialization, which caps them.
+ * Untrusted fields keep their brand until serialization, which caps them.
  */
 function candidateView(product: Product): CandidateView {
   return {
@@ -274,7 +274,7 @@ export function factsOf(state: SessionInternals, session: SessionState, id: Vari
 
 /**
  * Checks the run's constraints against one seen variant with what the session knows about
- * it, and flags a variant the store reported out of stock (T-05f).
+ * it, and flags a variant the store reported out of stock.
  */
 function judge(
   state: SessionInternals,
@@ -344,9 +344,9 @@ function variantHasSize(
 }
 
 /**
- * The size follow-up (T-03d). When the buyer has a Size constraint and the product page
+ * The size follow-up. When the buyer has a Size constraint and the product page
  * lists exactly one size option, the buyer's size is matched against its values with the
- * T-05c/T-09d rules. One matching value that is available leads to one more get_product
+ * / rules. One matching value that is available leads to one more get_product
  * with selected = [that value, plus the selected values of the other options], and the
  * response's own variants are recorded. A matching value with available or exists false,
  * or values that are all another size, mark the product's size "unmet". Nothing happens
@@ -415,7 +415,7 @@ async function sizeFollowUp(
 
 /**
  * The search output for a product: variants with a product page record show that record,
- * so the model and surfaces see the price Tote judges (T-05d).
+ * so the model and surfaces see the price Tote judges.
  */
 function searchView(state: SessionInternals, product: Product): CandidateView {
   return stockView(
@@ -507,8 +507,7 @@ async function overrideGate(
  * output. An escalation always becomes a handoff to the escalation's own continue_url.
  *
  * A checkout whose (variantId, quantity) lines differ from the cart's, as a multiset, or
- * that has no parsed lines, is cancelled and never handed off, whatever its outcome (T-06
- * critic re-check 2, item 1). The cart's lines already count against the buyer's request
+ * that has no parsed lines, is cancelled and never handed off, whatever its outcome. The cart's lines already count against the buyer's request
  * (build_cart reserved them), so this equality is what counts the checkout's lines and
  * units against the session cap: a checkout can never add a unit the cart did not have.
  */
@@ -536,7 +535,7 @@ async function createCheckoutFor(
     return fail("checkout_mismatch");
   }
   if (reportsUndeliverable(checkout.messages)) {
-    // The handoff would lead the buyer to a checkout that cannot ship (T-05c): cancel the
+    // The handoff would lead the buyer to a checkout that cannot ship: cancel the
     // checkout and the cart, and hand off nothing.
     const refused = checkout;
     await cancelQuietly(() => ucp.cancelCheckout(refused.shop, refused.id, callOptions(context)));
@@ -649,7 +648,7 @@ export function createToteTools(deps: ToolsetDeps): ToteToolset {
         const id = parseProductId(valid.productId);
         if (!id.ok || !state.seenProducts.has(id.value)) return fail("unknown_id");
         const target = state.productTargets.get(id.value) ?? context.session.defaultSearchTarget;
-        // Same country as search, so the product page prices in the same currency (T-05d).
+        // Same country as search, so the product page prices in the same currency.
         const shipToCountry =
           shipToFromConstraints(context) ?? state.productCountries.get(id.value);
         let product;
@@ -660,7 +659,7 @@ export function createToteTools(deps: ToolsetDeps): ToteToolset {
           );
         } catch (thrown) {
           // A response with messages and no product: this product is unavailable, which is
-          // a normal outcome for the run, not a failure (T-05d).
+          // a normal outcome for the run, not a failure.
           if (thrown instanceof UcpError && thrown.code === "invalid_response") {
             return fail("product_unavailable");
           }
@@ -726,9 +725,9 @@ export function createToteTools(deps: ToolsetDeps): ToteToolset {
         }
         const lines: CartLine[] = [];
         const results: ConstraintResult[] = [];
-        // The model's quantity is never used (lead decision on T-06 item 4): every line gets
+        // The model's quantity is never used: every line gets
         // the buyer's quantity, and the lines must fit the number of items the buyer asked
-        // for across the session (linesFit, T-05h).
+        // for across the session (linesFit).
         const quantity = context.session.quantity;
         for (const line of valid.lines) {
           const id = parseVariantId(line.variantId);
@@ -752,7 +751,7 @@ export function createToteTools(deps: ToolsetDeps): ToteToolset {
         // Checked here so the buyer is not asked about a gap for a cart that is refused anyway,
         // and again below, synchronously with the reservation, after the gate's await.
         if (!linesFit(state, context, lines)) return fail("quantity_exceeded");
-        // A ship_to deferred to the merchant's checkout is not a gap (lead decision T-05e).
+        // A ship_to deferred to the merchant's checkout is not a gap.
         const gaps = results.filter((result) => !cartable(result.verdict));
         const gate = await overrideGate(
           state,
@@ -781,7 +780,7 @@ export function createToteTools(deps: ToolsetDeps): ToteToolset {
               ucp.cancelCart(refused.shop, refused.id, callOptions(context)),
             );
             // Lines left out with the documented out-of-stock code are a stock outcome, not
-            // a wrong cart (T-05f). Anything else stays cart_mismatch.
+            // a wrong cart. Anything else stays cart_mismatch.
             const dropped = droppedVariants(lines, refused.lines);
             if (
               dropped !== undefined &&

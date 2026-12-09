@@ -8,7 +8,7 @@ Trust boundaries: [docs/architecture/trust-boundaries.md](../../docs/architectur
 
 On npm: `tote-agent-core`. Release steps: [scripts/release.md](../../scripts/release.md).
 
-Status (T-04): catalog, cart and checkout are implemented and tested offline on fixtures
+Status: catalog, cart and checkout are implemented and tested offline on fixtures
 built from shopify.dev examples. Catalog and cart work at the Anonymous and Token tiers;
 checkout needs the Token tier. Signed configs are validated, but Signed calls throw
 `not_implemented` until request signing lands. No code path calls `complete_checkout`.
@@ -21,7 +21,7 @@ import { createUcpClient, readUntrustedText } from "@tote/core";
 const client = createUcpClient({
   auth: { tier: "anonymous" },
   endpointPolicy: { mode: "discovered" },
-  agentProfileUrl: "https://tote.example/.well-known/ucp", // TOTE_AGENT_PROFILE_URL, H-04
+  agentProfileUrl: "https://tote.example/.well-known/ucp", // TOTE_AGENT_PROFILE_URL,
 });
 
 const page = await client.searchCatalog({ query: "trail running shoes", limit: 10 });

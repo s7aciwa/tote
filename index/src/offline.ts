@@ -1,5 +1,5 @@
 /**
- * The offline marker (T-14 review finding 1). Only adapters marked here may run for a
+ * The offline marker. Only adapters marked here may run for a
  * "scripted" model or under a budget cap of 0 USD. The reference script marks its own
  * adapter. This module is not exported from the package entry (src/index.ts, the only
  * entry in package.json "exports"), so a caller of the package API cannot mark a provider

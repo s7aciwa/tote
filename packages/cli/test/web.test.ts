@@ -1,5 +1,5 @@
 /**
- * T-18: `tote web`. Server checks (token, Host, Origin, no CORS), the run end to end from the
+ * `tote web`. Server checks (token, Host, Origin, no CORS), the run end to end from the
  * page's request to a revealed checkout link against the fake UcpClient and the scripted
  * ModelAdapter, the link never in output or the progress stream, and product text shown by
  * web/app.js as text, never as markup. Offline: the network guard stays on.
@@ -587,7 +587,7 @@ describe("tote web: a multi-item run with two carts", () => {
   const SOCKS_ID = "gid://shopify/ProductVariant/3001";
   const SHOES_URL = "https://example.invalid/continue/t18b-shoes-cart-51a0";
   const SOCKS_URL = "https://example.invalid/continue/t18b-socks-cart-9e27";
-  // "quantity 1 each" after two named items: two cart lines (T-05h).
+  // "quantity 1 each" after two named items: two cart lines.
   const TWO_ITEMS = "Trail running shoes and a pair of socks, quantity 1 each";
 
   /** A Global Catalog variant on the wire, sold by shop. */

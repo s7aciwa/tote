@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.1.0",
   "status": "sample",
-  "note": "Sample data, not results. Placeholder entries illustrating the Agent Shopping Index v0 aggregate schema until T-14 reference and model runs are committed to index/results/aggregates/.",
+  "note": "Sample data, not results. Placeholder entries illustrating the Agent Shopping Index v0 aggregate schema until reference and model runs are committed to index/results/aggregates/.",
   "runs": [
     {
       "runId": "sample-reference-000",

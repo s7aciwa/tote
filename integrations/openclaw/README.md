@@ -19,7 +19,7 @@ The same skills page says `openclaw skills install ./path/to/skill` "installs in
 
 A connected node publishes skills from "`~/.openclaw/skills` by default; profile environment overrides apply." `openclaw skills install --global` "installs into the shared `~/.openclaw/skills` directory". Workspace `<workspace>/skills` remains the highest file-backed tier in the load-order table.
 
-The skills page also says: "When `OPENCLAW_STATE_DIR` points somewhere other than the default `~/.openclaw`, session skill indexes exclude home-scoped personal or compatibility skill roots such as `~/.agents/skills`." R-09 recorded `OPENCLAW_HOME` and `OPENCLAW_CONFIG_PATH` as moving node-hosted skills. The skills page fetched on 2026-11-20 does not name those two variables. Not verified on this fetch.
+The skills page also says: "When `OPENCLAW_STATE_DIR` points somewhere other than the default `~/.openclaw`, session skill indexes exclude home-scoped personal or compatibility skill roots such as `~/.agents/skills`." the hosts note recorded `OPENCLAW_HOME` and `OPENCLAW_CONFIG_PATH` as moving node-hosted skills. The skills page fetched on 2026-11-20 does not name those two variables. Not verified on this fetch.
 
 ## Frontmatter
 

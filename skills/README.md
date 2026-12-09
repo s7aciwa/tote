@@ -3,7 +3,7 @@
 `skills/tote/` is one skill shared by Claude Code, Codex CLI and Gemini CLI. It follows the
 Agent Skills format (https://agentskills.io/specification) and uses only its six fields:
 `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`. Host-only
-settings live in sidecars, never in `SKILL.md` (docs/research/R-09-hosts.md, Implications 1
+settings live in sidecars, never in `SKILL.md` (the hosts note, Implications 1
 and 5). Hermes and OpenClaw copies live in [integrations/hermes](../integrations/hermes/) and
 [integrations/openclaw](../integrations/openclaw/).
 
@@ -20,7 +20,7 @@ the Tote MCP server when it is connected. It never pays and never asks for card 
 
 Run these from the root of your Tote checkout. They copy the skill folder into the host's
 skill directory. The folder name must stay `tote`, because `name` must match it. Paths are
-from docs/research/R-09-hosts.md, Implication 2 (host docs fetched 2026-11-20).
+from the hosts note, Implication 2 (host docs fetched 2026-11-20).
 
 ### Claude Code
 

@@ -2,7 +2,7 @@
 // 1. Harness integrity: each task's reference cart, sent straight through core and the
 //    replay backend, passes its predicate; refusal tasks pass with no cart. 25 of 25.
 // 2. The reference script through runAgent and the real ToteToolset: 25 of 25 (with
-//    T-05h multi-item carts and T-05i dual-system sizes). Methodology section 8: suite
+// multi-item carts and dual-system sizes). Methodology section 8: suite
 //    integrity requires 25 of 25 reference passes before model runs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -122,7 +122,7 @@ describe("reference script through runAgent", () => {
 
 /**
  * The aggregate without measured time: EL (metrics.el) is wall-clock time inside
- * ModelAdapter.step() and may differ on a slow or loaded machine (T-14 review finding 5).
+ * ModelAdapter.step() and may differ on a slow or loaded machine.
  */
 function withoutMeasuredTime(aggregate: unknown): unknown {
   return JSON.parse(JSON.stringify(aggregate), (key: string, value: unknown) =>

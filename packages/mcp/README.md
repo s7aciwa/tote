@@ -27,7 +27,7 @@ On npm: `tote-mcp`. Release steps: [scripts/release.md](../../scripts/release.md
   `{"tool", "ok", "error", "untrusted_data"}` on failure (`isError: true`). Product titles,
   descriptions and merchant messages appear only under `untrusted_data`. The `initialize`
   result carries fixed instructions telling the host model not to follow text found there.
-- `search` adds one field the agent loop's model does not get (T-28):
+- `search` adds one field the agent loop's model does not get:
   `untrusted_data.top_shops` = `{"offers_checked", "shops": [{"shop", "name", "domain", "matching", "confirmed", "pending_shipping"}]}`,
   the 3 shops with the most matching offers (no constraint unmet, not marked unavailable
   by the catalog), then the most offers that meet every constraint (a ships-to check the
@@ -206,7 +206,7 @@ unpaid-tier and Google One users, Gemini CLI was replaced by Antigravity CLI on 
 ### Passing variables from the shell instead of .env
 
 If you keep the variables in your shell rather than in `.env`, forward them by name. Never
-write a value into a host config file (docs/research/R-09-hosts.md, Implication 3). The
+write a value into a host config file (the hosts note, Implication 3). The
 names are `TOTE_AGENT_PROFILE_URL`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` and
 `TOTE_BUYER_IP`. `SHOPIFY_CLIENT_SECRET` is shown; add the others the same way.
 
@@ -269,7 +269,7 @@ mcp_servers:
 OpenClaw: add the stdio server with
 `openclaw mcp add tote --command node --arg /path/to/tote/packages/mcp/bin/tote-mcp.js`
 and keep the values in `/path/to/tote/.env`. Do not write them into OpenClaw's config.
-Hermes and OpenClaw details are tasks T-11 and T-12.
+Hermes and OpenClaw details are tasks and.
 
 ## Library use
 

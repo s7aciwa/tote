@@ -33,7 +33,7 @@ import {
 import { scrubString } from "./redacted.js";
 import { makeUntrustedText, sanitizeUntrusted } from "./untrusted.js";
 
-/** Page size limits of search_catalog (R-02, evidence 8). */
+/** Page size limits of search_catalog (the auth-tiers note, evidence 8). */
 export const PAGE_LIMIT_MIN = 1;
 export const PAGE_LIMIT_MAX = 50;
 /** Deepest result Shopify paginates to. */
@@ -239,7 +239,7 @@ const MAX_OPTION_VALUES = 100;
  * The raw Shopify text behind each option name and label core minted from product.options
  * or product.selected. UntrustedText holds sanitized text, which can differ from what
  * Shopify wrote, so a selection is sent with the raw text from here. Module-private: only
- * buildGetProductCatalog reads it (T-03d).
+ * buildGetProductCatalog reads it.
  */
 const selectionText = new WeakMap<object, string>();
 
@@ -351,7 +351,7 @@ function parseVariant(raw: unknown, source: CatalogSource): VariantResult {
 }
 
 /**
- * Hosts a product link of this offer may point at (T-19): the shop (seller.domain, often
+ * Hosts a product link of this offer may point at: the shop (seller.domain, often
  * the myshopify domain) and the host of seller.url (the storefront, often the public
  * domain). A link to any other host is dropped.
  */
@@ -442,8 +442,7 @@ const CURSOR = /^[A-Za-z0-9_\-+/=.:~]{1,512}$/;
 
 /**
  * True when a merchant cursor may be kept as CatalogPage.nextCursor: a plain token that the
- * title sanitizer and the secret scrubber both leave unchanged (T-06 critic item 6 and
- * re-check item 1). A cursor either would change is dropped, not rewritten: a rewritten
+ * title sanitizer and the secret scrubber both leave unchanged. A cursor either would change is dropped, not rewritten: a rewritten
  * cursor no longer pages, and hidden characters or a registered secret (token, buyer IP,
  * id key) in it are an attack. The cursor is paging state only: core never copies it into
  * UntrustedText or any other merchant-text field, and it is not text for the model.

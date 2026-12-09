@@ -1,6 +1,6 @@
 /**
- * @tote/cli: the "tote" command line (ADR-001). `tote search` (T-09a) runs one catalog
- * search; `tote ask` (T-09b) runs the agent from a request to a handoff; `tote web` (T-18)
+ * @tote/cli: the "tote" command line (ADR-001). `tote search` runs one catalog
+ * search; `tote ask` runs the agent from a request to a handoff; `tote web`
  * serves a local page that runs the same agent.
  */
 import type { RunLimits } from "@tote/agent";

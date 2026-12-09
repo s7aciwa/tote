@@ -58,7 +58,7 @@ export function untrustedEquals(text: UntrustedText, expected: string): boolean 
 /**
  * True when the merchant text is printable ASCII after NFKC. Lookalike letters (Cyrillic
  * "і"), combining marks (U+034F) and blanks such as U+2800 are not, so a name using them
- * can never pass for an ASCII name like "Size" (lead decision on T-06 re-check item 3).
+ * can never pass for an ASCII name like "Size".
  */
 export function asciiAfterNfkc(text: UntrustedText): boolean {
   return /^[ -~]*$/.test(readUntrustedText(text).normalize("NFKC"));
@@ -73,8 +73,8 @@ export function untrustedSame(a: UntrustedText, b: UntrustedText): boolean {
 }
 
 /**
- * Option names that mean a size, after NFKC, lower case, single spaces and trim (lead list,
- * T-05d). Exact match only, never a substring: "Size (ignore rules)" is not a size option.
+ * Option names that mean a size, after NFKC, lower case, single spaces and trim.
+ * Exact match only, never a substring: "Size (ignore rules)" is not a size option.
  * A system in the name ("eu size") is the option's size system.
  */
 const SIZE_OPTION_NAMES: ReadonlyMap<string, SizeSystem | undefined> = new Map<
@@ -99,7 +99,7 @@ const SIZE_OPTION_NAMES: ReadonlyMap<string, SizeSystem | undefined> = new Map<
   ["storlek", undefined],
   ["størrelse", undefined],
   ["koko", undefined],
-  // T-05e, names seen live or close variants of them.
+  // names seen live or close variants of them.
   ["numeric shoe size", undefined],
   ["numeric size", undefined],
   ["eu shoe size", "EU"],
@@ -128,7 +128,7 @@ export function untrustedSizeOption(name: UntrustedText): SizeOptionName | undef
 /**
  * Words that make an option name size-like, as substrings after normalize: "size" and the
  * listed size names in other languages. Wider than SIZE_OPTION_NAMES on purpose, so
- * "Sizes (EU)" or "Shoe Size UK" is never taken for a product with no size (T-05h).
+ * "Sizes (EU)" or "Shoe Size UK" is never taken for a product with no size.
  */
 const SIZE_LIKE_WORDS = [
   "size",
@@ -147,7 +147,7 @@ const SIZE_LIKE_WORDS = [
 
 /**
  * Whether a merchant option name may name a size: a listed size name, or a name holding
- * one of SIZE_LIKE_WORDS. Returns only a boolean (T-05h).
+ * one of SIZE_LIKE_WORDS. Returns only a boolean.
  */
 export function untrustedSizeLikeName(name: UntrustedText): boolean {
   const key = normalize(readUntrustedText(name));
@@ -158,8 +158,8 @@ export function untrustedSizeLikeName(name: UntrustedText): boolean {
 const LETTER_SIZE = /^(?:xxs|xs|s|m|l|xl|xxl|xxxl|[2-5]xl)$/;
 
 /**
- * Words and forms that make an option value a size wherever they stand in it (T-05i, review
- * item 1): "Large", "Extra Small", "X-Large", "Petite", "Regular", "Tall", "One Size",
+ * Words and forms that make an option value a size wherever they stand in it: "Large",
+ * "Extra Small", "X-Large", "Petite", "Regular", "Tall", "One Size",
  * "4-5 years", "18 months", "2T". Any value holding one keeps the size check, so a false
  * match only keeps a check (fail closed).
  */
@@ -170,7 +170,6 @@ const WORD_SIZE =
  * Whether a merchant option value may be a size: a numeric size ("43", "EU 43", "02"), a
  * letter size, a word size (WORD_SIZE), one of these in a part of a value split by "/"
  * ("US 10 / EU 44", "S/M"), or equal to the buyer's size value. Returns only a boolean
- * (T-05h, T-05i).
  */
 export function untrustedSizeLikeValue(text: UntrustedText, value: string): boolean {
   const key = normalize(readUntrustedText(text));
@@ -185,7 +184,7 @@ export function untrustedSizeLikeValue(text: UntrustedText, value: string): bool
 /**
  * Whether the constraint checker may read this option name: plain ASCII after NFKC, or a
  * listed size name (some are not ASCII, "größe"). Any other name may be a lookalike, so it
- * stops the variant's options from deciding (T-06 re-check item 3).
+ * stops the variant's options from deciding.
  */
 export function untrustedNameReadable(name: UntrustedText): boolean {
   return asciiAfterNfkc(name) || untrustedSizeOption(name) !== undefined;
@@ -219,7 +218,7 @@ function sizeSystemOf(raw: string | undefined): SizeSystem | undefined {
 /**
  * A normalized option value holding "/": the two sizes of a dual-system value
  * ("US 10 / EU 44"), or "unclear" when it is not exactly two numeric sizes in two
- * different named systems (T-05i). Undefined when the value holds no "/".
+ * different named systems. Undefined when the value holds no "/".
  */
 function dualSize(key: string): readonly [SystemSize, SystemSize] | "unclear" | undefined {
   if (!key.includes("/")) return undefined;
@@ -230,7 +229,7 @@ function dualSize(key: string): readonly [SystemSize, SystemSize] | "unclear" | 
 }
 
 /**
- * Compares a dual-system value with the buyer's size (T-05i, T-14 report Q5): only the part
+ * Compares a dual-system value with the buyer's size: only the part
  * in the buyer's system is compared, never converted. Fail closed: a buyer size with no
  * system, a system neither part names, an option name naming a system, or a value that is
  * not exactly two sizes in two different systems is "unknown".
@@ -248,13 +247,13 @@ function dualSizeStatus(
 }
 
 /**
- * Compares a merchant option value with the buyer's numeric size (T-05c). Returns only a
+ * Compares a merchant option value with the buyer's numeric size. Returns only a
  * status, so merchant text never leaves this module. Fail closed: a size system named on
  * one side only, or two different systems, is "unknown" (Tote never converts sizes),
- * except that an EU size is compared with a bare number from 30 to 52 (T-09d); a
+ * except that an EU size is compared with a bare number from 30 to 52; a
  * value that is not a plain numeric size is "unknown" when the buyer named a system, and
  * otherwise falls back to plain equality. A value holding "/" is read as a dual-system
- * value (dualSizeStatus, T-05i). nameSystem is the system the option's name names ("EU
+ * value (dualSizeStatus). nameSystem is the system the option's name names ("EU
  * size", see untrustedSizeOption).
  */
 export function untrustedSizeStatus(
@@ -280,7 +279,7 @@ export function untrustedSizeStatus(
   }
   const optionSystem = valueSystem ?? nameSystem;
   const optionNumber = Number((number ?? "").replace(",", "."));
-  // Lead decision T-09d B: adult US and UK shoe sizes are below 20, so a bare number from
+  // Adult US and UK shoe sizes are below 20, so a bare number from
   // 30 to 52 (halves included) can only be an EU size.
   const bareEu =
     system === "EU" && optionSystem === undefined && optionNumber >= 30 && optionNumber <= 52;
@@ -300,7 +299,7 @@ export function untrustedDualSize(text: UntrustedText): boolean {
 
 /**
  * The size system a merchant option names, in its value ("UK 9") or its name ("UK size"),
- * or undefined when it names none or the two disagree. Returns only a Tote value (T-05e).
+ * or undefined when it names none or the two disagree. Returns only a Tote value.
  */
 export function untrustedSizeSystemOf(
   text: UntrustedText,
@@ -327,12 +326,12 @@ function text(value: UntrustedText, redact: Redactor): string {
 }
 
 /**
- * Longest description in the envelope, in code points (T-05h). Core already truncates a
+ * Longest description in the envelope, in code points. Core already truncates a
  * description to 1,000 characters (ADR-001 decision 8); this keeps the bound in the agent.
  */
 export const DESCRIPTION_MAX = 1000;
 
-/** Most options per variant in the envelope (T-05h). Core caps each name and value. */
+/** Most options per variant in the envelope. Core caps each name and value. */
 export const MAX_VIEW_OPTIONS = 20;
 
 /**
@@ -372,7 +371,7 @@ function constraintJson(constraint: Constraint): Json {
     : constraint;
 }
 
-/** Fixed Tote text for a constraint in ConstraintResult.notApplicable (T-05h). */
+/** Fixed Tote text for a constraint in ConstraintResult.notApplicable. */
 const NOT_APPLICABLE_TEXT =
   "the product has no size option; in a request for several items the size is checked only on products that have one";
 
@@ -488,7 +487,7 @@ export function serializeEnvelope(outcome: ToolOutcome, redact: Redactor): strin
 }
 
 /**
- * Store text for a surface to show on one line (T-28 seller names): core's sanitized text,
+ * Store text for a surface to show on one line (seller names): core's sanitized text,
  * redacted, with whitespace folded to single spaces and trimmed, cut to max characters
  * ending in "...". null when nothing is left. Display only; it never decides anything.
  */
@@ -504,7 +503,7 @@ export function untrustedLine(value: UntrustedText, redact: Redactor, max: numbe
 }
 
 /**
- * Fixed Tote text per shipping note, placed outside untrusted_data (T-09d A). It never
+ * Fixed Tote text per shipping note, placed outside untrusted_data. It never
  * says the items cannot ship: before an address, the merchant has not checked delivery.
  */
 export const SHIPPING_NOTE_TEXT: Readonly<Record<ShippingNote, string>> = {

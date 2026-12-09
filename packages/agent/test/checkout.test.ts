@@ -1,4 +1,4 @@
-// start_checkout over core's typed Checkout.outcome (T-04b after the T-04 review). An
+// start_checkout over core's typed Checkout.outcome. An
 // escalation must always reach the buyer as a handoff, whatever the model does.
 import { describe, expect, it, vi } from "vitest";
 import { createHandoffVault, UcpError } from "@tote/core";
@@ -165,7 +165,7 @@ describe("start_checkout outcomes", () => {
   });
 });
 
-describe("one checkout per cart per session (re-review item 1)", () => {
+describe("one checkout per cart per session", () => {
   it("a repeated start_checkout returns the stored output and handoff, no second checkout", async () => {
     const url = fakeContinueUrl(ESCALATION_URL);
     const env = await checkoutWith((shop) => Promise.resolve(checkoutFrom(shop, escalation(url))));
@@ -212,7 +212,7 @@ describe("one checkout per cart per session (re-review item 1)", () => {
   });
 });
 
-describe("Anonymous tier (re-review item 3)", () => {
+describe("Anonymous tier", () => {
   it("start_checkout says checkout needs credentials, before any checkout call", async () => {
     const url = fakeContinueUrl(ESCALATION_URL);
     const env = await checkoutWith(

@@ -9,9 +9,9 @@ export const UNTRUSTED_TEXT_LIMITS = {
   title: 200,
   option: 100,
   description: 1000,
-  /** Image alt text (T-19). */
+  /** Image alt text. */
   alt: 300,
-  /** Seller name (T-19). */
+  /** Seller name. */
   seller: 100,
   message: 300,
   cursor: 512,
@@ -70,7 +70,7 @@ class UntrustedTextValue {
 }
 
 /**
- * Sanitizes merchant text and redacts registered secrets (T-06 critic item 1). Hidden
+ * Sanitizes merchant text and redacts registered secrets. Hidden
  * characters are dropped before scrubbing, so a zero-width character inside a secret cannot
  * hide it from the scrubber and be removed afterwards to join it back. The text is scrubbed
  * again after sanitizing, so nothing the sanitizer changes can rebuild a secret.

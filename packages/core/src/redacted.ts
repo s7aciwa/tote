@@ -7,9 +7,8 @@ const REDACTED = "[redacted]";
 /** Shorter values are not registered: they would redact ordinary words in log lines. */
 const MIN_REGISTERED_LENGTH = 6;
 /**
- * Most values the scrubber holds (T-04 review item 6). A registered value is never removed:
- * dropping one would let that secret reach logs and model text again (T-06c critic finding
- * 1). When a registration would go past this number, it fails closed with invalid_response
+ * Most values the scrubber holds. A registered value is never removed:
+ * dropping one would let that secret reach logs and model text again. When a registration would go past this number, it fails closed with invalid_response
  * and registers nothing. One continue_url registers at most 69 values (registerUrlSecret),
  * so this covers well over a hundred hostile URLs and thousands of ordinary ones. Restart
  * the process to start again.
@@ -127,8 +126,7 @@ function decodeReferences(text: string): string {
 }
 
 /**
- * One spelling for the many ways merchant text can write the same secret (T-06 critic
- * re-check 3, LOW 1): decodes HTML numeric references ("&#45;", "&#x2d;") and the named
+ * One spelling for the many ways merchant text can write the same secret: decodes HTML numeric references ("&#45;", "&#x2d;") and the named
  * references listed above, percent-decodes (decodePercentRuns, so "%2D" and "%2d" become
  * "-" and "%E2%80%90" becomes U+2010 and then "-"), applies Unicode NFKC (so an NFD accented character, a fullwidth
  * letter and its ASCII form agree), turns every space separator such as U+00A0 into " " and
@@ -155,7 +153,7 @@ export function foldSpelling(text: string): string {
 /** A path segment or query value shorter than this is not registered: too likely a word. */
 const MIN_URL_PART_LENGTH = 10;
 /**
- * Query values registered per URL or id (T-06c critic finding 1). Later query values are
+ * Query values registered per URL or id. Later query values are
  * ignored, so one response cannot fill the registry.
  */
 export const MAX_QUERY_VALUES = 32;
@@ -211,7 +209,7 @@ function queryValueSpellings(url: URL): string[] {
  * Registers a cart or checkout id such as "gid://shopify/Checkout/abc123?key=xyz789", all
  * or none: the whole id and its first MAX_QUERY_VALUES query values of at least 10
  * characters, so a "?key=" value that a merchant message repeats on its own is redacted
- * too (T-06 critic item 1). Called by parseCartId and parseCheckoutId.
+ * too. Called by parseCartId and parseCheckoutId.
  */
 export function registerIdSecret(value: string): void {
   const url = URL.parse(value);

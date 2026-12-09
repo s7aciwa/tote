@@ -8,7 +8,7 @@
  * - Checkout errors: https://shopify.dev/docs/agents/carts-and-checkout/checkout-errors
  *
  * The Cart MCP page shows cart results under result.structuredContent.cart, but the live
- * create_cart result of 2026-11-20 (T-04c) has the cart fields directly under
+ * create_cart result of 2026-11-20 has the cart fields directly under
  * result.structuredContent, next to ucp; cartRecord accepts both. Checkout results sit
  * directly under result.structuredContent. Both pages show every field used here.
  */
@@ -314,7 +314,7 @@ function quantityOf(line: JsonRecord): number {
 /**
  * True when a line_items key appears anywhere inside a line object. Documented Cart MCP and
  * Checkout MCP lines are flat; a nested line_items array would carry units the parser does
- * not count (T-06 critic re-check 2, item 4). Iterative, so deep nesting cannot overflow
+ * not count. Iterative, so deep nesting cannot overflow
  * the stack.
  */
 function hasNestedLineItems(line: JsonRecord): boolean {
@@ -363,7 +363,7 @@ function parseLines(
     const variantId = fromItem ?? (lineId !== undefined ? known.get(lineId) : undefined);
     if (variantId === undefined) {
       // Never skip a line: a skipped line would hide units from the line check before the
-      // handoff (T-06 critic re-check, item 2).
+      // handoff.
       throw invalidResponse("A line item has no variant id Tote can resolve.");
     }
     if (lineId !== undefined) lineVariants.set(lineId, variantId);
@@ -430,7 +430,7 @@ export function parseCartResult(
 /**
  * The cart id of a create_cart result, when the result has one that parseCartId accepts,
  * whether or not the rest of the result parses. The client uses it to cancel a cart that
- * Shopify created but Tote rejected (T-06 critic re-check 2, item 3).
+ * Shopify created but Tote rejected.
  */
 export function cartIdOfResult(content: JsonRecord): CartId | undefined {
   const raw = cartRecord(content);
@@ -439,7 +439,7 @@ export function cartIdOfResult(content: JsonRecord): CartId | undefined {
 
 /**
  * The checkout id of a checkout result that failed to parse, when parseCheckoutId accepts
- * it, so the client can cancel the checkout Shopify created (T-06 critic re-check 3, LOW 2).
+ * it, so the client can cancel the checkout Shopify created (3, LOW 2).
  */
 export function checkoutIdOfResult(content: JsonRecord): CheckoutId | undefined {
   return tryParse(parseCheckoutId, content["id"]);

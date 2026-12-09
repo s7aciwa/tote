@@ -1,5 +1,4 @@
-// T-06c after critic review (internal T-06c critic review, finding 1, lead decision): the
-// scrubber registry never removes a value, registerUrlSecret registers a fixed set, and a
+// The scrubber registry never removes a value, registerUrlSecret registers a fixed set, and a
 // full registry fails closed. Its own file, because the last tests fill the registry, and
 // the tests run in order on one registry. Fake values only.
 import { beforeAll, describe, expect, it } from "vitest";

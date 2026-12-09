@@ -60,7 +60,7 @@ describe("tote ask: happy path to a HandoffRef", () => {
         `Trail Runner Pro  89.99 USD   ${RUNNING}  violates   met    UNMET`,
         `Trail Runner Max  129.99 USD  ${RUNNING}  violates   UNMET  met`,
         "",
-        // T-28: the seller has no public domain in this fixture, so no link is shown.
+        // the seller has no public domain in this fixture, so no link is shown.
         "Top shops in the 3 offers Tote checked in this run:",
         "  Seller: 1 matching offer, 1 meets every constraint",
         "",
@@ -209,7 +209,7 @@ describe("tote ask: escalation", () => {
         action: "finish at the merchant: the checkout needs you to continue there",
       },
     ]);
-    // The cart's own handoff stays next to the checkout's, for "Go to cart" (T-25).
+    // The cart's own handoff stays next to the checkout's, for "Go to cart".
     const cartHandoff = at(json, "handoffs", 0, "cartHandoff");
     expect(typeof cartHandoff).toBe("string");
     expect(cartHandoff).not.toBe(at(json, "handoffs", 0, "handoff"));

@@ -1,4 +1,4 @@
-// T-05d: get_product sends the search context, size options under listed names, the price
+// get_product sends the search context, size options under listed names, the price
 // shown and judged comes from one response, and a product with only messages is unavailable.
 // Offline: a real core client over a FixtureTransport answers with the live-shape fixture.
 import { readFileSync } from "node:fs";
@@ -53,7 +53,7 @@ function productRequest(requests: readonly UcpRequest[]): unknown {
   return requests.find((request) => request.tool === "get_product")?.arguments;
 }
 
-describe("get_product context (T-05d 1)", () => {
+describe("get_product context", () => {
   it("sends the ship_to country as context.address_country", async () => {
     const env = {
       ...setup(),
@@ -84,7 +84,7 @@ describe("get_product context (T-05d 1)", () => {
   });
 });
 
-describe("size option names (T-05d 2)", () => {
+describe("size option names", () => {
   function statusFor(name: string, value: string, constraint: Constraint): string {
     const v = {
       ...variant({ id: "1", shop: SHOP }),
@@ -183,7 +183,7 @@ describe("size option names (T-05d 2)", () => {
   });
 });
 
-describe("price shown and judged from one response (T-05d 4)", () => {
+describe("price shown and judged from one response", () => {
   const UNDER_130: Constraint = { kind: "max_price", max: money("130.00", "EUR") };
 
   it("the product page price replaces the search price, in the verdict and the view", async () => {
@@ -229,7 +229,7 @@ describe("price shown and judged from one response (T-05d 4)", () => {
   });
 });
 
-describe("get_product with only messages (T-05d 5)", () => {
+describe("get_product with only messages", () => {
   it("is product_unavailable, not an upstream failure", async () => {
     const env = { ...setup("messagesOnly"), ...toolContext() };
     await env.tools.search.execute({ query: "trail shoe" }, env.context);

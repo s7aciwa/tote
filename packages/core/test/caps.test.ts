@@ -1,4 +1,4 @@
-// T-06c item 3 (T-04 review item 6): caps on the in-memory ref registries. These drop refs;
+// item 3: caps on the in-memory ref registries. These drop refs;
 // they never stop a value from being scrubbed. The scrubber registry is tested in
 // scrubber-registry.test.ts.
 import { describe, expect, it } from "vitest";

@@ -83,7 +83,7 @@ describe("@tote/agent public types", () => {
     expectTypeOf<Contains<ToolResult<StartCheckoutOutput>, AnyRedacted>>().toEqualTypeOf<false>();
   });
 
-  it("constraint extraction holds no redacted value (T-05)", () => {
+  it("constraint extraction holds no redacted value", () => {
     expectTypeOf<Contains<ConstraintExtraction, AnyRedacted>>().toEqualTypeOf<false>();
   });
 
@@ -136,7 +136,7 @@ describe("@tote/agent public types", () => {
   });
 });
 
-describe("CartRef instead of CartId (T-04b)", () => {
+describe("CartRef instead of CartId", () => {
   it("no model-facing or run-result type holds a CartId", () => {
     expectTypeOf<Contains<AgentEvent, CartId>>().toEqualTypeOf<false>();
     expectTypeOf<Contains<ModelStepInput, CartId>>().toEqualTypeOf<false>();
@@ -166,7 +166,7 @@ describe("CartRef instead of CartId (T-04b)", () => {
   });
 });
 
-describe("core runtime surface as agent sees it (T-02b)", () => {
+describe("core runtime surface as agent sees it", () => {
   it("HandoffRef and HandoffVault are core's types, re-exported", () => {
     expectTypeOf<HandoffRef>().toEqualTypeOf<CoreHandoffRef>();
     expectTypeOf<HandoffVault>().toEqualTypeOf<CoreHandoffVault>();
@@ -186,7 +186,7 @@ describe("core runtime surface as agent sees it (T-02b)", () => {
   });
 });
 
-describe("brands cannot be forged outside core without an assertion (T-02b review item 1)", () => {
+describe("brands cannot be forged outside core without an assertion", () => {
   // Each line below compiled when brands were keyed by a public "__brand" property. The
   // brand key is now a core-private unique symbol, so each must stay a type error.
   type PublicBrand<B extends string> = { readonly __brand: B };

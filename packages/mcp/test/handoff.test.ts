@@ -1,5 +1,5 @@
 /**
- * T-07b item 2b: the loopback handoff page. Requests go over an in-process stream pair
+ * item 2b: the loopback handoff page. Requests go over an in-process stream pair
  * handed to the node:http server, so the network guard on TCP connects stays on. listen()
  * calls dns.lookup even for an IP literal, so dns.lookup answers IP literals only while this
  * file runs (the same stub as http.test.ts).

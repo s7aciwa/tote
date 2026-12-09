@@ -1,5 +1,5 @@
 /**
- * T-28: the "Top shops" block of `tote search` and `tote ask`, and the strip of `tote web`
+ * the "Top shops" block of `tote search` and `tote ask`, and the strip of `tote web`
  * in browse and ask mode. Seller names are store text: sanitized, clipped, shown as text.
  * The only link is https://<public domain>, never a myshopify.com domain or a cart link.
  * Offline: fake clients over a FixtureTransport, scripted model, fake page document.

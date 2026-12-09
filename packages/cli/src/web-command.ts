@@ -1,6 +1,6 @@
 /**
  * `tote web`: checks the configuration once, starts the local page and runs every request
- * from it as `tote ask` would, with the same .env, model and buyer settings (T-18).
+ * from it as `tote ask` would, with the same.env, model and buyer settings.
  */
 import type { NetworkClientConfig, UcpClient } from "@tote/core";
 import { executeAsk } from "./ask.js";

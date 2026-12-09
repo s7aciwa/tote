@@ -1,4 +1,4 @@
-// T-05c: shipping outcome. ship_to is "unknown" from catalog data, never "met". The store's
+// shipping outcome. ship_to is "unknown" from catalog data, never "met". The store's
 // documented message code address_undeliverable on a cart or checkout makes it "unmet",
 // cancels the checkout and the cart, withdraws the handoff and allows at most 2 more offers.
 import { describe, expect, it, vi } from "vitest";
@@ -353,7 +353,7 @@ describe("loop: the undeliverable offer is not presented", () => {
   });
 });
 
-describe("delivery_address_required on the checkout (T-09d A)", () => {
+describe("delivery_address_required on the checkout", () => {
   /** The four codes lead saw live on checkouts created without an address. */
   const LIVE_CODES = [
     "buyer_identity_contact_method_required",
@@ -449,7 +449,7 @@ describe("delivery_address_required on the checkout (T-09d A)", () => {
     expect(modelText(inputs)).not.toMatch(CANNOT_SHIP);
   });
 
-  it("delivery_no_delivery_available_for_merchandise_line with delivery_address_required is no cannot-ship signal (T-05f)", async () => {
+  it("delivery_no_delivery_available_for_merchandise_line with delivery_address_required is no cannot-ship signal", async () => {
     const env = {
       ...setupLive([
         "delivery_address_required",
@@ -514,7 +514,7 @@ describe("delivery_address_required on the checkout (T-09d A)", () => {
   });
 });
 
-describe("run result after address_undeliverable (T-05g)", () => {
+describe("run result after address_undeliverable", () => {
   it("redoes the stored compare result: ship_to unmet, verdict violates", async () => {
     const env = setup((n) => (n === "1" ? "checkout" : "none"));
     const ref = (input: Parameters<ReturnType<typeof calls>>[0]) =>

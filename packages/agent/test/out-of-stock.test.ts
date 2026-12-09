@@ -1,4 +1,4 @@
-// T-05f: a cart that leaves a requested variant out with the message code
+// a cart that leaves a requested variant out with the message code
 // merchandise_out_of_stock is its own outcome, out_of_stock, not cart_mismatch. Offline: a
 // real core client over a FixtureTransport answers with the live-shape fixture.
 import { readFileSync } from "node:fs";

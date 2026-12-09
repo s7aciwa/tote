@@ -1,4 +1,4 @@
-// T-03d: the buyer's size is matched against product.options, and one follow-up get_product
+// the buyer's size is matched against product.options, and one follow-up get_product
 // with catalog.selected fetches the variant to cart. Offline: a real core client over a
 // FixtureTransport answers with bodies built from the live-shape fixture.
 import { readFileSync } from "node:fs";
@@ -171,7 +171,7 @@ describe("size follow-up with catalog.selected", () => {
       { shop: SHOP, lines: [{ variantId: V43 }], acceptConstraintGaps: false },
       env.context,
     );
-    // ship_to is deferred to the merchant (T-05e), so no gap: the cart call reaches the store.
+    // ship_to is deferred to the merchant, so no gap: the cart call reaches the store.
     expect(at(built, "error", "code")).not.toBe("constraint_gap");
     expect(env.requests.some((request) => request.tool === "create_cart")).toBe(true);
   });
@@ -230,7 +230,7 @@ describe("size follow-up with catalog.selected", () => {
   });
 
   it("no follow-up when the match is unclear", async () => {
-    // US sizes against bare numbers are unknown (T-09d B).
+    // US sizes against bare numbers are unknown.
     const us = await run({ kind: "variant_option", name: "Size", value: "10", system: "US" });
     expect(productCalls(us.requests)).toHaveLength(1);
     // Two size options: which one decides is unclear.

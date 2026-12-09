@@ -82,7 +82,7 @@ const MARK: Readonly<Record<ConstraintStatus, string>> = {
   deferred: "at checkout",
 };
 
-/** The note shown when ships-to is deferred to the merchant's checkout (T-05e). */
+/** The note shown when ships-to is deferred to the merchant's checkout. */
 export const SHIPPING_NOTE =
   "Delivery to your country is confirmed by the merchant after you enter your address at checkout. Tote cannot check it before that, so offers marked satisfies_pending_shipping meet every other constraint.";
 
@@ -164,7 +164,7 @@ function offerOf(view: TurnView, result: ConstraintResult): OfferInfo | undefine
 
 /**
  * The most common listed currency when at least half of the compared offers are unknown
- * only because their price is in another currency than the budget (T-13b).
+ * only because their price is in another currency than the budget.
  */
 function currencyMismatch(
   view: TurnView,

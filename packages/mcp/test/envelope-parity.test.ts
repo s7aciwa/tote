@@ -1,6 +1,6 @@
 /**
  * The MCP server must present tool results to the host model exactly as the agent loop
- * presents them to its own model (T-07 scope). The loop's serializer is not exported, so
+ * presents them to its own model (scope). The loop's serializer is not exported, so
  * this runs the same calls through runAgent with a scripted model and through the MCP
  * server, on the same fake store, and compares the envelopes. CartRefs and HandoffRefs are
  * random per session, so they are replaced by placeholders first.
@@ -75,7 +75,7 @@ async function loopEnvelopes(): Promise<string[]> {
 
 /**
  * The envelope without untrusted_data.top_shops, the one field the MCP search result adds
- * for the host (T-28). The agent loop's model does not get it.
+ * for the host. The agent loop's model does not get it.
  */
 function withoutTopShops(envelope: unknown): unknown {
   const data = at(envelope, "untrusted_data");

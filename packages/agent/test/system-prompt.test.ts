@@ -1,4 +1,4 @@
-// T-13b: the model must never estimate, convert or compare prices across currencies. A
+// the model must never estimate, convert or compare prices across currencies. A
 // scripted model cannot check what a real model writes, so this checks the fixed rule.
 import { describe, expect, it } from "vitest";
 import { extractConstraints, SYSTEM_PROMPT } from "../src/index.js";
@@ -18,7 +18,7 @@ describe("system prompt: no currency guesses", () => {
   });
 });
 
-describe("scripts/demo.sh prompts parse as intended (T-13b)", () => {
+describe("scripts/demo.sh prompts parse as intended", () => {
   const cases: readonly [string, unknown[]][] = [
     [
       "running shoes size EU 43 under 120 EUR, put the best one in a cart and start checkout",
@@ -54,7 +54,7 @@ describe("scripts/demo.sh prompts parse as intended (T-13b)", () => {
   }
 });
 
-describe("system prompt: answer polish from the live demo (T-13c)", () => {
+describe("system prompt: answer polish from the live demo", () => {
   it("keeps handoff and cart references out of the buyer's answer", () => {
     expect(SYSTEM_PROMPT).toContain(
       "Handoff references (handoff_...) and cart references (cart_...) are for tool calls only: never print them to the buyer.",

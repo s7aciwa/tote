@@ -1,5 +1,5 @@
 /**
- * `tote web` (T-18): a local page for `tote ask`, served on 127.0.0.1 only.
+ * `tote web`: a local page for `tote ask`, served on 127.0.0.1 only.
  * - Every path starts with a random session token (32 bytes, base64url) made at each start.
  *   A request without it gets 403, before anything else is read.
  * - The Host header must name 127.0.0.1 or localhost with this port (DNS rebinding guard),
@@ -8,9 +8,9 @@
  *   the process only in the answer to a click on "Go to cart" or "Go to checkout"; the page
  *   opens it in a new tab and shows it nowhere. The server logs nothing per request; run progress goes to the page only.
  * - Nothing is kept beyond the process: the last MAX_KEPT_RUNS runs' vaults live in memory.
- * - Browse mode (T-19) posts to api/browse: one catalog search, no model. Cards go to the
+ * - Browse mode posts to api/browse: one catalog search, no model. Cards go to the
  *   page; only each offer's variant id and shop are kept, in memory, for api/cart.
- * - api/cart (T-25) creates one merchant cart from offers api/browse returned in this
+ * - api/cart creates one merchant cart from offers api/browse returned in this
  *   process, at most CART_RATE_MAX per minute, and answers the page's click with the
  *   cart's continue_url. Ask mode's "Go to cart" and "Go to checkout" use api/handoff.
  * The CSP allows only this origin's script, style and fetch, and images from this origin and

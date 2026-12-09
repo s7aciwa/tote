@@ -1,4 +1,4 @@
-// End-to-end suite (T-13): the real `tote ask` CLI and the real tote-mcp binary as child
+// End-to-end suite: the real `tote ask` CLI and the real tote-mcp binary as child
 // processes, against e2e/fake-server.mjs on 127.0.0.1 (Shopify token, catalog and shop UCP
 // endpoints, and a scripted OpenRouter model). Offline: e2e/preload.mjs routes every
 // outside call of the children to the fake and refuses anything else. Run: pnpm e2e.
@@ -118,7 +118,7 @@ describe("tote ask (CLI child process)", () => {
     assert.equal(count(f, "cancel_checkout"), 1);
     assert.equal(count(f, "cancel_cart"), 1);
     assert.match(run.stderr, /the store cannot deliver one cart to your address/);
-    // The dropped offer's final row: ships-to UNMET, verdict violates (T-05g).
+    // The dropped offer's final row: ships-to UNMET, verdict violates.
     const rows = run.stdout.split("\n").filter((line) => line.includes(SHOP));
     const runner43 = rows.filter(
       (row) => row.startsWith("E2E Runner") && /UNMET\s+met\s+met/.test(row),
@@ -152,7 +152,7 @@ describe("tote ask (CLI child process)", () => {
   });
 });
 
-describe("tote --help (T-13 item 3)", () => {
+describe("tote --help", () => {
   it("describes --ships-to the way the output shows it", async () => {
     const run = await runCli(["--help"], childEnv(1));
     assert.equal(run.code, 0);

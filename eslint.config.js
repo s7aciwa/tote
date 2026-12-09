@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 // no-restricted-syntax selectors. Flat config keeps only the last matching entry of a rule
 // for a file, so every entry that sets no-restricted-syntax repeats the lists it needs.
 
-/** Forms that can claim a core brand without an assertion (T-02 review F1). */
+/** Forms that can claim a core brand without an assertion. */
 const brandForgingSyntax = [
   {
     selector: "TSTypePredicate",
@@ -76,7 +76,7 @@ export default tseslint.config(
   // "as const" stays allowed.
   // Type guards (x is T, asserts x is T) and overload signatures can also claim a brand
   // without an assertion, and an inline disable comment can switch these rules off. Outside
-  // core all three are banned (T-02 review F1).
+  // core all three are banned.
   {
     files: ["**/*.ts"],
     ignores: ["packages/core/src/**"],

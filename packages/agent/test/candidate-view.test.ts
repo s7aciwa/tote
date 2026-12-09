@@ -1,4 +1,4 @@
-// T-05h item 4: search and get_product show the product description and variant options to
+// item 4: search and get_product show the product description and variant options to
 // the model, only inside untrusted_data, capped, sanitized by core and redacted. Store text
 // in them changes no tool call and decides no constraint.
 import { describe, expect, it, vi } from "vitest";
@@ -77,7 +77,7 @@ function outside(envelope: unknown): string {
   return JSON.stringify(copy);
 }
 
-describe("CandidateView: description and variant options (T-05h)", () => {
+describe("CandidateView: description and variant options", () => {
   it("search shows description and options, only under untrusted_data", async () => {
     const env = setup([planted()]);
     const { model, inputs } = scriptedModel([

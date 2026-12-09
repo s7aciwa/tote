@@ -77,7 +77,7 @@ After the first deploy, `curl -sI https://toteagent.com/` shows whether the head
 - `src/config/site.ts` holds the product name (`PRODUCT_NAME`), the site origin (`SITE_URL`, from the environment), the repository (`REPO_URL`) and the npm package names (`NPM_CLI`, `NPM_MCP`). Pages read them from there.
 - The install commands on the landing page come from `README.md` (Install: With npx, From source), `packages/mcp/README.md` and `skills/README.md`. While `README.md` says the npm packages are not published yet, the install section says so too.
 - Static output only (`output: "static"`). No external fonts, analytics, or third-party trackers.
-- One light theme. The theme toggle of the first version was removed with the redesign (T-20).
+- One light theme. The theme toggle of the first version was removed with the redesign.
 
 ## Design system
 

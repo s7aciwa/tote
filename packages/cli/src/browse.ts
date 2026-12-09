@@ -1,5 +1,5 @@
 /**
- * Browse mode of `tote web` (T-19): one catalog search from the page's search box and
+ * Browse mode of `tote web`: one catalog search from the page's search box and
  * filters, without a model and without carts. Results go to the page only and are not kept
  * (Shopify API Terms 2.3.14): nothing here stores or caches catalog data.
  */

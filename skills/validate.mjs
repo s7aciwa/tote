@@ -1,5 +1,5 @@
-// Validates a shared skill against the rules in docs/research/R-09-hosts.md, Implications 1,
-// 5 and 8, and the T-08 card: frontmatter on line 1 with only the six Agent Skills fields,
+// Validates a shared skill against the rules in the hosts note, Implications 1,
+// 5 and 8, and the card: frontmatter on line 1 with only the six Agent Skills fields,
 // name pattern, a one-line description under 160 characters, a body under 200 lines, the
 // safety instructions present, and the Codex sidecar pointing at a loopback MCP URL.
 // Host copies under integrations/ keep that body and may add only the documented host
@@ -26,7 +26,7 @@ const DESCRIPTION_MAX = 159;
 const COMPATIBILITY_MAX = 500;
 const BODY_MAX_LINES = 199;
 
-/** Phrases the body must contain: the T-08 safety and honesty instructions. */
+/** Phrases the body must contain: the safety and honesty instructions. */
 export const REQUIRED_PHRASES = [
   "Never pay",
   "card numbers",

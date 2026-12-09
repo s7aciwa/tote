@@ -1,4 +1,4 @@
-// T-05e: ships-to is deferred to the merchant's checkout, more size option names, and the
+// ships-to is deferred to the merchant's checkout, more size option names, and the
 // evidence when a shop lists sizes only in another system.
 import { describe, expect, it, vi } from "vitest";
 import { createHandoffVault, parseCountryCode } from "@tote/core";
@@ -142,7 +142,7 @@ describe("ship_to is deferred to the merchant", () => {
   });
 });
 
-describe("more size option names (T-05e 2)", () => {
+describe("more size option names", () => {
   const cases: readonly [string, string, Constraint, string][] = [
     ["Numeric shoe size", "43", EU43, "met"],
     ["Numeric size", "42.5", { ...EU43, value: "42.5" }, "met"],
@@ -192,7 +192,7 @@ describe("more size option names (T-05e 2)", () => {
   });
 });
 
-describe("a shop that lists sizes in another system (T-05e 3)", () => {
+describe("a shop that lists sizes in another system", () => {
   it("says the shop lists UK sizes and Tote does not convert them", () => {
     for (const [name, value] of [
       ["Shoe size", "UK 9"],

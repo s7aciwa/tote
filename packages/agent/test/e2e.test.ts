@@ -1,6 +1,6 @@
 // End to end against fakes: natural-language request -> search -> compare -> build_cart ->
 // HandoffRef. Search runs through a real core UcpClient (offline policy, FixtureTransport),
-// so products are parsed by core's response parser. create_cart is a fake until T-04.
+// so products are parsed by core's response parser. create_cart is a fake until.
 import { describe, expect, it, vi } from "vitest";
 import { createHandoffVault } from "@tote/core";
 import type { CartInput, ShopDomain } from "@tote/core";

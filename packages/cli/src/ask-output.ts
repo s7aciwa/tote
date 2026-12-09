@@ -19,7 +19,7 @@ export interface OfferInfo {
   /** Sanitized product title, folded to one line. */
   readonly title: string;
   readonly price: Money;
-  /** Image, description, rating, seller and product link, when the catalog gave them (T-19). */
+  /** Image, description, rating, seller and product link, when the catalog gave them. */
   readonly card?: OfferCardInfo;
 }
 
@@ -33,7 +33,7 @@ export interface HandoffInfo {
   readonly kind: HandoffKind;
   /**
    * The cart's own handoff when a checkout handoff replaced it (kind other than "cart"), so
-   * tote web can offer "Go to cart" next to "Go to checkout" (T-25). Absent otherwise.
+   * tote web can offer "Go to cart" next to "Go to checkout". Absent otherwise.
    */
   readonly cartHandoff?: HandoffRef;
 }
@@ -131,7 +131,7 @@ const MARK: Readonly<Record<ConstraintStatus, string>> = {
   met: "met",
   unmet: "UNMET",
   unknown: "unknown",
-  // ship_to only: the merchant confirms delivery after the address is entered (T-05e).
+  // ship_to only: the merchant confirms delivery after the address is entered.
   deferred: "at checkout",
 };
 
@@ -142,16 +142,16 @@ const VERDICT_ORDER: Readonly<Record<ConstraintResult["verdict"], number>> = {
   violates: 3,
 };
 
-/** The note shown when ships-to is deferred to the merchant's checkout (T-05e). */
+/** The note shown when ships-to is deferred to the merchant's checkout. */
 export const SHIPPING_NOTE =
   "Delivery to your country is confirmed by the merchant after you enter your address at checkout. Tote cannot check it before that, so offers marked satisfies_pending_shipping meet every other constraint.";
 
-/** Sorts after every verdict: an offer the store reported out of stock (T-09e). */
+/** Sorts after every verdict: an offer the store reported out of stock. */
 const OUT_OF_STOCK_RANK = 4;
 
 /**
  * The verdict shown for an offer: "out of stock" when the store reported it so in this run
- * (lead decision T-09e), else the constraint verdict. The constraint marks stay as they are.
+ * else the constraint verdict. The constraint marks stay as they are.
  */
 export function verdictLabel(result: ConstraintResult): string {
   return result.outOfStock === true ? "out of stock" : result.verdict;
@@ -176,7 +176,7 @@ function offerOf(report: AskReport, result: ConstraintResult): OfferInfo | undef
 /** Notes about the run the buyer must see: extraction notes and denied or accepted gaps. */
 /**
  * The most common listed currency when at least half of the compared offers are unknown
- * only because their price is in another currency than the budget (T-13b). undefined
+ * only because their price is in another currency than the budget. undefined
  * otherwise. Only Tote's structured fields are read: the check status, the constraint and
  * the offer's Money.
  */

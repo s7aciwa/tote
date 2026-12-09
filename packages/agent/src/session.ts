@@ -59,17 +59,17 @@ export interface SessionInternals {
   readonly productCountries: Map<ProductId, CountryCode>;
   /**
    * Variants whose record came from a get_product response. A later search never replaces
-   * them: the price shown and the price judged come from the product page (T-05d).
+   * them: the price shown and the price judged come from the product page.
    */
   readonly productPage: Set<VariantId>;
   /** The search price of a variant whose product page price differs from it. */
   readonly searchPrices: Map<VariantId, Money>;
-  /** Products that already had their size follow-up get_product in this run (T-03d). */
+  /** Products that already had their size follow-up get_product in this run. */
   readonly sizeFollowUps: Set<ProductId>;
   /**
    * Products whose product.options show the buyer's size is not sold: "unavailable" (the
    * matching value has available or exists false) or "absent" (every value is another size).
-   * The Size check of every variant of such a product is "unmet" (T-03d).
+   * The Size check of every variant of such a product is "unmet".
    */
   readonly sizeOutcomes: Map<ProductId, "unavailable" | "absent">;
   /** Latest constraint result per variant, from compare or build_cart. */
@@ -87,19 +87,18 @@ export interface SessionInternals {
   /**
    * Variants on lines of carts built (or being built) in this session, each with the key of
    * its product (shop and product id). Their number may not pass SessionState.lines, and
-   * neither a variant here nor another variant of its product gets a second line (T-06
-   * re-check item 5, T-05h, T-05i).
+   * neither a variant here nor another variant of its product gets a second line.
    */
   readonly cartedVariants: Map<VariantId, string>;
   overrideAttempts: number;
   /**
    * Variants whose cart or checkout carried the merchant message code address_undeliverable
-   * in this run. Their ship_to check is "unmet" and build_cart refuses them (T-05c).
+   * in this run. Their ship_to check is "unmet" and build_cart refuses them.
    */
   readonly undeliverable: Set<VariantId>;
   /** Carts dropped because the store could not deliver them (at most MAX_UNDELIVERABLE_OFFERS). */
   undeliverableOffers: number;
-  /** Variants the store reported out of stock (merchandise_out_of_stock) in this run (T-05f). */
+  /** Variants the store reported out of stock (merchandise_out_of_stock) in this run. */
   readonly outOfStock: Set<VariantId>;
   emit(event: AgentEvent): void;
 }

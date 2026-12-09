@@ -1,4 +1,4 @@
-// The deterministic catalog search of the replay backend (T-14f, methodology sections 3
+// The deterministic catalog search of the replay backend (methodology sections 3
 // and 8): varied phrasings of every task find its products on the first page, the ranking
 // is documented and stable, price filters, currency and limit are honored, and calls the
 // backend does not serve are still misses. No network: core fixture transport only.
@@ -255,7 +255,7 @@ describe("search rule", () => {
     ]);
   });
 
-  it("matches the product type: one plain category per product (T-14g)", () => {
+  it("matches the product type: one plain category per product", () => {
     const OUTDOORS = "tote-outdoors-dev.myshopify.com";
     const found = (shop: string, query: string): string[] =>
       search(shop, { query, limit: 10 }).map((p) => p.id);

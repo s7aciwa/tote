@@ -1,7 +1,7 @@
 /**
  * Single source of truth for the project name and site metadata.
- * H-04 (final naming) is still open, so every page reads the product name from here.
- * Product name must never contain "Shopify" (see docs/research/R-03-terms.md).
+ * (final naming) is still open, so every page reads the product name from here.
+ * Product name must never contain "Shopify" (see the terms note).
  */
 export const PRODUCT_NAME = "Tote" as const;
 

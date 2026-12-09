@@ -110,7 +110,7 @@ export function formatJson(rows: readonly OfferRow[]): string {
   return `${JSON.stringify(rows, null, 2)}\n`;
 }
 
-/** A shop of the top shops block as a surface shows it (T-28). */
+/** A shop of the top shops block as a surface shows it. */
 export interface TopShopView {
   /** Sanitized seller name, or null. Show as text only. */
   readonly name: string | null;

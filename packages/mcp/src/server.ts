@@ -42,7 +42,7 @@ import type { HandoffPage } from "./handoff.js";
 /** Server name and version sent in the initialize result. */
 export const SERVER_INFO = { name: "tote", version: "0.0.0" } as const;
 
-/** The MCP-only tool that starts a buyer request (T-07b item 1). */
+/** The MCP-only tool that starts a buyer request. */
 export const START_REQUEST = "start_request";
 
 /** Tool names in the order tools/list returns them. */
@@ -73,7 +73,7 @@ export const SERVER_INSTRUCTIONS = [
 /** Timeout of one tools/call, the same as one agent run (DEFAULT_RUN_LIMITS.timeoutMs). */
 export const CALL_TIMEOUT_MS = DEFAULT_RUN_LIMITS.timeoutMs;
 
-/** Tools that only read: the catalog, or the buyer's words (T-07b item 5). */
+/** Tools that only read: the catalog, or the buyer's words. */
 const READ_ONLY: ReadonlySet<ToteToolName> = new Set(["search", "get_product", "compare"]);
 
 /** What one session needs. Built once per server from McpServerOptions. */
@@ -147,7 +147,7 @@ function toolName(name: string): ToteToolName | undefined {
 }
 
 /**
- * Tool annotations (T-07b item 5, docs/research/R-09-hosts.md, Implication 4). Reads are
+ * Tool annotations (the hosts note, Implication 4). Reads are
  * readOnlyHint true. build_cart and start_checkout create a cart or checkout at the store:
  * not read-only, not destructive (additive), open world. Hints are not a security boundary.
  */
@@ -181,7 +181,7 @@ function listEntry(tool: ToteTool<never, unknown>): Tool {
 }
 
 /**
- * What the MCP search tool adds to its result (T-28), appended to its description. Fixed
+ * What the MCP search tool adds to its result, appended to its description. Fixed
  * Tote text.
  */
 export const SEARCH_TOP_SHOPS =
@@ -382,7 +382,7 @@ function errorEnvelopeFor(tool: string): string {
 
 /**
  * Adds buyer_link next to untrusted_data: the local handoff link and Tote's instruction for
- * the host model (T-07b item 2b). The link opens the loopback page, never the merchant URL.
+ * the host model. The link opens the loopback page, never the merchant URL.
  */
 function withBuyerLink(envelope: string, url: string, tool: ToteToolName): string {
   const parsed: unknown = JSON.parse(envelope);
@@ -398,7 +398,7 @@ function withBuyerLink(envelope: string, url: string, tool: ToteToolName): strin
 }
 
 /**
- * A successful search result with untrusted_data.top_shops (T-28): the session's top shops
+ * A successful search result with untrusted_data.top_shops: the session's top shops
  * by matching offers, from structured fields and Tote's own checks. Seller names are store
  * text, so the tally sits under untrusted_data and every revealed continue_url is redacted
  * from them. No top_shops when no shop has a matching offer. The same object is returned as

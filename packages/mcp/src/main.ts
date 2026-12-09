@@ -53,7 +53,7 @@ export function stderrLogger(stderr: Writer): Logger {
 
 /**
  * The same client, logging the Shopify error code of every UcpError that carries one
- * (core keeps only error.data.code as a plain token, T-07b item 4), then rethrowing it
+ * (core keeps only error.data.code as a plain token), then rethrowing it
  * unchanged. Tools turn the error into fixed Tote text for the host model, so stderr is
  * where the operator sees the code. Never arguments, results or server text.
  */

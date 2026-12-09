@@ -1,5 +1,5 @@
 /**
- * T-28: the MCP search result carries untrusted_data.top_shops, the same JSON in the text
+ * the MCP search result carries untrusted_data.top_shops, the same JSON in the text
  * block and in structuredContent, counted against the constraints of start_request. Offers
  * come through core's real parser over an offline FixtureTransport.
  */

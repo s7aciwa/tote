@@ -1,5 +1,5 @@
 /**
- * Browse carts of `tote web` (T-25): the buyer picks offers on Browse cards and Tote creates
+ * Browse carts of `tote web`: the buyer picks offers on Browse cards and Tote creates
  * one merchant cart per shop with exactly those lines, without a model. The merchant's own
  * continue_url (Cart MCP create_cart, https://shopify.dev/docs/agents/carts-and-checkout/cart-mcp)
  * is the only link Tote hands over; Tote never builds cart permalinks.

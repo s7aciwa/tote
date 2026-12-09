@@ -1,6 +1,6 @@
 /**
  * @tote/agent: the model-agnostic agent loop, Tote tools and constraint checking.
- * Public types (ADR-001 appendix) and the runtime entry points (T-05).
+ * Public types (ADR-001 appendix) and the runtime entry points.
  */
 import type {
   BuyerContext,
@@ -33,7 +33,7 @@ export type Constraint =
   /**
    * An option value, for example Size 43. system is set when the buyer named a size
    * system ("EU 43", "UK 9", "US 10"); a size is then matched only against an option value
-   * that names the same system (T-05c). value uses "." for halves: "42.5".
+   * that names the same system. value uses "." for halves: "42.5".
    */
   | {
       readonly kind: "variant_option";
@@ -58,7 +58,7 @@ export type Constraint =
  * "unknown" means the data needed to decide is missing. It never counts as met.
  * "deferred" is for ship_to only: catalog data has no shipping field, so delivery is
  * checked by the merchant after the buyer enters an address at checkout. It never becomes
- * "met" from catalog, product or merchant text (lead decision T-05e).
+ * "met" from catalog, product or merchant text.
  */
 export type ConstraintStatus = "met" | "unmet" | "unknown" | "deferred";
 
@@ -87,13 +87,13 @@ export interface ConstraintResult {
   readonly checks: readonly ConstraintCheck[];
   readonly verdict: Verdict;
   /**
-   * Constraints that do not apply to this product and are not in checks (T-05h). Only a
+   * Constraints that do not apply to this product and are not in checks. Only a
    * Size constraint in a request for several items, for a product with no size option
    * (a kettle next to "a size 02 dripper"). Absent when every constraint applies.
    */
   readonly notApplicable?: readonly Constraint[];
   /**
-   * True when the store reported this variant out of stock in this run (T-05f).
+   * True when the store reported this variant out of stock in this run.
    * build_cart refuses it whatever the verdict.
    */
   readonly outOfStock?: true;
@@ -142,12 +142,12 @@ export interface ConstraintExtraction {
   readonly notes: readonly ExtractionNote[];
   /**
    * Units per cart line, 1 to 10. Read only from the buyer's prompt, fail closed: 1 unless
-   * exactly one quantity is read with certainty (lead decision on T-06 item 4). The model
+   * exactly one quantity is read with certainty. The model
    * never sets it.
    */
   readonly quantity: number;
   /**
-   * Most distinct cart lines the run may build, 1 to 10, across all its carts (T-05h).
+   * Most distinct cart lines the run may build, 1 to 10, across all its carts.
    * Read only from the buyer's prompt: more than 1 only for "quantity N each" with that
    * many items named before it ("shoes and socks, quantity 1 each" is 2). Fail closed: 1
    * when there is no "each", when the quantity is unclear, or when more than 10 items are
@@ -216,20 +216,20 @@ export type ToolErrorCode =
   /**
    * The store reported it cannot deliver the items to the buyer's address (merchant
    * message code address_undeliverable), or a variant already got that report in this
-   * run. Tote cancelled the checkout and the cart and made no handoff (T-05c).
+   * run. Tote cancelled the checkout and the cart and made no handoff.
    */
   | "undeliverable"
-  /** Three offers in this run could not be delivered; Tote builds no more carts (T-05c). */
+  /** Three offers in this run could not be delivered; Tote builds no more carts. */
   | "undeliverable_limit"
   /**
    * The store left a requested variant out of the cart and reported the message code
    * merchandise_out_of_stock, or the variant already got that report in this run. Tote
-   * cancelled the cart and made no handoff (T-05f).
+   * cancelled the cart and made no handoff.
    */
   | "out_of_stock"
   /**
    * get_product returned no product Tote can use (only merchant messages, or a product sold
-   * only by external merchants). A normal outcome for that product, not a run failure (T-05d).
+   * only by external merchants). A normal outcome for that product, not a run failure.
    */
   | "product_unavailable";
 
@@ -313,7 +313,7 @@ export interface CandidateView {
   readonly productId: ProductId;
   readonly title: UntrustedText;
   /**
-   * The product description as core parsed it (T-05h). The envelope caps it at
+   * The product description as core parsed it. The envelope caps it at
    * DESCRIPTION_MAX characters. Store text: it never decides a constraint.
    */
   readonly description?: UntrustedText;
@@ -325,7 +325,7 @@ export interface CandidateView {
     readonly price: Money;
     readonly available: boolean | "unknown";
     /**
-     * The variant's option names and values ("Size": "44 EU"), as core parsed them (T-05h).
+     * The variant's option names and values ("Size": "44 EU"), as core parsed them.
      * The envelope keeps at most MAX_VIEW_OPTIONS of them.
      */
     readonly options: readonly { readonly name: UntrustedText; readonly value: UntrustedText }[];
@@ -335,7 +335,7 @@ export interface CandidateView {
 /**
  * Output of the search tool. There is no page cursor: a cursor is merchant-controlled text
  * that can carry a secret or an encoded instruction, and the tool takes no cursor input, so
- * it never reaches the model (T-06 re-check item 1).
+ * it never reaches the model.
  */
 export interface SearchOutput {
   readonly candidates: readonly CandidateView[];
@@ -360,8 +360,8 @@ export interface BuildCartInput {
   readonly shop: string;
   /**
    * quantity is accepted for compatibility and ignored: every line gets the quantity from
-   * the buyer's prompt (SessionState.quantity, lead decision on T-06 item 4), and the
-   * number of lines may not pass SessionState.lines (T-05h).
+   * the buyer's prompt (SessionState.quantity), and the
+   * number of lines may not pass SessionState.lines.
    */
   readonly lines: readonly { readonly variantId: string; readonly quantity?: number }[];
   /**
@@ -393,7 +393,7 @@ export interface StartCheckoutInput {
 /**
  * Why a start_checkout result carries a Tote note about shipping. "address_required": the
  * checkout has the merchant message code delivery_address_required, so delivery is not
- * checked yet (T-09d A). The model gets fixed Tote text for it, outside untrusted_data.
+ * checked yet. The model gets fixed Tote text for it, outside untrusted_data.
  */
 export type ShippingNote = "address_required";
 
@@ -511,7 +511,7 @@ export type AgentEvent =
   | { readonly type: "handoff"; readonly handoff: HandoffRef; readonly shop: ShopDomain }
   /**
    * A handoff Tote gave earlier no longer leads anywhere usable: the store reported it
-   * cannot deliver the cart, and Tote cancelled it. A surface must not show it (T-05c).
+   * cannot deliver the cart, and Tote cancelled it. A surface must not show it.
    */
   | {
       readonly type: "handoff_withdrawn";
@@ -603,7 +603,7 @@ export interface AgentRunResult {
   readonly durationMs: number;
   /**
    * The shops with the most offers that meet the constraints among the results this run
-   * fetched (topShops, T-28). Lives only in memory: never persist it (Shopify API Terms
+   * fetched (topShops). Lives only in memory: never persist it (Shopify API Terms
    * 2.3.14).
    */
   readonly topShops: TopShops;
@@ -630,7 +630,7 @@ export interface SessionOptions {
   readonly onEvent?: (event: AgentEvent) => void;
 }
 
-// Runtime entry points (T-05).
+// Runtime entry points.
 export { AgentError, type AgentErrorCode } from "./errors.js";
 export { checkConstraints, extractConstraints } from "./constraints.js";
 export type { CheckFacts } from "./constraints.js";
@@ -649,7 +649,7 @@ export { DEFAULT_RUN_LIMITS, SYSTEM_PROMPT, runAgent } from "./loop.js";
 export * from "./adapters/index.js";
 /**
  * The untrusted-data envelope, shared with @tote/mcp so the host model sees exactly what
- * the agent loop's model sees (T-07b item 3).
+ * the agent loop's model sees.
  */
 export {
   DESCRIPTION_MAX,

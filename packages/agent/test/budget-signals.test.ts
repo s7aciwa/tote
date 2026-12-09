@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { extractConstraints } from "../src/index.js";
 
-// T-05 review R2-1: one prompt per budget signal in the catch-all list, so dropping any
+// review R2-1: one prompt per budget signal in the catch-all list, so dropping any
 // single word or symbol from the list fails a test. Amounts are spelled out ("fifty"), so
 // no digit-based price mention is read and only the signal itself can trigger the rule.
 

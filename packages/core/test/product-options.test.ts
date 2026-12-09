@@ -1,4 +1,4 @@
-// T-03d: get_product product.options and product.selected, and selections that send the
+// get_product product.options and product.selected, and selections that send the
 // exact Shopify label back without the caller ever reading merchant text.
 import { describe, expect, it } from "vitest";
 import type { Product, UcpResponse } from "../src/index.js";

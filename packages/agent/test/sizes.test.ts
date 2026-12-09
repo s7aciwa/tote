@@ -1,4 +1,4 @@
-// T-05c: sizes written with a system (EU, UK, US) or a half, and fail-closed matching of a
+// sizes written with a system (EU, UK, US) or a half, and fail-closed matching of a
 // size system against variant option values.
 import { describe, expect, it } from "vitest";
 import { fakeUntrustedText } from "@tote/core/testing";
@@ -62,7 +62,7 @@ describe("size extraction with systems and halves", () => {
     });
   }
 
-  it("a number after EU, US or UK is never a quantity (T-06b), halves included", () => {
+  it("a number after EU, US or UK is never a quantity, halves included", () => {
     for (const prompt of ["EU 43 pairs", "EU 10 pcs", "size EU 43 pairs"]) {
       const extraction = extractConstraints({ prompt });
       expect(extraction.quantity).toBe(1);
@@ -102,7 +102,7 @@ describe("size matching against variant options (fail closed)", () => {
     expect(statusOf(eu43, "43 / Black")).toBe("unknown");
   });
 
-  it("an EU size matches a bare number from 30 to 52 (lead decision T-09d B)", () => {
+  it("an EU size matches a bare number from 30 to 52", () => {
     const eu43 = size("43", "EU");
     expect(statusOf(eu43, "43")).toBe("met");
     expect(statusOf(eu43, "44")).toBe("unmet");

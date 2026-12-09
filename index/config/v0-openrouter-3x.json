@@ -1,5 +1,5 @@
 {
-  "$comment": "Second edition of the first paid Index run (lead, 2026-12-04, the maintainer's standing approval for paid Index runs within H-06): same three models and settings as v0-openrouter.json, 3 attempts for repeat consistency (RC) and narrower intervals, cap 4.5 USD in the ledger, which charges a failed step at its worst-case reserve (about 0.33 USD for Gemini 3.5 Flash-Lite); the first try stopped at the 2 USD ledger cap after 5 provider errors while OpenRouter billed about 0.16 USD. The OpenRouter key itself has a 5 USD limit. Run: npx -y pnpm@10.20.0 index:run -- --config index/config/v0-openrouter-3x.json --allow-spend",
+  "$comment": "Second edition of the first paid Index run (lead, 2026-12-04, the maintainer's standing approval for paid Index runs within the project budget): same three models and settings as v0-openrouter.json, 3 attempts for repeat consistency (RC) and narrower intervals, cap 4.5 USD in the ledger, which charges a failed step at its worst-case reserve (about 0.33 USD for Gemini 3.5 Flash-Lite); the first try stopped at the 2 USD ledger cap after 5 provider errors while OpenRouter billed about 0.16 USD. The OpenRouter key itself has a 5 USD limit. Run: npx -y pnpm@10.20.0 index:run -- --config index/config/v0-openrouter-3x.json --allow-spend",
   "label": "v0-openrouter-3x",
   "mode": "replay",
   "budgetUsd": 4.5,

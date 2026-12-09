@@ -147,7 +147,7 @@ export function checkBudgetPolicy(run: RunConfig): ReadonlyMap<string, ModelPric
     if (run.budgetUsd <= 0) {
       throw new IndexError(
         "budget_required",
-        `Model ${entry.id} is not the scripted reference and the budget cap is 0 USD. Only the maintainer sets a budget (H-06).`,
+        `Model ${entry.id} is not the scripted reference and the budget cap is 0 USD. Only the maintainer sets a budget.`,
       );
     }
     const entryPrice = run.prices[entry.id];

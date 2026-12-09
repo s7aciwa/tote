@@ -1,4 +1,4 @@
-// Cart and checkout (T-04): docs contract fixtures, PUT strip list, idempotency keys,
+// Cart and checkout: docs contract fixtures, PUT strip list, idempotency keys,
 // mutation serialization, tier and buyer IP rules, retries and continue_url handling.
 import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -180,7 +180,7 @@ describe("cart contract on Cart MCP docs fixtures", () => {
   });
 });
 
-describe("live cart shape without a cart wrapper (T-04c)", () => {
+describe("live cart shape without a cart wrapper", () => {
   const LIVE = "create_cart/live-shape-2026-11-20.json";
   const LV = parseVariantId("gid://shopify/ProductVariant/30000000001");
 
@@ -866,7 +866,7 @@ describe("checkout contract on Checkout MCP docs fixtures", () => {
   });
 });
 
-describe("checkout outcome (T-04 review, item 1)", () => {
+describe("checkout outcome", () => {
   function withStatus(status: string, keepUrl = true): UcpResponse {
     return withContent("create_checkout/docs-example.json", (content) => {
       content["status"] = status;
@@ -921,9 +921,9 @@ describe("checkout outcome (T-04 review, item 1)", () => {
   });
 });
 
-describe("continue_url variants in merchant text (T-04 review, item 2)", () => {
+describe("continue_url variants in merchant text", () => {
   const SECRET_URL = "https://shop.example.com/checkouts/cn/tok-secret-9911?key=k-secret-9911";
-  // The reviewer's four strings (internal T-04 review, finding 2), plus a fragment.
+  // The reviewer's four strings, plus a fragment.
   const TEXTS = [
     "Continue at https://shop.example.com/checkouts/cn/tok-secret-9911 now",
     "Continue at https%3A%2F%2Fshop.example.com%2Fcheckouts%2Fcn%2Ftok-secret-9911%3Fkey%3Dk-secret-9911",
@@ -971,7 +971,7 @@ describe("continue_url variants in merchant text (T-04 review, item 2)", () => {
   });
 });
 
-describe("createCheckout and cart mutations (T-04 review, item 4)", () => {
+describe("createCheckout and cart mutations", () => {
   it("waits for an update of the same cart to finish", async () => {
     const order: string[] = [];
     let releaseUpdate = (): void => undefined;

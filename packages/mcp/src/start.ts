@@ -42,7 +42,7 @@ export async function startStdio(
 
 /**
  * Starts the MCP server. Throws McpServerError before serving on invalid options. In both
- * modes the loopback handoff page listens on 127.0.0.1 on a free port (T-07b item 2b), and
+ * modes the loopback handoff page listens on 127.0.0.1 on a free port, and
  * close() stops it with the server.
  */
 export const startMcpServer: StartMcpServer = async (options) => {

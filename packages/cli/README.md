@@ -8,15 +8,15 @@ On npm: `tote-agent`. Release steps: [scripts/release.md](../../scripts/release.
 
 Commands:
 
-- `tote ask` (task T-09b) runs the Tote agent on a shopping request: search, compare against
+- `tote ask` runs the Tote agent on a shopping request: search, compare against
   your constraints, build a cart, start checkout and hand off to the merchant. Tote never
   pays.
-- `tote search` (task T-09a) runs one Shopify Global Catalog search through `@tote/core`
+- `tote search` runs one Shopify Global Catalog search through `@tote/core`
   and prints the offers found.
-- `tote web` (task T-18) serves a local page on 127.0.0.1 that runs the same agent as
+- `tote web` serves a local page on 127.0.0.1 that runs the same agent as
   `tote ask`. See [tote web](#tote-web).
 
-Model providers: `anthropic`, `openai`, `google` and `openrouter` (task T-09c). See
+Model providers: `anthropic`, `openai`, `google` and `openrouter`. See
 [Models](#models).
 
 ## Run
@@ -94,7 +94,7 @@ The CLI loads `.env` from the current directory, then from the repo root, with
 current directory wins over the repo root. Exact lines:
 
 ```sh
-# Required. The https URL of the Tote agent profile (ADR-001 decision 3, human task H-04).
+# Required. The https URL of the Tote agent profile (ADR-001 decision 3).
 TOTE_AGENT_PROFILE_URL=https://<domain Tote controls>/<path to the agent profile>.json
 # Optional, both or neither. Dev Dashboard client credentials select the Token tier.
 SHOPIFY_CLIENT_ID=<client id>
@@ -316,7 +316,7 @@ style-src 'self'; img-src 'self' https://cdn.shopify.com; connect-src 'self'; ob
   entities, and is shown exactly as the terminal shows it. Image sources must start with
   `https://cdn.shopify.com/` and links with `https://`, or they are left out.
 
-Browse mode (T-19), the default tab: the page posts `{ query, maxPrice?, currency?,
+Browse mode, the default tab: the page posts `{ query, maxPrice?, currency?,
 shipsTo?, cursor? }` to `api/browse`, which runs one `search_catalog` call (Global Catalog,
 24 results, ships-to defaulting to `--ships-to` or `TOTE_SHIPS_TO`) and answers
 `{ cards, nextCursor }`. No model is called. Each "Load more" sends the cursor back. A card
@@ -329,7 +329,7 @@ also lists every offer in `variants[]`: `variantId`, `label` (the variant title,
 options), `price`, `available`, `seller` and `shop` (the shop that sells it, or null when
 the catalog names none; such an offer cannot go in a cart).
 
-Browse carts (T-25): "Add to cart" on a card picks one offer (option select when there are
+Browse carts: "Add to cart" on a card picks one offer (option select when there are
 several) and a quantity from 1 to 10. The picked items stay in page memory only. The cart
 panel groups them by `shop` and shows a subtotal per currency, never converted. "Go to cart
 at <seller>" posts `{ shop, lines: [{ variantId, quantity }] }` to `api/cart`, which:

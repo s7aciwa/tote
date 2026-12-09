@@ -1,5 +1,5 @@
 /**
- * Cost tracking and the hard budget cap (T-14 review finding 2).
+ * Cost tracking and the hard budget cap.
  *
  * Before every model call the ledger charges that call's reserve: the worst case of one
  * HTTP attempt (an input bound read from the step's input size, capped by the model's
@@ -9,7 +9,7 @@
  * a step that throws keeps its full reserve charged, since the provider may have billed
  * it, and so does a step that reports neither tokens nor a cost. A step that reports more
  * than its reserve stops the ledger, and so does any amount that is not a finite number of
- * at least 0, or a provider failure that is not model behavior (T-14d review findings 1
+ * at least 0, or a provider failure that is not model behavior (
  * to 3). So spending stays under the cap as long as the price entry states the model's
  * real limits and rates.
  */
@@ -128,7 +128,7 @@ export class Ledger {
    * Replaces a charged reserve with the call's cost. A cost above the reserve means the
    * price entry understated a limit: it is charged in full and the ledger stops. A cost
    * that is not a usable amount (NaN, infinite, negative) leaves the reserve charged and
-   * stops the ledger (T-14d review finding 2).
+   * stops the ledger.
    */
   settle(reserveUsd: number, actualUsd: number): void {
     if (!validAmount(actualUsd)) {
@@ -151,7 +151,7 @@ export interface StepMeter {
   /**
    * Steps charged their full reserve because their cost is unknown: steps that threw, and
    * steps that reported neither token usage nor a cost. A run with any of these is not
-   * published (T-14d review findings 1 and 3).
+   * published.
    */
   failedSteps: number;
   inputTokens: number;
@@ -184,7 +184,7 @@ const StepMetrics = z.object({
  * output ran past its limit, was withheld, or could not be read as a turn, or the run's own
  * task time limit aborted the step. Every other code (auth, credits, wrong slug, no
  * endpoint, rate limit, provider outage, per-attempt timeouts) and any other error is a
- * provider failure: the run stops and is not published (T-14d review finding 3).
+ * provider failure: the run stops and is not published.
  */
 const MODEL_BEHAVIOR: ReadonlySet<string> = new Set([
   "output_truncated",

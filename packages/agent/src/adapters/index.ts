@@ -1,4 +1,4 @@
-// Real model adapters (T-05b, OpenRouter in T-09c). Each one implements OptedOutModelAdapter over the Vercel AI
+// Real model adapters (OpenRouter in). Each one implements OptedOutModelAdapter over the Vercel AI
 // SDK provider packages, one HTTP request per step (ADR-001 decision 5).
 export {
   ANTHROPIC_API_VERSION,

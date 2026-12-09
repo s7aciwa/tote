@@ -59,8 +59,7 @@ function isUpperCode(word: string | undefined): boolean {
 /**
  * Whether a three-letter word next to a number counts as a currency mark. An upper-case
  * ISO code always does. A lower-case or mixed-case one ("usd", but also "pen", "gel",
- * "all", "top", "cup") counts only in a ceiling phrase (lead decision on T-05 re-review
- * item 2), so ordinary words next to a number never make a price.
+ * "all", "top", "cup") counts only in a ceiling phrase, so ordinary words next to a number never make a price.
  */
 function countsAsCode(word: string | undefined, inCeiling: boolean): boolean {
   return isUpperCode(word) || (word !== undefined && inCeiling && isIsoCode(word));
@@ -121,7 +120,7 @@ const BUDGET_SIGNAL =
 const SIGNAL_CONTEXT = 30;
 
 /**
- * Fail-closed catch-all (lead decision on T-05 re-review item 1): when no ceiling was read
+ * Fail-closed catch-all: when no ceiling was read
  * from an amount but the prompt shows a budget ("200 dollars max", "within 300 euros",
  * "less than five hundred USD"), the ceiling is recorded as unparsed, never dropped.
  */
@@ -135,7 +134,7 @@ function budgetSignal(prompt: string): Constraint | undefined {
 }
 
 /**
- * The price ceiling in the prompt. Fails closed (lead decision on T-05 review item 1): a
+ * The price ceiling in the prompt. Fails closed: a
  * max_price only when every price mention is certain and they all name the same amount;
  * otherwise a max_price_unparsed constraint with notes, so the budget never counts as met.
  */
@@ -198,7 +197,7 @@ const REGION_SIZE =
 /** "43 EU", "9.5 UK", "42,5 EU": a number, then a region code in upper case. */
 const SIZE_REGION = /(?<![\d.,])(\d{1,2}(?:[.,]5)?)[ \u00a0]?(EU|US|UK)\b/dg;
 /**
- * "US Men's size 10.5", "UK Women's size 6", "EU mens size 44" (T-05i, T-14 report Q5): a
+ * "US Men's size 10.5", "UK Women's size 6", "EU mens size 44": a
  * region code in upper case, a men's or women's word, then "size" and a number. The size has
  * that system. The number is also read by SIZE_WORD, without a system; oneSize merges both.
  */
@@ -206,7 +205,7 @@ const REGION_GENDER_SIZE =
   /\b(EU|US|UK)[ \u00a0]+(?:[Mm]en|[Ww]omen|[Ll]adies)(?:'s|\u2019s|s|'|\u2019)?[ \u00a0]+[Ss]ize\b[\s:]*(\d{1,2}(?:[.,]5)?)(?![\d]|[.,]\d)/g;
 /**
  * Any number right after "EU", "US" or "UK" in any case, whatever follows. It is always the
- * size, never a quantity (lead decision on critic re-check 3, item 5), even where REGION_SIZE
+ * size, never a quantity, even where REGION_SIZE
  * makes no size of it.
  */
 const REGION_NUMBER = /\b(?:EU|US|UK)[ \u00a0]?(\d{1,3}(?:[.,]5)?)/dgi;
@@ -245,9 +244,8 @@ function oneSize(mentions: readonly SizeMention[]): SizeMention | "several" | un
 }
 
 /**
- * The size in the prompt, from explicit size phrases only (lead decisions on T-05 review
- * item 2 and re-review item 3, T-05c): numbers after "size", "size EU/US/UK", "EU", "US" or
- * "UK", "US Men's size" and the like (T-05i), or before "EU", "US" or "UK"; halves as ".5" or ",5"; letter sizes only as
+ * The size in the prompt, from explicit size phrases only: numbers after "size", "size EU/US/UK", "EU", "US" or
+ * "UK", "US Men's size" and the like, or before "EU", "US" or "UK"; halves as ".5" or ",5"; letter sizes only as
  * "size XL", "XL size" or "in XL". "queen size mattress", "one size fits all" and
  * "iPhone XS" never make a size. Several different sizes give no constraint.
  */
@@ -278,7 +276,7 @@ function sizeFromPrompt(prompt: string): { constraint?: Constraint; notes: Extra
   for (const match of prompt.matchAll(IN_LETTER))
     if (match[1]) mentions.push(sizeMention(match[1]));
   const size = oneSize(mentions);
-  // One clear size is read even next to an unclear "size ..." phrase, as before T-05c.
+  // One clear size is read even next to an unclear "size..." phrase, as before.
   if (size !== undefined && size !== "several") {
     return {
       constraint: {
@@ -335,7 +333,7 @@ function groupStart(match: RegExpMatchArray): number | undefined {
 /**
  * Where every size value read by "size N" or "EU/US/UK N" (any case) starts, including sizes the
  * size rule later drops (several sizes, "queen size"). The quantity never reads these
- * digits (critic re-check 2, item 5): "size 10 units" is size 10, not 10 units.
+ * digits: "size 10 units" is size 10, not 10 units.
  */
 function sizeValueStarts(prompt: string): Set<number | undefined> {
   const starts = new Set<number | undefined>();
@@ -347,7 +345,7 @@ function sizeValueStarts(prompt: string): Set<number | undefined> {
 }
 
 /**
- * The quantity in the prompt (lead decision on T-06 item 4), fail closed: 1 unless exactly
+ * The quantity in the prompt, fail closed: 1 unless exactly
  * one quantity from 1 to 10 is read from "quantity N", "qty N" or "N pairs/units/pieces/pcs".
  * Several different quantities, a value out of range, or a quantity word followed by
  * something that is not a number give 1 and the note "quantity_unclear". "1 pair" is 1.
@@ -381,7 +379,7 @@ function quantityFromPrompt(prompt: string): { quantity: number; notes: Extracti
 
 /**
  * "quantity 1 each", "qty: 2 each": the buyer's quantity is per item. Only this form makes a
- * request for several cart lines (T-05h).
+ * request for several cart lines.
  */
 const EACH_QUANTITY =
   /\b(?:quantity|qty)\b\.?(?:[\s:]+of)?[\s:]*[\p{L}\p{N}]+[ \u00a0]+each(?![\p{L}\p{N}])/iu;
@@ -405,7 +403,7 @@ const LIST_PART =
 
 /**
  * How many items the buyer names before "quantity N each", deterministically, never from
- * the model (T-05h). The items are read from the sentence that holds the phrase, up to the
+ * the model. The items are read from the sentence that holds the phrase, up to the
  * phrase: its first comma part, then every comma part that continues the list
  * (LIST_PART), counting one item per part plus one per "and" or "&" inside it. "between X
  * and Y" is a range, not two items. Examples: "shoes and socks, quantity 1 each" is 2; "a
@@ -429,7 +427,7 @@ function itemsBefore(prompt: string, end: number): number {
 }
 
 /**
- * The quantity per cart line and the number of lines in the prompt (T-05h), fail closed.
+ * The quantity per cart line and the number of lines in the prompt, fail closed.
  * Lines are more than 1 only when the quantity is read with certainty from "quantity N
  * each" and items are named before it (itemsBefore). More than 10 items (core's limit per
  * cart and the session's line cap) give quantity 1, one line and "quantity_unclear".
@@ -497,7 +495,7 @@ function constraintKey(constraint: Constraint): string {
   return constraint.kind === "max_price_unparsed" ? "max_price" : constraint.kind;
 }
 
-/** Notes about the price in the prompt, which a task's own max_price makes moot (T-05h). */
+/** Notes about the price in the prompt, which a task's own max_price makes moot. */
 const PRICE_NOTES: ReadonlySet<ExtractionNote> = new Set<ExtractionNote>([
   "price_currency_unclear",
   "price_number_unclear",
@@ -511,7 +509,7 @@ const PRICE_NOTES: ReadonlySet<ExtractionNote> = new Set<ExtractionNote>([
  * task.constraints, then the prompt, then preferences (the task's explicit constraints win,
  * ADR-001 decision 6). A price without an upper-case ISO currency code is not guessed.
  * When task.constraints has a max_price, the prompt's price notes are dropped: the task's
- * ceiling is the one checked, so "the budget could not be read" would be wrong (T-05h).
+ * ceiling is the one checked, so "the budget could not be read" would be wrong.
  * quantity and lines come from the prompt only (linesFromPrompt).
  */
 export function extractConstraints(task: ShoppingTask): ConstraintExtraction {
@@ -557,7 +555,7 @@ function checkPrice(
   variant: Variant,
   searchPrice: Money | undefined,
 ): Omit<ConstraintCheck, "constraint"> {
-  // T-05d: when search and the product page disagree, the product page price is judged.
+  // when search and the product page disagree, the product page price is judged.
   const page =
     searchPrice === undefined
       ? ""
@@ -584,9 +582,9 @@ function checkOption(
   system: SizeSystem | undefined,
   variant: Variant,
 ): Omit<ConstraintCheck, "constraint"> {
-  // Fail closed (lead decision on T-06 re-check item 3): a name that is not plain ASCII after
+  // Fail closed: a name that is not plain ASCII after
   // NFKC may be a lookalike of the constraint name that folding cannot catch, so no option
-  // of this variant decides. Listed size names such as "größe" are readable (T-05d).
+  // of this variant decides. Listed size names such as "größe" are readable.
   if (!variant.options.every((candidate) => untrustedNameReadable(candidate.name))) {
     return {
       status: "unknown",
@@ -610,7 +608,7 @@ function checkOption(
     };
   }
   // Two options that normalize to the same name are not one label: if their values
-  // disagree, none of them decides (T-06 item 5). Two size options whose names name
+  // disagree, none of them decides. Two size options whose names name
   // different systems ("EU size", "US size") do not decide either.
   const nameSystems = new Set(named.map((other) => untrustedSizeOption(other.name)?.system));
   if (named.some((other) => !untrustedSame(other.value, option.value)) || nameSystems.size > 1) {
@@ -691,8 +689,8 @@ function checkOne(
       return checkOption(constraint.name, constraint.value, constraint.system, variant);
     case "ship_to":
       // Only the store's structured message code decides "unmet"; nothing can make it
-      // "met", since no catalog, cart or checkout field confirms a destination (T-05c).
-      // Otherwise it is deferred to the merchant's checkout (lead decision T-05e).
+      // "met", since no catalog, cart or checkout field confirms a destination.
+      // Otherwise it is deferred to the merchant's checkout.
       return facts.undeliverable === true
         ? {
             status: "unmet",
@@ -728,21 +726,21 @@ function checkOne(
 
 /** What the session knows about a variant beyond its catalog record. */
 export interface CheckFacts {
-  /** The store reported address_undeliverable for this variant in this run (T-05c). */
+  /** The store reported address_undeliverable for this variant in this run. */
   readonly undeliverable?: boolean;
-  /** The search price, when the product page price (variant.price) differs (T-05d). */
+  /** The search price, when the product page price (variant.price) differs. */
   readonly searchPrice?: Money;
-  /** What product.options said about the buyer's size for this product (T-03d). */
+  /** What product.options said about the buyer's size for this product. */
   readonly sizeOutcome?: "unavailable" | "absent";
   /**
    * The request names several items (SessionState.lines above 1). A Size constraint then
-   * applies only to products that have a size option (T-05h, sizeApplies).
+   * applies only to products that have a size option (sizeApplies).
    */
   readonly multiItem?: boolean;
 }
 
 /**
- * Whether the buyer's size can apply to this product, fail closed (T-05h). It does not
+ * Whether the buyer's size can apply to this product, fail closed. It does not
  * apply only when Tote can see that the product has no size option: every option name of
  * the variant, of the product's other variants and of product.options and product.selected
  * is readable (untrustedNameReadable) and not size-like (untrustedSizeLikeName), no option
@@ -780,7 +778,7 @@ function sizeApplies(product: Product, variant: Variant, value: string): boolean
  * is compared in minor units, in one currency only. facts.undeliverable makes a ship_to
  * check "unmet"; facts.searchPrice is named in the max_price evidence. With
  * facts.multiItem, a Size constraint that does not apply to the product (sizeApplies) is
- * left out of checks and listed in notApplicable (T-05h).
+ * left out of checks and listed in notApplicable.
  */
 export function checkConstraints(
   constraints: readonly Constraint[],

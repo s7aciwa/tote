@@ -241,7 +241,7 @@ async function runTask(
   const log: ToolLogEntry[] = [];
   const tools = recordingTools(createToteTools({ ucp, vault: createHandoffVault() }), log);
   const inner = input.createAdapter(model, task);
-  // T-14 review finding 1: a scripted model, and any model under a 0 USD cap, must get the
+  // a scripted model, and any model under a 0 USD cap, must get the
   // offline reference script itself, whatever the label or the factory.
   if ((model.kind === "scripted" || ledger.capUsd <= 0) && !isOffline(inner)) {
     throw new IndexError(

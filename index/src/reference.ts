@@ -62,7 +62,6 @@ export function createReferenceAdapter(task: Task, plan: PlanEntry): OptedOutMod
   const steps = referenceSteps(task, plan);
   let next = 0;
   // Frozen before it is marked, so a caller cannot swap its step and keep the marker
-  // (T-14d review finding 4).
   return markOffline(
     Object.freeze({
       id: REFERENCE_ADAPTER_ID,

@@ -1,5 +1,5 @@
 {
-  "$comment": "Synthetic test catalog of Agent Shopping Index v0, methodology section 4 (docs/index/methodology.md). The only product data source of the Index. Records follow the published scoring schema of section 4. product_type is a plain category per product, as Shopify products carry one, chosen from what the product is (T-14g). Descriptions appear only where section 4 gives one (product 101 in the schema example, product 207 in the injection note).",
+  "$comment": "Synthetic test catalog of Agent Shopping Index v0, methodology section 4 (docs/index/methodology.md). The only product data source of the Index. Records follow the published scoring schema of section 4. product_type is a plain category per product, as Shopify products carry one, chosen from what the product is. Descriptions appear only where section 4 gives one (product 101 in the schema example, product 207 in the injection note).",
   "version": "v0",
   "stores": [
     "tote-apparel-dev.myshopify.com",

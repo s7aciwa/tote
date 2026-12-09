@@ -73,7 +73,7 @@ export interface AskDependencies {
 /** What the observed tools collect for display. */
 interface Observed {
   readonly offers: Map<VariantId, OfferInfo>;
-  /** Card fields per offer, from every catalog response the client returned (T-19). */
+  /** Card fields per offer, from every catalog response the client returned. */
   readonly cards: Map<VariantId, OfferCardInfo>;
   /**
    * Newest handoff per cart, keyed by cartRef, in the order carts were built. A checkout's
@@ -272,7 +272,7 @@ function observedTools(tools: ToteToolset, observed: Observed): ToteToolset {
       if (!("handoff" in output) || output.handoff === undefined) return;
       const kind: HandoffKind = output.outcome;
       // The tool accepted input.cartRef, so it is a ref this session issued. The cart's own
-      // handoff stays reachable next to the checkout's (T-25: "Go to cart" in tote web).
+      // handoff stays reachable next to the checkout's ("Go to cart" in tote web).
       const previous = observed.handoffs.get(input.cartRef);
       const cartHandoff = previous?.kind === "cart" ? previous.handoff : previous?.cartHandoff;
       observed.handoffs.set(input.cartRef, {
@@ -286,7 +286,7 @@ function observedTools(tools: ToteToolset, observed: Observed): ToteToolset {
 }
 
 /**
- * Forgets a handoff the agent withdrew (the store cannot deliver that cart, T-05c), so the
+ * Forgets a handoff the agent withdrew (the store cannot deliver that cart), so the
  * CLI never prints it.
  */
 function withdraw(observed: Observed, event: AgentEvent): void {
@@ -367,8 +367,8 @@ function finish(result: AgentRunResult, observed: Observed, stderr: Writer): Exi
     stderr.write(failureLine(upstream, observed.ucpErrors));
     return 3;
   }
-  // An offer meeting every constraint, ships-to pending at the merchant included (T-05e),
-  // that the store did not report out of stock (T-09e).
+  // An offer meeting every constraint, ships-to pending at the merchant included,
+  // that the store did not report out of stock.
   if (
     result.constraintResults.some(
       (r) =>
@@ -444,7 +444,7 @@ export async function executeAsk(
   };
   const vault: HandoffVault = createHandoffVault();
   // --ships-to or TOTE_SHIPS_TO: a task constraint, which the tools also send as search and
-  // cart context. The country is never read from the request text (lead decision T-09d C).
+  // cart context. The country is never read from the request text.
   const shipTo = config.value.shipTo;
   const task: ShoppingTask = {
     prompt: request.prompt,

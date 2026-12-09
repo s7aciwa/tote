@@ -37,6 +37,6 @@ export interface McpServerHandle {
 /** Entry point signature. */
 export type StartMcpServer = (options: McpServerOptions) => Promise<McpServerHandle>;
 
-// Runtime entry points (T-07).
+// Runtime entry points.
 export { McpServerError, type McpServerErrorCode } from "./errors.js";
 export { startMcpServer } from "./start.js";

@@ -1,5 +1,5 @@
-// T-06c: low-severity hardening from the internal T-06 critic review (Re-check 3, LOW 1 and
-// LOW 2). Merchant message text is read with readUntrustedText, which is exactly what the
+// Low-severity hardening: folded spellings of a secret must still redact.
+// Merchant message text is read with readUntrustedText, which is exactly what the
 // agent's envelope serializer puts under untrusted_data. Odd characters are built from code
 // points, so no raw invisible or look-alike character is in this file.
 import { describe, expect, it } from "vitest";
@@ -108,7 +108,7 @@ describe("LOW 1: other spellings of a registered secret", () => {
     expect(seen).toEqual(["mixed [redacted]", "lower [redacted]"]);
   });
 
-  it("critic LOW 2: &mdash;, &ndash; and percent-encoded hyphens in the token", () => {
+  it("folds &mdash;, &ndash; and percent-encoded hyphens in the token", () => {
     const seen = checkoutMessages(URL_A, [
       "mdash tok&mdash;secret-6101",
       "ndash tok&ndash;secret-6101",
@@ -123,7 +123,7 @@ describe("LOW 1: other spellings of a registered secret", () => {
     ]);
   });
 
-  it("critic LOW 2 variants: U+2010 as UTF-8 escapes, a twice-encoded '-', &amp;ndash;", () => {
+  it("folds U+2010 as UTF-8 escapes, a twice-encoded '-', and &amp;ndash;", () => {
     const seen = checkoutMessages(URL_A, [
       "utf8 tok%E2%80%90secret%e2%80%906101",
       "twice tok%252Dsecret-6101",

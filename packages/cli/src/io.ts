@@ -34,7 +34,7 @@ export function errorDetail(error: UcpError): string {
     error.code === "rate_limited" && error.retryAfterMs !== undefined
       ? ` Retry after ${String(Math.ceil(error.retryAfterMs / 1000))} s.`
       : "";
-  // Shopify's error.data.code, which core keeps only as a plain token (T-07b item 4).
+  // Shopify's error.data.code, which core keeps only as a plain token.
   const code = error.serverCode === undefined ? "" : ` Shopify error code: ${error.serverCode}.`;
   return `${error.message}${wait} Hint: ${error.hint}${code}`;
 }

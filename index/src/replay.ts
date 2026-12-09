@@ -32,7 +32,7 @@ import {
 /**
  * The query as raw results record it. A model query that matches the continue_url pattern
  * is replaced, so assertSafe cannot refuse the raw file of a paid run and lose its output
- * (T-14f review finding 1). The search itself still runs on the real query.
+ * The search itself still runs on the real query.
  */
 export function recordedQuery(query: string): string {
   return holdsContinueUrl(JSON.stringify(query)) ? WITHHELD_QUERY : query;
@@ -54,7 +54,7 @@ export interface ReplaySearch {
 /**
  * One call the backend answered. Holds no response body. A search the backend answered
  * also carries what it asked for and how many products came back, so a run's raw results
- * show every query a model sent (T-14f item 5).
+ * show every query a model sent.
  */
 export interface ReplayCall {
   readonly tool: string;

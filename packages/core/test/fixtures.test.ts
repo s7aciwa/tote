@@ -36,10 +36,10 @@ function scanFixture(raw: string, parsed: unknown): string[] {
   if (/"shopify-buyer-ip"/i.test(raw)) problems.push("buyer IP header");
   const source = field(parsed, "source");
   if (source === "recorded") {
-    // index/config/endpoints.json does not exist yet (H-09), so no recorded shop is allowed.
+    // index/config/endpoints.json does not exist yet, so no recorded shop is allowed.
     problems.push("recorded fixture without an endpoints.json shop");
   } else if (source === "live-shape") {
-    // Key structure seen live, every value synthetic (T-04c). Must say so and when.
+    // Key structure seen live, every value synthetic. Must say so and when.
     const observed = field(parsed, "observed");
     const note = field(parsed, "note");
     if (typeof observed !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(observed)) {

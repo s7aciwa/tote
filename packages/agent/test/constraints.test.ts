@@ -90,7 +90,7 @@ describe("extractConstraints: price ceiling", () => {
     ]);
   });
 
-  // Each phrasing from the T-05 review (item 1) and lead's list: separators, currency case,
+  // Each phrasing from the review (item 1) and lead's list: separators, currency case,
   // several numbers. The ceiling is recorded as present but unparsed, never dropped.
   const uncertain: readonly (readonly [string, readonly ExtractionNote[]])[] = [
     ["up to 3 TVs under 500 USD", ["price_currency_unclear", "price_ambiguous"]],
@@ -107,10 +107,10 @@ describe("extractConstraints: price ceiling", () => {
     ["a laptop for 1299 USD", ["price_phrase_unclear"]],
     ["between 100 and 200 USD", ["price_phrase_unclear"]],
     ["under 500 USD or max 400 USD", ["price_ambiguous"]],
-    // Re-review item 4: a symbol and a code together are not certain.
+    // A symbol and a code together are not certain.
     ["under €100 USD", ["price_currency_unclear"]],
     ["under $100 CAD", ["price_currency_unclear"]],
-    // Re-review item 1, lead decision: budget signals with no readable amount.
+    // Budget signals with no readable amount.
     ["headphones, 200 dollars max", ["price_unclear"]],
     ["a coat within 300 euros", ["price_unclear"]],
     ["budget: 500 zl", ["price_unclear"]],
@@ -150,7 +150,7 @@ describe("extractConstraints: price ceiling", () => {
       constraints: [{ kind: "max_price", max: money("1299", "USD") }],
     });
     expect(explicit.constraints).toEqual([{ kind: "max_price", max: money("1299", "USD") }]);
-    // T-05h: the task's own max_price is the ceiling checked, so no "could not read" note.
+    // the task's own max_price is the ceiling checked, so no "could not read" note.
     expect(explicit.notes).toEqual([]);
   });
 
@@ -159,7 +159,7 @@ describe("extractConstraints: price ceiling", () => {
       "2 pairs of socks",
       "size 44 trail shoes",
       "a 4K TV with 3 HDMI ports",
-      // Lead decision on re-review item 2: lower-case words that are ISO codes when
+      // Lower-case words that are ISO codes when
       // upper-cased (PEN, GEL, ALL, CUP, TOP) are not currencies outside a ceiling phrase.
       "set of 2 pen refills",
       "10 gel pens",
@@ -195,7 +195,7 @@ describe("extractConstraints: size", () => {
     });
   }
 
-  // Lead decision on review item 2: product-name phrases never make a Size constraint.
+  // Product-name phrases never make a Size constraint.
   const notSizes = [
     "queen size mattress under 500 USD",
     "king size bed",
@@ -206,7 +206,7 @@ describe("extractConstraints: size", () => {
     "plus size dress",
     "fun size candy bars",
     "queen size 2 pack sheets",
-    // Lead decision on re-review item 3: letter sizes need "size" or "in"; numbers need
+    // Letter sizes need "size" or "in"; numbers need
     // size, EU, US or UK.
     "iPhone XS case",
     "Pixel XL charger",

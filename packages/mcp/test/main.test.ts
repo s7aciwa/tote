@@ -146,7 +146,7 @@ describe("runMcp", () => {
   });
 });
 
-describe("loggingClient (T-07b item 4)", () => {
+describe("loggingClient", () => {
   it("logs Shopify's error code on stderr, never server text, and rethrows unchanged", async () => {
     const { logger, lines } = memoryLogger();
     const thrown = new UcpError("http", { httpStatus: 422, serverCode: "profile_malformed" });

@@ -1,5 +1,5 @@
 /*
-  The tote web page (T-22). The same product as the site (site/, T-20): its palette, fonts,
+  The tote web page. The same product as the site (site/): its palette, fonts,
   radius set (data-radius="sharp") and pill buttons (data-buttons="pill"), copied as plain
   tokens here because the page loads nothing but its own files (CSP default-src 'self').
   Dark follows the system and takes the site's inverse palette.
@@ -634,7 +634,7 @@ textarea:focus-visible {
   transform: translateX(2px) rotate(45deg);
 }
 
-/* Top shops (T-28): the three shops with the most matching offers in this run's results */
+/* Top shops: the three shops with the most matching offers in this run's results */
 .top-shops {
   margin-top: var(--s-5);
   padding: var(--s-4);
@@ -831,7 +831,7 @@ textarea:focus-visible {
   gap: var(--s-2);
 }
 
-/* Add to cart on a Browse card (T-25) ---------------------------------------------------- */
+/* Add to cart on a Browse card ---------------------------------------------------- */
 .add {
   display: flex;
   flex-wrap: wrap;

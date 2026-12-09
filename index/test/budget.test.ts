@@ -1,4 +1,4 @@
-// The hard budget cap (T-14 review findings 1 and 2): default 0; at 0 only the offline
+// The hard budget cap: default 0; at 0 only the offline
 // reference script runs, whatever the label or factory; every call is charged its worst
 // case (input size bound, the model's output limit, every allowed attempt) before it is
 // made; failed and retried steps are charged; a step over its reserve stops the run.
@@ -307,7 +307,7 @@ describe("runner under a cap", () => {
   });
 });
 
-describe("T-14d review fixes", () => {
+describe("review fixes", () => {
   function adapterOf(step: () => Promise<ModelStepOutput>) {
     return { id: "fake", trainingOptOut: "sent" as const, step };
   }

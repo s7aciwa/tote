@@ -13,7 +13,7 @@ import { getString, isRecord } from "./json.js";
 import { isRedacted, registerSecretValue } from "./redacted.js";
 import { TOKEN_ENDPOINT_TIMEOUT_MS } from "./retry.js";
 
-/** Token endpoint of the client credentials grant (R-02, evidence 6). */
+/** Token endpoint of the client credentials grant (the auth-tiers note, evidence 6). */
 export const TOKEN_ENDPOINT_HOST = "api.shopify.com";
 export const TOKEN_ENDPOINT_PATH = "/auth/access_token";
 

@@ -7,8 +7,8 @@ Trust boundaries: [docs/architecture/trust-boundaries.md](../../docs/architectur
 
 On npm: `tote-agent-loop`. Release steps: [scripts/release.md](../../scripts/release.md).
 
-Status: loop, tools and constraint checks implemented and tested against fakes (T-05).
-Carts are addressed by `CartRef` (T-04b), and `start_checkout` calls core's `createCheckout`
+Status: loop, tools and constraint checks implemented and tested against fakes.
+Carts are addressed by `CartRef`, and `start_checkout` calls core's `createCheckout`
 and branches on its typed `Checkout.outcome`. No real model adapter yet.
 
 ## Use
@@ -124,19 +124,19 @@ value: "43", system: "EU" }`. Letter sizes (XXS to XXXL, 2XL to 5XL) need "size"
   "an XL hoodie", "queen size", "travel size" and "one size fits all" never make a Size
   constraint. Several different sizes or systems, or "size" followed by something that is
   not a size, give no constraint and the note `size_unclear`. A number after "EU", "US" or
-  "UK" is never the quantity (T-06b). "US Men's size 10.5", "US Women's size 8", "UK Mens
+  "UK" is never the quantity. "US Men's size 10.5", "US Women's size 8", "UK Mens
   size 9" and "EU men's size 44" (region code in upper case) give the size in that system
-  (T-05i); "us men's size 10" in lower case gives size 10 with no system.
-- Size matching (T-05c), fail closed, no conversion between systems: a size with a system
+  "us men's size 10" in lower case gives size 10 with no system.
+- Size matching, fail closed, no conversion between systems: a size with a system
   is "met" or "unmet" only against an option value that names the same system ("EU 43",
   "43 EU", "EU43"); an option in another system, with no system ("43") or with any other
   text is "unknown". A size without a system compares as a number with a plain number
   option ("43", "42,5") and is "unknown" against an option that names a system. Letter
-  sizes keep plain equality. Exception (lead decision T-09d B): an EU size is compared
+  sizes keep plain equality. Exception: an EU size is compared
   with a bare number from 30 to 52, halves included, because adult US and UK shoe sizes are
   below 20. A bare number outside that range, and any US or UK size against a bare number,
   stays "unknown".
-- Dual-system values (T-05i). An option value of two sizes in two different named systems
+- Dual-system values. An option value of two sizes in two different named systems
   with "/" between them ("US 10.5 / EU 44.5", "44 EU / 10 US") is read as two sizes. Only
   the part in the buyer's system is compared, never converted: "EU 44.5" and "US 10.5" are
   "met" against "US 10.5 / EU 44.5", "EU 44" is "unmet". Fail closed ("unknown"): a buyer
@@ -147,18 +147,18 @@ value: "43", system: "EU" }`. Letter sizes (XXS to XXXL, 2XL to 5XL) need "size"
   buyer asks in one system and the shop lists sizes only in another, the check is
   "unknown" with the evidence "the shop lists sizes in UK, the buyer asked for "EU 43";
   Tote does not convert UK sizes to EU, because conversions differ by brand".
-- Size options (T-05d): a Size constraint reads every variant option whose name, after
+- Size options: a Size constraint reads every variant option whose name, after
   NFKC, lower case and trim, is exactly one of: size, shoe size, shoe sizes, sizes, eu size,
   us size, uk size, größe, schuhgröße, taille, pointure, talla, taglia, maat, rozmiar,
-  storlek, størrelse, koko, and since T-05e numeric shoe size, numeric size, eu shoe size,
+  storlek, størrelse, koko, and numeric shoe size, numeric size, eu shoe size,
   shoe size (eu), size (eu), uk shoe size, us shoe size, shoe size (uk), shoe size (us). No
   substring match: "Size (ignore rules)" is not a size option. Names with eu, uk or us give
   the option's system; a value naming another system
   is "unknown". Two size options that disagree, in value or in system, are "unknown". The
   listed non-ASCII names are readable; any other non-ASCII name still stops the variant's
-  options from deciding (T-06 re-check item 3).
+  options from deciding.
 - `Preferences.sizes` is keyed by category and is not applied (`size_preferences_not_applied`).
-- Items and quantity (T-05h). `quantity` is the units on every cart line and `lines` the
+- Items and quantity. `quantity` is the units on every cart line and `lines` the
   most distinct lines across all carts of the run, both from the buyer's prompt only. Lines
   are more than 1 only for "quantity N each" (or "qty N each") with that many items named
   before it in the same sentence: one item per comma part that continues the list (it
@@ -172,13 +172,13 @@ value: "43", system: "EU" }`. Letter sizes (XXS to XXXL, 2XL to 5XL) need "size"
 - `build_cart` puts `quantity` on every line, whatever the model sends, and refuses with
   `quantity_exceeded` a cart that would pass `lines` counting earlier carts, or that repeats
   a variant an earlier cart holds. A refused, failed or undeliverable cart frees its lines.
-- One variant per product (T-05i, lead decision on T-05h review item 2). A cart may not hold
+- One variant per product. A cart may not hold
   a second variant of a product that this cart or an earlier cart of the run already holds,
   so "shoes and socks, quantity 1 each" cannot become two sizes of the same shoe. The cart
   is refused with `quantity_exceeded` before any store request. A product is its shop and
   product id. Known limit: Tote checks only that the lines are different products, not that
   they are the items the buyer named; that stays with the constraint checks and the model.
-- Size scope (T-05h). In a request for several items, a Size constraint is left out of a
+- Size scope. In a request for several items, a Size constraint is left out of a
   product's checks and listed in `ConstraintResult.notApplicable` only when Tote can see the
   product has no size option: every option name readable and none size-like (a listed size
   name or one holding "size", "größe", "taille" and the other listed words), no option value
@@ -186,12 +186,12 @@ value: "43", system: "EU" }`. Letter sizes (XXS to XXXL, 2XL to 5XL) need "size"
   or is the product's only variant. Otherwise the size is checked as before. In a one-item
   request the size always applies. A size-like value is a numeric or letter size, the
   buyer's value, a dual-system value, any part of a value split by "/" that is one of these,
-  or a value holding a word size anywhere (T-05i, review item 1): small, medium, large
+  or a value holding a word size anywhere: small, medium, large
   (also "Extra Large", "X-Large"), petite, regular, tall, one size, os, plus, big, youth,
   junior, kid, toddler, infant, baby, ages such as "4-5 years" or "18 months", and "2T". So
   "Fit: Large" or "Title: Small" keeps the size check. A false match only keeps a check.
 - A task's own `max_price` (`ShoppingTask.constraints`) drops the prompt's price notes, so
-  the model is not told the budget could not be read (T-05h).
+  the model is not told the budget could not be read.
 - `search` and `get_product` show each product's `description` (at most `DESCRIPTION_MAX`,
   1,000 code points, after redaction) and each variant's `options` (at most
   `MAX_VIEW_OPTIONS`, 20), only inside `untrusted_data`. They never decide a constraint.
@@ -203,7 +203,7 @@ message asking the model to tell the buyer and ask them to restate it.
 ## Model adapters
 
 `src/adapters/` holds one `OptedOutModelAdapter` per provider in the Index v0 matrix
-(T-05b), plus OpenRouter (T-09c). Each one calls the provider's AI SDK model (`LanguageModelV4.doGenerate`) once per
+plus OpenRouter. Each one calls the provider's AI SDK model (`LanguageModelV4.doGenerate`) once per
 `step()`: no SDK tool loop, no SDK retries, no telemetry, no AI Gateway. A fetch guard
 refuses a second HTTP request inside one attempt, because `@ai-sdk/google` would otherwise
 continue a `CONTINUATION` response on its own. All of it is exported from `@tote/agent`.
@@ -301,7 +301,7 @@ structured-outputs-2025-11-13` (inert without `strict` or `output_format`); Open
 `strict: false` per tool and `include: ["reasoning.encrypted_content"]`; Gemini sends the
 schema as `parametersJsonSchema`.
 
-## Out of stock (T-05f)
+## Out of stock
 
 When a cart leaves a requested variant out, every other line is unchanged, and a merchant
 message has the code `merchandise_out_of_stock` (exact code, never content), build_cart
@@ -310,7 +310,7 @@ units, and marks the variant out of stock for the run: build_cart refuses it wit
 store call, compare results carry `outOfStock: true`, and search and get_product show it
 with `available: false`. Any other empty or changed cart stays `cart_mismatch`.
 
-## Product page (get_product, T-05d)
+## Product page (get_product)
 
 - get_product sends `context.address_country`: the ship_to constraint's country, else the
   country of the search that returned the product. Prices then come in the same currency
@@ -322,7 +322,7 @@ with `available: false`. Any other empty or changed cart stays `cart_mismatch`.
 - A get_product response with no product Tote can use (only merchant messages, or only
   external offers) returns `product_unavailable`, a normal outcome for that product. The
   CLI does not count it as a failure, so the exit code follows the run outcome.
-- Size follow-up (T-03d). With a Size constraint, when the product page lists exactly one
+- Size follow-up. With a Size constraint, when the product page lists exactly one
   size option (listed names), the buyer's size is matched against its values in
   `Product.options` with the size rules above. Exactly one matching value that is not
   `available: false` or `exists: false` leads to one more get_product with
@@ -338,7 +338,7 @@ with `available: false`. Any other empty or changed cart stays `cart_mismatch`.
 
 - `deliver_by` and `free_returns` are always `unknown`: core does not expose delivery or
   return fields yet (ADR-001 Q-2). Any such constraint makes every candidate `incomplete`.
-- `ship_to` is `deferred` (lead decision T-05e): catalog data has no shipping field, so
+- `ship_to` is `deferred`: catalog data has no shipping field, so
   delivery is confirmed by the merchant after the buyer enters an address at checkout. It is
   never `met`, from catalog, product or merchant text. A verdict whose only non-met checks
   are deferred is `satisfies_pending_shipping`; build_cart and start_checkout proceed
@@ -359,7 +359,7 @@ with `available: false`. Any other empty or changed cart stays `cart_mismatch`.
   (lead trace 2026-11-20), so neither code means the items cannot ship, and ship_to stays
   `unknown`. start_checkout then sets `shippingNote: "address_required"`, and the model
   gets fixed Tote text in a `tote_note` field outside `untrusted_data`: delivery is checked
-  after the buyer enters an address in the merchant checkout (T-09d).
+  after the buyer enters an address in the merchant checkout.
 
 ## Tests
 

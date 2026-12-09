@@ -93,7 +93,7 @@ type JsonObject = Readonly<Record<string, unknown>>;
 const RUN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$/;
 const SAFE_FILE_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.json$/;
 
-/** Patterns that must never appear in a published trace file (defense in depth over T-30). */
+/** Patterns that must never appear in a published trace file (defense in depth over the Index scrubber). */
 const FORBIDDEN_TRACE_PATTERNS: readonly { readonly name: string; readonly re: RegExp }[] = [
   { name: "continue_url", re: /continue_url/i },
   { name: "example.invalid/continue", re: /example\.invalid\/continue/i },

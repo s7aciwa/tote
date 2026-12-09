@@ -56,7 +56,7 @@ describe("continue_url", () => {
   });
 });
 
-describe("model search queries in raw results (T-14f review finding 1)", () => {
+describe("model search queries in raw results", () => {
   it("withholds a query that matches the continue_url pattern, so the raw file is still written", async () => {
     const queries = [
       "continue_url",

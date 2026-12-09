@@ -1,7 +1,7 @@
 /**
  * Deterministic search over the synthetic catalog (methodology sections 3 and 8). The replay
  * backend answers every search_catalog call with it, so any phrasing a model sends gets an
- * answer, not only the reference script's exact query and limit (T-14f).
+ * answer, not only the reference script's exact query and limit.
  *
  * The rule:
  * - Text is lowercased (after Unicode NFKC) and split into tokens of letters and digits. A

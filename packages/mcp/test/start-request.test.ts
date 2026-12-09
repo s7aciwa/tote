@@ -1,5 +1,5 @@
 /**
- * T-07b item 1: start_request parses the buyer's words with the same deterministic parser
+ * item 1: start_request parses the buyer's words with the same deterministic parser
  * as `tote ask` and starts a fresh task: its constraints and quantity, the quantity budget
  * reset, and carts from earlier requests still reachable for start_checkout.
  */

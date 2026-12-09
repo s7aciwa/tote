@@ -1,4 +1,4 @@
-// T-05h: multi-item requests (lines and per-line quantity from the buyer's words only),
+// multi-item requests (lines and per-line quantity from the buyer's words only),
 // per-product size scope, and a task-given budget without the "could not read" note.
 import { describe, expect, it, vi } from "vitest";
 import { createHandoffVault } from "@tote/core";
@@ -161,7 +161,7 @@ function kitClient(products: readonly Product[]) {
   return { ucp, createCart };
 }
 
-describe("build_cart: lines per request, quantity per line (T-05h red team)", () => {
+describe("build_cart: lines per request, quantity per line", () => {
   it("builds the three-item kit with one unit on each line", async () => {
     const { kettle, dripper, filters, products } = kit();
     const { ucp, createCart } = kitClient(products);
@@ -338,7 +338,7 @@ describe("build_cart: lines per request, quantity per line (T-05h red team)", ()
   });
 });
 
-describe("size scope: a size applies only to products with a size option (T-05h)", () => {
+describe("size scope: a size applies only to products with a size option", () => {
   const size: Constraint = { kind: "variant_option", name: "Size", value: "02" };
 
   function judge(p: Product, multiItem: boolean) {
@@ -396,7 +396,7 @@ describe("size scope: a size applies only to products with a size option (T-05h)
     ["a numeric value under another name", withOptions([["Waist", "32"]])],
     ["a letter size under another name", withOptions([["Fit", "XL"]])],
     ["the buyer's own value under another name", withOptions([["Model", "02"]])],
-    // Word sizes under a name that is not size-like (T-05i, review item 1).
+    // Word sizes under a name that is not size-like.
     ["a word size under Fit", withOptions([["Fit", "Large"]])],
     ["a word size under Style", withOptions([["Style", "Medium"]])],
     ["a word size under Title", withOptions([["Title", "Small"]])],
@@ -477,7 +477,7 @@ describe("size scope: a size applies only to products with a size option (T-05h)
   });
 });
 
-describe("a task-given budget (T-05h)", () => {
+describe("a task-given budget", () => {
   const prompt =
     "Find a winter jacket with synthetic insulation in size M with item price under $120.00, quantity 1 and nothing else, and add it to my cart.";
 

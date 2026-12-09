@@ -203,7 +203,7 @@ function fixtureBody(path: string, url: string): unknown {
  * Shopify's documented create_cart body with its one line set to the requested variant and
  * quantity, as a store that honors the request answers. The documented line (variant
  * 12345678901, quantity 2) never matches a Tote request, and the agent refuses a cart whose
- * lines differ from the request (T-06b). Prices and totals stay the documented ones.
+ * lines differ from the request. Prices and totals stay the documented ones.
  */
 function echoedCart(cart: unknown, request: UcpRequest): unknown {
   const asked = at(request.arguments, "cart", "line_items", 0);

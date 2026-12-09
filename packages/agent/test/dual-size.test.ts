@@ -1,5 +1,5 @@
-// T-05i: dual-system size values ("US 10.5 / EU 44.5"), "US Men's size N" in the prompt, and
-// one variant per product in a request for several items (T-05h review item 2).
+// dual-system size values ("US 10.5 / EU 44.5"), "US Men's size N" in the prompt, and
+// one variant per product in a request for several items.
 import { describe, expect, it, vi } from "vitest";
 import { createHandoffVault } from "@tote/core";
 import type { CartInput, Product, ShopDomain } from "@tote/core";
@@ -50,7 +50,7 @@ function sizeOf(prompt: string): Constraint | undefined {
   );
 }
 
-describe("extractConstraints: US Men's size N (T-05i)", () => {
+describe("extractConstraints: US Men's size N", () => {
   const read: readonly [string, string, SizeSystem][] = [
     [
       "Find trail running shoes in US Men's size 10.5, quantity 1 and nothing else, and add them to my cart.",
@@ -89,7 +89,7 @@ describe("extractConstraints: US Men's size N (T-05i)", () => {
   });
 });
 
-describe("dual-system size values (T-05i, T-14 report Q5)", () => {
+describe("dual-system size values", () => {
   function status(value: string, size: string, system?: SizeSystem, name = "Size") {
     const p = withOptions([[name, value]]);
     const v = p.variants[0];
@@ -182,7 +182,7 @@ describe("dual-system size values (T-05i, T-14 report Q5)", () => {
   });
 });
 
-describe("one variant per product in a multi-item request (T-05h review item 2)", () => {
+describe("one variant per product in a multi-item request", () => {
   const big = variant({ id: "961", shop: SHOP, size: "44" });
   const small = variant({ id: "962", shop: SHOP, size: "43" });
   const socks = variant({ id: "963", shop: SHOP, size: "M" });

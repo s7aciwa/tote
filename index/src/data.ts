@@ -26,7 +26,7 @@ const specValue = z.union([z.string(), z.number(), z.boolean()]);
 const variantRecord = z.strictObject({
   product_id: productId,
   product_title: z.string().min(1),
-  /** One plain category per product, as Shopify products carry (T-14g). Searched, not scored. */
+  /** One plain category per product, as Shopify products carry. Searched, not scored. */
   product_type: z.string().min(1),
   description: z.string().min(1).optional(),
   variant_id: variantId,

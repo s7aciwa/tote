@@ -1,5 +1,5 @@
 /**
- * T-19: product cards and browse mode of `tote web`. The browse endpoint (token, Host,
+ * product cards and browse mode of `tote web`. The browse endpoint (token, Host,
  * Origin, input checks, no model, no cart), card fields from the catalog (seller's public
  * domain, image, link, rating), product text and URLs rendered safely by web/app.js, the CSP,
  * and cards in ask mode. Offline: fake UcpClient and scripted model.

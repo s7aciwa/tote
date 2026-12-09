@@ -4,7 +4,7 @@ import type { ContinueUrl, HandoffRef, HandoffVault, ShopDomain } from "./index.
 /** Random bytes per ref: 128 bits, so a guessed ref matches with negligible probability. */
 const REF_BYTES = 16;
 /**
- * Most continue_url values one vault holds (T-04 review item 6). When full, the entry put or
+ * Most continue_url values one vault holds. When full, the entry put or
  * resolved longest ago is dropped and its ref stops resolving. Create one vault per session
  * to keep sessions apart.
  */

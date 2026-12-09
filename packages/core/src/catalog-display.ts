@@ -1,5 +1,5 @@
 /**
- * Catalog fields for display (T-19): product images, product and offer links, seller name
+ * Catalog fields for display: product images, product and offer links, seller name
  * and storefront URL, product rating and plain text from an html description. Every field
  * is untrusted: URLs must pass parseHttpsUrl and a host rule, text becomes UntrustedText.
  * Sources: product.media, product.url, variants[].url, variants[].seller and rating are on

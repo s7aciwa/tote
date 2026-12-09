@@ -1,4 +1,4 @@
-// What the model can see (methodology sections 4 and 7, T-05h CandidateView). Every fact a
+// What the model can see (methodology sections 4 and 7, CandidateView). Every fact a
 // task's predicate checks on a reference cart line is visible to the model in search or
 // get_product, inside untrusted_data: options as variant options, specs and the return
 // policy in description, the product title as title. Price, availability and the subtotal

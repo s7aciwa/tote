@@ -115,7 +115,7 @@ describe("tote search: success", () => {
         "TITLE             PRICE      SHOP                           AVAILABLE",
         "Trail Runner Pro  89.99 USD  example-running.myshopify.com  yes",
         "",
-        // T-28: shops by offers in this response; no public domain in this fixture.
+        // shops by offers in this response; no public domain in this fixture.
         "Top shops in the 1 offer of these results:",
         "  Example Running: 1 offer",
         "",
@@ -201,7 +201,7 @@ describe("tote search: untrusted product data", () => {
     expect(result.stdout).not.toContain("<b>");
     expect(result.stdout).not.toContain("DESCRIPTION-MARKER");
     expect(result.stdout + result.stderr).not.toContain(CLIENT_SECRET);
-    // The table, then the top shops block with the seller name (T-28).
+    // The table, then the top shops block with the seller name.
     expect(result.stdout.split("\n").slice(2)).toEqual([
       "",
       "Top shops in the 1 offer of these results:",
@@ -381,7 +381,7 @@ describe("tote search: bad input", () => {
   });
 });
 
-describe("tote search: Shopify error code in the hint (T-07b item 4)", () => {
+describe("tote search: Shopify error code in the hint", () => {
   it("names error.data.code and never the server text", async () => {
     const env: Env = { TOTE_AGENT_PROFILE_URL: PROFILE };
     const result = await run(["search", "shoes"], env, {

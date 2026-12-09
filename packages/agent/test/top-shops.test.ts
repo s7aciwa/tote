@@ -1,5 +1,5 @@
 /**
- * T-28: top shops by matching offers. Offers come through core's real parser (offline
+ * top shops by matching offers. Offers come through core's real parser (offline
  * client over a FixtureTransport) and the real search and get_product tools, so seller
  * names and URLs are the UntrustedText and HttpsUrl values a run really sees.
  */
@@ -231,7 +231,7 @@ describe("topShops: matching and confirmed", () => {
       [wireProduct("1", [offer({ id: "1", ...XYZ })])],
       [{ kind: "ship_to", country: poland() }],
     );
-    // Lead decision (T-28 review 1): a deferred ships-to check counts as confirmed, as the
+    // A deferred ships-to check counts as confirmed, as the
     // verdict satisfies_pending_shipping does, and the shop says shipping is pending.
     expect(topShops(shipTo).shops[0]).toMatchObject({
       matching: 1,

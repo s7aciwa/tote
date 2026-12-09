@@ -125,7 +125,7 @@ function statusError(
   nowMs: number,
 ): UcpError {
   const status = response.status;
-  // A non-200 may carry a JSON-RPC body; only its error.data.code token is kept (T-07b).
+  // A non-200 may carry a JSON-RPC body; only its error.data.code token is kept.
   const code = serverCodeOf(response.body);
   const server = code !== undefined ? { serverCode: code } : {};
   if (status === 401) return new UcpError("auth_failed", { httpStatus: status, ...server });
@@ -389,8 +389,7 @@ class Client implements UcpClient {
 
   /**
    * Cancels a cart that Shopify created but whose create_cart result Tote rejected with
-   * invalid_response, so the cart does not stay open on the merchant side (T-06 critic
-   * re-check 2, item 3). A failed cancel is logged without the id and does not replace the
+   * invalid_response, so the cart does not stay open on the merchant side. A failed cancel is logged without the id and does not replace the
    * original error.
    */
   async #cancelOrphanCart(shop: ShopDomain, id: CartId, options?: CallOptions): Promise<void> {
@@ -512,7 +511,7 @@ class Client implements UcpClient {
   /**
    * Cancels a checkout that Shopify created but whose create_checkout result Tote rejected
    * with invalid_response (nested line_items, a line without a variant id), so the checkout
-   * does not stay open on the merchant side (T-06 critic re-check 3, LOW 2). A failed cancel
+   * does not stay open on the merchant side (3, LOW 2). A failed cancel
    * is logged without the id and does not replace the original error.
    */
   async #cancelOrphanCheckout(

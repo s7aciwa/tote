@@ -1,4 +1,4 @@
-// T-19: display fields of catalog products (images, links, seller, rating, description).
+// display fields of catalog products (images, links, seller, rating, description).
 import { describe, expect, it } from "vitest";
 import { htmlToText, parseHttpsUrl } from "../src/catalog-display.js";
 import { registerSecretValue } from "../src/redacted.js";

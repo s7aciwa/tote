@@ -20,7 +20,7 @@ export const SANITIZED_CONTINUE_URL = "https://example.invalid/continue";
 
 /**
  * What raw results hold instead of a model search query that matches the continue_url
- * pattern (T-14g). The text names the field, so assertSafe removes this exact string
+ * pattern. The text names the field, so assertSafe removes this exact string
  * before it checks; nothing else is exempt.
  */
 export const WITHHELD_QUERY = "[withheld: matched continue_url pattern]";

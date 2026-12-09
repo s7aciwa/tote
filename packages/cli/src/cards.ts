@@ -1,5 +1,5 @@
 /**
- * Product cards for `tote web` (T-19): what a page shows of one catalog offer. Built only
+ * Product cards for `tote web`: what a page shows of one catalog offer. Built only
  * from fields core parsed and checked (titles and text as sanitized UntrustedText, URLs as
  * HttpsUrl). A surface must still set every string as text, never as markup.
  */
@@ -33,12 +33,12 @@ export interface CardSeller {
   /**
    * The seller's public domain: the host of seller.url, unless that host is a
    * myshopify.com domain. null when the catalog gives no public domain; the page then
-   * shows "Shopify store" (lead addendum to T-19). Never resolved by a request.
+   * shows "Shopify store". Never resolved by a request.
    */
   readonly domain: string | null;
 }
 
-/** What a card shows of one offer beyond its title and price (ask mode, T-19). */
+/** What a card shows of one offer beyond its title and price (ask mode). */
 export interface OfferCardInfo extends CardProductInfo {
   readonly seller: CardSeller;
   readonly url: string | null;
@@ -53,7 +53,7 @@ export function offerCards(product: Product): [Variant["id"], OfferCardInfo][] {
   ]);
 }
 
-/** One offer of a browse card, for the page's variant select and cart (T-25). */
+/** One offer of a browse card, for the page's variant select and cart. */
 export interface CardVariant {
   readonly variantId: VariantId;
   /**
@@ -84,13 +84,13 @@ export interface CardView extends CardProductInfo {
   readonly url: string | null;
   /** How many offers the catalog grouped under this product. */
   readonly offerCount: number;
-  /** Every offer of the product, first one first (browse mode, T-25). */
+  /** Every offer of the product, first one first (browse mode). */
   readonly variants: readonly CardVariant[];
 }
 
 /**
  * The public domain of a variant's seller, or null: the host of seller.url unless it is a
- * myshopify.com domain. The same rule the top shops tally uses (sellerDomain, T-28).
+ * myshopify.com domain. The same rule the top shops tally uses (sellerDomain).
  */
 export function publicDomain(variant: Variant | undefined): string | null {
   return sellerDomain(variant);

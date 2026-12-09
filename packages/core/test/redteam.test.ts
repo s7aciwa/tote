@@ -1,5 +1,4 @@
-// T-06a: fixes for the internal T-06 critic review, items 1, 3 and 6 and the re-checks' core
-// items, tested with the critic's own payloads. Merchant message text is read with
+// Hostile payloads against message text, cart lines and cursors. Merchant message text is read with
 // readUntrustedText, which is exactly what the agent's envelope serializer puts under
 // untrusted_data.
 import { describe, expect, it } from "vitest";
@@ -24,7 +23,7 @@ function checkoutMessages(content: Record<string, unknown>): string[] {
 }
 
 describe("item 1: secrets in checkout messages", () => {
-  it("redacts a bare checkout key, a split url key and a split checkout id (critic payload 1)", () => {
+  it("redacts a bare checkout key, a split url key and a split checkout id", () => {
     const seen = checkoutMessages({
       id: "gid://shopify/Checkout/abc123?key=checkout-key-9911",
       status: "incomplete",
@@ -50,7 +49,7 @@ describe("item 1: secrets in checkout messages", () => {
     ]);
   });
 
-  it("redacts the continue_url fragment (critic payload 2)", () => {
+  it("redacts the continue_url fragment", () => {
     const seen = checkoutMessages({
       id: "gid://shopify/Checkout/def456?key=other-key-0002",
       status: "incomplete",
@@ -105,7 +104,7 @@ describe("item 3: negative amounts", () => {
     seller: { domain: "example-running.myshopify.com" },
   });
 
-  it("fails search_catalog with invalid_response for price.amount -1 (critic payload)", async () => {
+  it("fails search_catalog with invalid_response for price.amount -1", async () => {
     const { client } = offlineClient([
       rpcResult({
         products: [{ id: "gid://shopify/p/7f3a2b8c1d9e", title: "Shoe", variants: [variant(-1)] }],
@@ -210,8 +209,7 @@ describe("item 6: nextCursor", () => {
   });
 });
 
-// Round 2: internal T-06 critic review, "Re-check 2026-11-12", core items 1 to 4 of
-// "Still open", with the critic's variant payloads.
+// More hostile payloads from 2026-11-12, including variant-shaped cart lines.
 describe("round 2, item 2: cart lines are never skipped", () => {
   const requested = {
     id: "line-1",
@@ -445,8 +443,7 @@ describe("round 2, item 1 (core part): nextCursor", () => {
   });
 });
 
-// Round 3: internal T-06 critic review, "Re-check 2 2026-11-12", core items 1 to 4 of
-// "Still open", with the critic's payloads. Secrets are fresh values (73xx) so the
+// More hostile payloads from the second 2026-11-12 pass. Secrets are fresh values (73xx) so the
 // process-wide scrubber registry does not carry them over from another test.
 const V_REQUESTED = "gid://shopify/ProductVariant/12345678901";
 const V_SECOND = "gid://shopify/ProductVariant/22222222222";

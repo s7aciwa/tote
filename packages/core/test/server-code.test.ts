@@ -1,4 +1,4 @@
-// T-07b item 4: UcpError.serverCode keeps only Shopify's error.data.code token, from a 200
+// item 4: UcpError.serverCode keeps only Shopify's error.data.code token, from a 200
 // with a JSON-RPC error and from a non-200 with a JSON-RPC body. No server text is kept.
 import { describe, expect, it } from "vitest";
 import { serverCodeOf, UcpError } from "../src/errors.js";

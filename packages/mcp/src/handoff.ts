@@ -1,5 +1,5 @@
 /**
- * Loopback handoff page (T-07b item 2b). The MCP host model never sees a continue_url, so
+ * Loopback handoff page. The MCP host model never sees a continue_url, so
  * the buyer gets the checkout through this page instead:
  * - start_checkout and build_cart results carry http://127.0.0.1:<port>/handoff/<token>,
  *   where token is 32 random bytes in base64url, bound to one HandoffRef, single use and
@@ -9,7 +9,7 @@
  * - only a POST from that page (Origin http://127.0.0.1:<port>, same token) answers with a
  *   303 redirect to the continue_url, once. The URL is only ever in that Location header.
  * Requests whose Host header is not this loopback port are refused (as the MCP HTTP server
- * does, T-07). Nothing here logs a token or a URL.
+ * does). Nothing here logs a token or a URL.
  *
  * Residual risk: a host model with shell access can reach loopback too. This channel keeps
  * the link out of the model context and transcripts; it does not defeat a compromised host.

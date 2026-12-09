@@ -1,5 +1,5 @@
 /**
- * T-25: carts in `tote web`. Browse: offers picked on cards go to a cart in page memory,
+ * carts in `tote web`. Browse: offers picked on cards go to a cart in page memory,
  * grouped by shop with subtotals per currency (never converted), and "Go to cart at <seller>"
  * posts to api/cart, which creates one merchant cart with exactly those lines, only from
  * offers api/browse returned in this process. Ask: "Go to cart" and "Go to checkout" open

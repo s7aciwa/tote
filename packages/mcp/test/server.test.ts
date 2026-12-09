@@ -42,7 +42,7 @@ describe("tools/list", () => {
     for (const entry of listed.tools.slice(1)) {
       const name = TOOL_NAMES.find((known) => known === entry.name);
       if (name === undefined) throw new Error(`unexpected tool ${entry.name}`);
-      // T-28: search also documents its MCP-only top_shops field.
+      // search also documents its MCP-only top_shops field.
       expect(entry.description).toBe(
         name === "search"
           ? `${tools[name].description} ${SEARCH_TOP_SHOPS}`
@@ -50,7 +50,7 @@ describe("tools/list", () => {
       );
       expect(entry.inputSchema).toEqual(tools[name].inputSchema);
     }
-    // T-07b item 5: annotations per R-09 Implication 4.
+    // item 5: annotations per the hosts note Implication 4.
     const byName = (name: string) => listed.tools.find((tool) => tool.name === name);
     for (const name of ["start_request", "search", "get_product", "compare"]) {
       expect(at(byName(name), "annotations", "readOnlyHint")).toBe(true);
@@ -70,7 +70,7 @@ describe("tools/list", () => {
     const { tools, vault } = realTools();
     const client = await connect({ tools, vault });
     expect(client.getInstructions()).toBe(SERVER_INSTRUCTIONS);
-    // T-13c: the same no-conversion rule as the agent loop's system prompt, word for word.
+    // the same no-conversion rule as the agent loop's system prompt, word for word.
     const rule = SYSTEM_PROMPT.split("\n\n").find((p) => p.startsWith("Never estimate, convert"));
     expect(rule).toBeDefined();
     expect(SERVER_INSTRUCTIONS.split("\n\n")).toContain(rule);

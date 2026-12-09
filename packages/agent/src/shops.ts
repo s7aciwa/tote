@@ -1,5 +1,5 @@
 /**
- * Top shops by matching offers (T-28): which shops sold the most offers that fit the buyer's
+ * Top shops by matching offers: which shops sold the most offers that fit the buyer's
  * constraints among the results Tote fetched in one run. Computed only from structured
  * fields (Variant.shop, seller.name, seller.url) and Tote's own constraint checks, never
  * from model text.
@@ -42,7 +42,7 @@ export interface ShopTally {
   readonly matching: number;
   /**
    * Matching offers whose every constraint check is "met" or "deferred": a ships-to check
-   * is deferred to the merchant's checkout (T-05e), as in the verdict
+   * is deferred to the merchant's checkout, as in the verdict
    * satisfies_pending_shipping. At most matching.
    */
   readonly confirmed: number;

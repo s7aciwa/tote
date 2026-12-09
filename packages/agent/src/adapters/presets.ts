@@ -40,7 +40,7 @@ export const INDEX_V0_PRESETS = {
     pricing: {
       inputUsdPerMTok: 0.1,
       outputUsdPerMTok: 0.5,
-      // $0.50 / $2.50 for prompts above 100,000 tokens (internal R-05 critic review, re-review 3).
+      // $0.50 / $2.50 for prompts above 100,000 tokens.
       longPrompt: { aboveInputTokens: 100000, inputUsdPerMTok: 0.5, outputUsdPerMTok: 2.5 },
       source: ANTHROPIC_PRICING,
     },

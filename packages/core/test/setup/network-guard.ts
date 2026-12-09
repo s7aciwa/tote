@@ -1,4 +1,4 @@
-// Network guard (ADR-001 decision 10, T-03 acceptance item). Any real network call in a
+// Network guard (ADR-001 decision 10, an acceptance). Any real network call in a
 // test fails: global fetch throws, and so do TCP connects and DNS lookups, which covers
 // node:http, node:https and undici as well.
 import dns from "node:dns";

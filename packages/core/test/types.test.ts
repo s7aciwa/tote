@@ -180,7 +180,7 @@ describe("@tote/core public types", () => {
   });
 });
 
-describe("@tote/core runtime surface (T-02b)", () => {
+describe("@tote/core runtime surface", () => {
   it("every parser takes unknown and returns a Result, so bad input is data, not a throw", () => {
     expectTypeOf(parseShopDomain).toEqualTypeOf<
       (input: unknown) => Result<ShopDomain, ParseError>

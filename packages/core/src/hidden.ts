@@ -12,7 +12,7 @@
  * - lone surrogates;
  * - every default-ignorable code point (Unicode property Default_Ignorable_Code_Point), for
  *   example U+034F COMBINING GRAPHEME JOINER, which renders as nothing and could split a
- *   secret or an option name (T-06 critic re-check, item 3);
+ * secret or an option name;
  * - U+2800 BRAILLE PATTERN BLANK, which renders blank.
  */
 const DROPPED_CLASSES = /[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Default_Ignorable_Code_Point}]/u;

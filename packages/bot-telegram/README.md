@@ -86,7 +86,7 @@ which belong to this package. `.env.example` at the repo root does not list the 
 names yet.
 
 ```sh
-# Required. The https URL of the Tote agent profile (ADR-001 decision 3, human task H-04).
+# Required. The https URL of the Tote agent profile (ADR-001 decision 3).
 TOTE_AGENT_PROFILE_URL=https://<domain Tote controls>/<path to the agent profile>.json
 # Optional, both or neither. Dev Dashboard client credentials select the Token tier.
 SHOPIFY_CLIENT_ID=<client id>
@@ -127,4 +127,4 @@ and requests zero data retention.
   `sensitiveLogs` stays false. Do not set `DEBUG` to a grammY namespace: the library's
   own debug lines are outside this package.
 
-Live Telegram calls need a token from the maintainer (H-08). This package's tests do not make them.
+Live Telegram calls need a token from the maintainer. This package's tests do not make them.

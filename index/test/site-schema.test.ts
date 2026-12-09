@@ -1,8 +1,8 @@
-// The committed aggregates must load on the site. site/src/lib/leaderboard.ts (T-16) reads
+// The committed aggregates must load on the site. site/src/lib/leaderboard.ts reads
 // every JSON file in index/results/aggregates/ as { note?, runs: AggregateRun[] } and
 // fails the site build on any run it cannot parse. This schema restates its required
 // fields: non-empty strings, finite numbers, metrics nullable where the site accepts null
-// (T-16c: shown as n/a), ci95 a pair or null, kind and mode from its lists. Extra fields (detail, suite, budget) are ignored by the site.
+// (shown as n/a), ci95 a pair or null, kind and mode from its lists. Extra fields (detail, suite, budget) are ignored by the site.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

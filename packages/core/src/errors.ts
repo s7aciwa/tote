@@ -88,7 +88,7 @@ export interface UcpErrorOptions {
   readonly serverCode?: string;
 }
 
-/** A Shopify error code Tote may show: a plain lower-case token (T-07b item 4). */
+/** A Shopify error code Tote may show: a plain lower-case token. */
 const SERVER_CODE = /^[a-z][a-z0-9_]{0,63}$/;
 
 /**

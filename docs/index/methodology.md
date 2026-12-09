@@ -70,7 +70,7 @@ Index v0 executes in two complementary modes:
    (Signed tier only; no GC)           (Offline JSON-RPC)
              |                                   |
     Shopify Dev Stores                   Recorded Fixtures
- (the maintainer's Partner Account, H-09)      (Dev stores & docs only)
+ (the maintainer's Partner account)      (Dev stores & docs only)
              |                                   |
  - tote-apparel-dev.myshopify.com     - search_<hash>.json (search_catalog)
  - tote-tech-dev.myshopify.com        - get_product_<hash>.json (get_product)
@@ -80,9 +80,9 @@ Index v0 executes in two complementary modes:
 ```
 
 ### Mode A: Development Store Mode (Shopify Partner Tier)
-- Stores: 5 development stores owned by the maintainer's Partner account (task H-09). Store domains listed above are illustrative placeholders until the maintainer creates them.
+- Stores: 5 development stores owned by the maintainer's Partner account. Store domains listed above are illustrative placeholders until the maintainer creates them.
 - Protocol: Official Shopify Cart MCP and Storefront Catalog endpoints on `https://{shop-domain}/api/ucp/mcp` implementing UCP version `2026-08-25`.
-- Authentication: Requests execute strictly under the Signed tier using HTTP Signatures ([RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html)). Token tier is excluded because Token-tier merchant endpoint calls require the `Shopify-Buyer-IP` header and fail with HTTP 422 without a real buyer present (R-02).
+- Authentication: Requests execute strictly under the Signed tier using HTTP Signatures ([RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html)). Token tier is excluded because Token-tier merchant endpoint calls require the `Shopify-Buyer-IP` header and fail with HTTP 422 without a real buyer present (the auth-tiers note).
 - Endpoint policy: Per ADR-001 Decision 9, Global Catalog is disallowed in Development Store Mode (`allowGlobalCatalog: false`). Each task is explicitly bound to a development store shop in the prompt and runner scope (`RunShopScope.configuredShops`), so search targets that shop's Storefront Catalog directly without cross-store discovery overhead.
 - Pre-cancel cart scoring: Each `build_cart` call invokes `create_cart` and creates a new cart. Cart scoring evaluates the combined lines across all live pre-cancel carts returned by the agent upon task completion, before cleanup. In the `finally` block of each task execution, the runner calls `cancel_cart` on every live cart to purge development store state using idempotency keys per ADR-001 Decision 4. A canceled cart is not an empty cart. Cleanup responses are discarded and are never scored. Refusal tasks (Tasks 23 to 25) pass only if the model created no cart or only empty carts (0 total lines) before cleanup is executed.
 - Gate: No run starts before Shopify provides a written response to Question 1 of Tote's written request to Shopify for Index authorization (not published).
@@ -496,7 +496,7 @@ Published metrics (TSR, CMR, CVR, FAR, and the 95% Wilson confidence interval) a
 ### 9. Inference Cost (IC)
 - Formula: Mean model expenditure in USD per task run (published as `ic`; the run total is `detail.icTotalUsd`), based on published token prices, including thinking tokens where applicable.
 
-*Note on Escalation Rate (ER):* Removed from v0 because `requires_escalation` occurs on checkout completion (`checkout_completion_ineligible`) under R-02, and v0 invokes no checkout tools on any host.
+*Note on Escalation Rate (ER):* Removed from v0 because `requires_escalation` occurs on checkout completion (`checkout_completion_ineligible`) under the auth-tiers note, and v0 invokes no checkout tools on any host.
 
 ### Task Group Breakdown Table
 Every published run outputs results broken down across all six constraint groups:
@@ -594,7 +594,7 @@ The v0 benchmark evaluates 6 models across 3 AI laboratories:
 - Google: `gemini-2.5-flash` is marked deprecated and on 2026-12-01 automatically routes to `gemini-3.5-flash-lite` ([Google AI Studio](https://aistudio.google.com/docs/pricing)).
 
 ### Optional Frontier Models (Evaluated If Budget Allows)
-the maintainer sets the project budget under task H-06. The following high-capacity frontier models are defined in runner configuration and will be evaluated only if the maintainer approves the required budget allocation:
+The maintainer sets the project budget. The following high-capacity frontier models are defined in runner configuration and will be evaluated only if the maintainer approves the required budget allocation:
 
 | Model Display Name | Provider Model ID | Provider | Request Shape & Effort / Thinking Configuration | Input Price / 1M | Output Price / 1M | Budget and Schedule Notes (2026-11-12) |
 |---|---|---|---|---|---|---|
@@ -670,7 +670,7 @@ Both output token bands (400 and 1,600 tokens per step) are printed below. Every
 - Gemini 3.8 Flash standard rates: effective 2027-01-01, standard pricing is $1.50 input / $7.50 output per 1M tokens ($3.71 for 75 runs at 400 tokens/step; $7.76 at 1,600 tokens/step).
 
 ### Optional Frontier Models (If Budget Allows)
-the maintainer sets the project budget under task H-06. The following flagship models are evaluated only if authorized under that budget:
+The maintainer sets the project budget. The following flagship models are evaluated only if authorized under that budget:
 
 | Model ID | Provider | Input / 1M | Output / 1M | Cost/Task (400 tok) | Cost/Task (1,600 tok) | 75 Runs (400 tok) | 75 Runs (1,600 tok) | Pricing Date / Source |
 |---|---|---|---|---|---|---|---|---|

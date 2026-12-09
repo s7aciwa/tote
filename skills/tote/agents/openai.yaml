@@ -1,4 +1,4 @@
-# Codex sidecar for skills/tote (docs/research/R-09-hosts.md, Implication 5).
+# Codex sidecar for skills/tote (the hosts note, Implication 5).
 # Codex reads agents/openai.yaml next to SKILL.md for MCP tool dependencies; the fields
 # type, value, description, transport and url are the ones shown on
 # https://developers.openai.com/codex/skills (fetched 2026-11-20, served from

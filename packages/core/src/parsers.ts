@@ -99,7 +99,7 @@ export function parseVariantId(input: unknown): VariantId {
  * use "gid://shopify/Cart/cart_abc123": the prefix "gid://shopify/Cart/", a token of 1 to
  * 256 letters, digits, "_" or "-", and an optional "?key=" part with a token of the same
  * charset. The docs show no key on cart ids; Shopify Storefront cart ids carry one, and a
- * cart id with a key is a capability (lead decision, T-04), so the whole id is redacted.
+ * cart id with a key is a capability, so the whole id is redacted.
  */
 const CART_ID = /^gid:\/\/shopify\/Cart\/[A-Za-z0-9_-]{1,256}(?:\?key=[A-Za-z0-9_-]{1,256})?$/;
 
