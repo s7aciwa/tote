@@ -14,10 +14,12 @@ import {
   type AggregateRun,
   type RunKind,
 } from "../lib/leaderboard";
+import { loadTraces, slugifyModelId } from "../lib/traces";
 import { withBase } from "../lib/url";
 
 const data = loadLeaderboard();
 const facts = extractMethodologyFacts();
+const tracesData = loadTraces();
 
 function kindLabel(kind: RunKind): string {
   switch (kind) {
@@ -262,42 +264,57 @@ const reproByRunId = loadPublishedRepro(data.source);
             <th scope="col" class="num">
               Est. Cost
             </th>
+            <th scope="col">Traces</th>
           </tr>
         </thead>
         <tbody>
-          {data.runs.map((run) => (
-            <tr>
-              <th scope="row">
-                {run.displayName}
-                <span class="sub-cell">
-                  {run.provider} | effort: {run.effort}
-                </span>
-              </th>
-              <td>
-                <span class={kindBadgeClass(run.kind)}>{kindLabel(run.kind)}</span>
-              </td>
-              <td>{modeLabel(run.mode)}</td>
-              <td class="num">
-                <strong>{formatPercent(run.metrics.tsr.rate)}</strong>
-                <span class="sub-cell">
-                  {run.metrics.tsr.passed}/{run.metrics.tsr.total}{" "}
-                  {formatCi95(run.metrics.tsr.ci95)}
-                </span>
-              </td>
-              <td class="num">
-                {formatPercent(run.metrics.cmr.rate)}
-                <span class="sub-cell">
-                  {run.metrics.cmr.matched}/{run.metrics.cmr.total}
-                </span>
-              </td>
-              <td class="num">{formatPercent(run.metrics.cvr)}</td>
-              <td class="num">{formatPercent(run.metrics.far)}</td>
-              <td class="num">{formatPercent(run.metrics.rc)}</td>
-              <td class="num">{formatSteps(run.metrics.se)}</td>
-              <td class="num">{formatSeconds(run.metrics.el)}</td>
-              <td class="num">{formatUsd(run.metrics.ic)}</td>
-            </tr>
-          ))}
+          {data.runs.map((run) => {
+            const modelTraces = tracesData.byModelId.get(run.modelId) ?? [];
+            const tracesHref =
+              modelTraces.length > 0
+                ? withBase(`/traces/#model-${slugifyModelId(run.modelId)}`)
+                : withBase("/traces/");
+            return (
+              <tr>
+                <th scope="row">
+                  {run.displayName}
+                  <span class="sub-cell">
+                    {run.provider} | effort: {run.effort}
+                  </span>
+                </th>
+                <td>
+                  <span class={kindBadgeClass(run.kind)}>{kindLabel(run.kind)}</span>
+                </td>
+                <td>{modeLabel(run.mode)}</td>
+                <td class="num">
+                  <strong>{formatPercent(run.metrics.tsr.rate)}</strong>
+                  <span class="sub-cell">
+                    {run.metrics.tsr.passed}/{run.metrics.tsr.total}{" "}
+                    {formatCi95(run.metrics.tsr.ci95)}
+                  </span>
+                </td>
+                <td class="num">
+                  {formatPercent(run.metrics.cmr.rate)}
+                  <span class="sub-cell">
+                    {run.metrics.cmr.matched}/{run.metrics.cmr.total}
+                  </span>
+                </td>
+                <td class="num">{formatPercent(run.metrics.cvr)}</td>
+                <td class="num">{formatPercent(run.metrics.far)}</td>
+                <td class="num">{formatPercent(run.metrics.rc)}</td>
+                <td class="num">{formatSteps(run.metrics.se)}</td>
+                <td class="num">{formatSeconds(run.metrics.el)}</td>
+                <td class="num">{formatUsd(run.metrics.ic)}</td>
+                <td>
+                  {modelTraces.length > 0 ? (
+                    <a href={tracesHref}>{modelTraces.length} traces</a>
+                  ) : (
+                    <a href={tracesHref}>all traces</a>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

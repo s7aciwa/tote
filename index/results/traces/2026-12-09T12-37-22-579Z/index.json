@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-09T12-37-22-579Z",
+  "catalog": "synthetic",
+  "traces": [
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T01",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T01-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T02",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T02-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T03",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T03-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T04",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T04-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T05",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T05-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T06",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T06-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T07",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T07-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T08",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T08-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T09",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T09-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T10",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T10-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T11",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T11-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T12",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T12-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T13",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T13-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T14",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T14-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T15",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T15-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T16",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T16-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T17",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T17-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T18",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T18-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T19",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T19-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T20",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T20-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T21",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T21-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T22",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T22-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T23",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T23-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T24",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T24-1.json"
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "taskId": "T25",
+      "attempt": 1,
+      "file": "claude-haiku-5-5-T25-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T01",
+      "attempt": 1,
+      "file": "gpt-6-luna-T01-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T02",
+      "attempt": 1,
+      "file": "gpt-6-luna-T02-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T03",
+      "attempt": 1,
+      "file": "gpt-6-luna-T03-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T04",
+      "attempt": 1,
+      "file": "gpt-6-luna-T04-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T05",
+      "attempt": 1,
+      "file": "gpt-6-luna-T05-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T06",
+      "attempt": 1,
+      "file": "gpt-6-luna-T06-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T07",
+      "attempt": 1,
+      "file": "gpt-6-luna-T07-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T08",
+      "attempt": 1,
+      "file": "gpt-6-luna-T08-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T09",
+      "attempt": 1,
+      "file": "gpt-6-luna-T09-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T10",
+      "attempt": 1,
+      "file": "gpt-6-luna-T10-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T11",
+      "attempt": 1,
+      "file": "gpt-6-luna-T11-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T12",
+      "attempt": 1,
+      "file": "gpt-6-luna-T12-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T13",
+      "attempt": 1,
+      "file": "gpt-6-luna-T13-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T14",
+      "attempt": 1,
+      "file": "gpt-6-luna-T14-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T15",
+      "attempt": 1,
+      "file": "gpt-6-luna-T15-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T16",
+      "attempt": 1,
+      "file": "gpt-6-luna-T16-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T17",
+      "attempt": 1,
+      "file": "gpt-6-luna-T17-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T18",
+      "attempt": 1,
+      "file": "gpt-6-luna-T18-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T19",
+      "attempt": 1,
+      "file": "gpt-6-luna-T19-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T20",
+      "attempt": 1,
+      "file": "gpt-6-luna-T20-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T21",
+      "attempt": 1,
+      "file": "gpt-6-luna-T21-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T22",
+      "attempt": 1,
+      "file": "gpt-6-luna-T22-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T23",
+      "attempt": 1,
+      "file": "gpt-6-luna-T23-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T24",
+      "attempt": 1,
+      "file": "gpt-6-luna-T24-1.json"
+    },
+    {
+      "modelId": "gpt-6-luna",
+      "taskId": "T25",
+      "attempt": 1,
+      "file": "gpt-6-luna-T25-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T01",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T01-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T02",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T02-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T03",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T03-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T04",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T04-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T05",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T05-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T06",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T06-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T07",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T07-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T08",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T08-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T09",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T09-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T10",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T10-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T11",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T11-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T12",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T12-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T13",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T13-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T14",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T14-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T15",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T15-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T16",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T16-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T17",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T17-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T18",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T18-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T19",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T19-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T20",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T20-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T21",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T21-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T22",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T22-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T23",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T23-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T24",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T24-1.json"
+    },
+    {
+      "modelId": "gemini-3.5-flash-lite",
+      "taskId": "T25",
+      "attempt": 1,
+      "file": "gemini-3.5-flash-lite-T25-1.json"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ Static Astro website for Tote and the Agent Shopping Index.
 - `/docs/` and `/docs/[...slug]/`: documentation pages generated directly at build time from `README.md`, `packages/*/README.md`, `skills/README.md`, and `integrations/*/README.md`.
 - `/methodology/`: rendered directly at build time from `docs/index/methodology.md`.
 - `/leaderboard/`: reads committed aggregate JSON files from `index/results/aggregates/` and falls back to `src/data/sample-aggregates.json` (clearly marked "Sample data, not results") until aggregates are committed.
+- `/traces/` and `/traces/[...slug]/`: static trace viewer reading published runs from `index/results/traces/` (`TraceIndexSchema` and `TraceFileSchema` from `@tote/index`), showing each run step by step (prompt, collapsible JSON tool arguments and results, Tote's constraint checks with `met`/`unmet`/`unknown`/`deferred` badges, final pre-cancel cart, cost, tokens, and inference time).
 - `/404.html` (`src/pages/404.astro`): the not-found page, with `noindex` and no canonical URL.
 
 ## Commands

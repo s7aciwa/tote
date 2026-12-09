@@ -1,0 +1,236 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_CONFIG } from "../../config/site";
+import {
+  formatConstraintLabel,
+  formatDurationMs,
+  formatPrettyJson,
+  formatToolResult,
+  formatTraceCost,
+  loadTraces,
+  type PublishedTrace,
+  type TraceCheckStatus,
+} from "../../lib/traces";
+import { withBase } from "../../lib/url";
+
+export function getStaticPaths() {
+  const data = loadTraces();
+  return data.runs.flatMap((run) =>
+    run.traces.map((item, index) => ({
+      params: { slug: item.slug },
+      props: {
+        item,
+        prevItem: index > 0 ? run.traces[index - 1] : undefined,
+        nextItem: index < run.traces.length - 1 ? run.traces[index + 1] : undefined,
+      },
+    })),
+  );
+}
+
+interface Props {
+  item: PublishedTrace;
+  prevItem: PublishedTrace | undefined;
+  nextItem: PublishedTrace | undefined;
+}
+
+const { item, prevItem, nextItem } = Astro.props;
+const { trace } = item;
+const traceSourcePath = `index/results/traces/${trace.runId}/${item.file}`;
+
+function statusBadgeClass(status: TraceCheckStatus): string {
+  switch (status) {
+    case "met":
+      return "badge badge-met";
+    case "unmet":
+      return "badge badge-unmet";
+    case "unknown":
+      return "badge badge-unknown";
+    case "deferred":
+      return "badge badge-deferred";
+  }
+}
+---
+
+<BaseLayout
+  title={`${trace.modelId} ${trace.taskId} (attempt ${String(trace.attempt)})`}
+  description={`Step-by-step ${SITE_CONFIG.indexName} trace for ${trace.modelId} on task ${trace.taskId}, attempt ${String(trace.attempt)} (run ${trace.runId}).`}
+  currentPath={item.href}
+>
+  <nav class="trace-breadcrumb" aria-label="Breadcrumb">
+    <a href={withBase("/traces/")}>All traces</a>
+    <span aria-hidden="true">/</span>
+    <a href={withBase("/leaderboard/")}>Leaderboard</a>
+  </nav>
+
+  <header class="doc-header">
+    <div class="doc-source-meta">
+      <span class="badge badge-reference">{trace.modelId}</span>
+      <span class="badge">{trace.taskId}</span>
+      <span class="badge">Attempt {trace.attempt}</span>
+      <span class="badge">Catalog: {item.catalog}</span>
+      <span>
+        Run: <code>{trace.runId}</code>
+      </span>
+    </div>
+    <h1>
+      {trace.modelId}: {trace.taskId} (attempt {trace.attempt})
+    </h1>
+    <p class="lead">
+      Scrubbed trace from <code>{traceSourcePath}</code>. All tool results are shown as the next
+      model step received them.
+    </p>
+  </header>
+
+  <div class="trace-stats">
+    <div class="doc-card trace-stat">
+      <span class="card-meta">Tool calls</span>
+      <strong class="trace-stat-value">{trace.steps.length}</strong>
+    </div>
+    <div class="doc-card trace-stat">
+      <span class="card-meta">Cost</span>
+      <strong class="trace-stat-value">{formatTraceCost(trace.costUsd)}</strong>
+    </div>
+    <div class="doc-card trace-stat">
+      <span class="card-meta">Model inference time</span>
+      <strong class="trace-stat-value">{formatDurationMs(trace.inferenceMs)}</strong>
+    </div>
+    <div class="doc-card trace-stat">
+      <span class="card-meta">Tokens (in / out / thinking)</span>
+      <strong class="trace-stat-value">
+        {trace.tokens.input} / {trace.tokens.output} / n/a
+      </strong>
+    </div>
+  </div>
+
+  <section class="doc-section" aria-labelledby="prompt-heading">
+    <h2 id="prompt-heading">Prompt</h2>
+    <blockquote class="trace-prompt">
+      <p>{trace.prompt}</p>
+    </blockquote>
+  </section>
+
+  <section class="doc-section" aria-labelledby="steps-heading">
+    <h2 id="steps-heading">Steps ({trace.steps.length})</h2>
+    {trace.steps.length === 0 ? (
+      <p>No tool calls were recorded in this task run.</p>
+    ) : (
+      <ol class="trace-steps">
+        {trace.steps.map((step, index) => {
+          const prettyArgs = formatPrettyJson(step.arguments);
+          const prettyResult = formatToolResult(step.result);
+          return (
+            <li class="trace-step">
+              <div class="trace-step-head">
+                <span class="badge">Step {step.step}</span>
+                <span class="trace-call-index">Call {index + 1}</span>
+                <code class="trace-tool-name">{step.name}</code>
+                {step.clipped && <span class="badge badge-deferred">Clipped</span>}
+              </div>
+
+              <details class="trace-json" open>
+                <summary>Arguments (JSON)</summary>
+                <pre tabindex="0"><code>{prettyArgs}</code></pre>
+              </details>
+
+              <details class="trace-json">
+                <summary>Tool result (JSON, {step.result.length} chars)</summary>
+                <pre tabindex="0"><code>{prettyResult}</code></pre>
+              </details>
+            </li>
+          );
+        })}
+      </ol>
+    )}
+  </section>
+
+  <section class="doc-section" aria-labelledby="checks-heading">
+    <h2 id="checks-heading">Tote constraint checks ({trace.checks.length})</h2>
+    {trace.checks.length === 0 ? (
+      <p>No structured constraint checks were recorded for this task run.</p>
+    ) : (
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Tote constraint checks">
+        <table>
+          <caption>
+            Deterministic constraint verdicts evaluated by Tote in code during this run.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col">Constraint</th>
+              <th scope="col">Variant</th>
+              <th scope="col">Evidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {trace.checks.map((check) => (
+              <tr>
+                <td>
+                  <span class={statusBadgeClass(check.status)}>{check.status}</span>
+                </td>
+                <td>
+                  <code>{formatConstraintLabel(check.constraint)}</code>
+                </td>
+                <td>{check.variantId !== undefined ? <code>{check.variantId}</code> : "n/a"}</td>
+                <td>{check.evidence}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+
+  <section class="doc-section" aria-labelledby="cart-heading">
+    <h2 id="cart-heading">Final cart ({trace.cart.length})</h2>
+    {trace.cart.length === 0 ? (
+      <p>Cart is empty (no items added before cleanup).</p>
+    ) : (
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Final pre-cancel cart">
+        <table>
+          <caption>Pre-cancel cart lines scored by the task predicate.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Variant ID</th>
+              <th scope="col" class="num">
+                Quantity
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {trace.cart.map((line) => (
+              <tr>
+                <td>
+                  <code>{line.variantId}</code>
+                </td>
+                <td class="num">{line.quantity}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+
+  <nav class="doc-pager" aria-label="Adjacent traces">
+    <div>
+      {prevItem && (
+        <a class="pager-link" href={prevItem.href}>
+          <span class="pager-dir">Previous trace</span>
+          <span class="pager-title">
+            {prevItem.trace.taskId} (attempt {prevItem.trace.attempt})
+          </span>
+        </a>
+      )}
+    </div>
+    <div>
+      {nextItem && (
+        <a class="pager-link pager-next" href={nextItem.href}>
+          <span class="pager-dir">Next trace</span>
+          <span class="pager-title">
+            {nextItem.trace.taskId} (attempt {nextItem.trace.attempt})
+          </span>
+        </a>
+      )}
+    </div>
+  </nav>
+</BaseLayout>

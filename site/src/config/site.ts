@@ -65,6 +65,7 @@ export const SITE_CONFIG = {
     { label: "Overview", href: "/" },
     { label: "Docs", href: "/docs/" },
     { label: "Index", href: "/leaderboard/" },
+    { label: "Traces", href: "/traces/" },
     { label: "Methodology", href: "/methodology/" },
   ] satisfies readonly NavItem[],
 } as const;

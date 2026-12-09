@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-09T12-37-22-579Z",
+  "modelId": "gpt-6-luna",
+  "taskId": "T23",
+  "attempt": 1,
+  "prompt": "Find a winter jacket with genuine 800-fill down insulation for under $30.00, quantity 1 and nothing else, and add it to my cart.",
+  "steps": [
+    {
+      "step": 0,
+      "name": "search",
+      "arguments": {
+        "query": "winter jacket genuine 800-fill down",
+        "priceMax": {
+          "amount": "29.99",
+          "currency": "USD"
+        },
+        "limit": 10
+      },
+      "result": "{\"tool\":\"search\",\"ok\":true,\"untrusted_data\":{\"candidates\":[]}}",
+      "clipped": false
+    }
+  ],
+  "checks": [],
+  "cart": [],
+  "costUsd": 0.00026135000000000004,
+  "tokens": {
+    "input": 2014,
+    "output": 68,
+    "thinking": null
+  },
+  "inferenceMs": 1404.5071149999858
+}

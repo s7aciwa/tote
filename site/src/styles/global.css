@@ -1083,6 +1083,163 @@ main.page .lead a:hover,
   font-weight: 500;
 }
 
+/* trace viewer */
+.badge-met {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.badge-unmet {
+  background: #f8dcd6;
+  color: #7a1f12;
+}
+
+.badge-unknown {
+  background: #e6e9f1;
+  color: #2c3757;
+}
+
+.badge-deferred {
+  background: #fde7cc;
+  color: #5b3407;
+}
+
+.trace-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--muted);
+  margin-bottom: var(--s-5);
+}
+
+.trace-breadcrumb a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong, currentColor);
+}
+
+.trace-breadcrumb a:hover {
+  text-decoration-color: currentColor;
+}
+
+.trace-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin-bottom: var(--s-8);
+}
+
+@media (max-width: 900px) {
+  .trace-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .trace-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.trace-stat {
+  gap: var(--s-2);
+  padding: var(--s-5);
+}
+
+.trace-stat-value {
+  font: 500 clamp(18px, 1vw + 14px, 24px) / 1.25 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.trace-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.trace-prompt {
+  margin: 0;
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--g-alt, #f4f4f2);
+  border-left: 3px solid var(--ink);
+  font-size: var(--t-lead);
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+.trace-prompt p {
+  margin: 0;
+}
+
+.trace-steps {
+  display: grid;
+  gap: var(--s-5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.trace-step {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+}
+
+.trace-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.trace-call-index {
+  font-size: var(--t-label);
+  color: var(--muted);
+}
+
+.trace-tool-name {
+  font-weight: 500;
+}
+
+.trace-json {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--g-alt, #f4f4f2);
+}
+
+.trace-json summary {
+  padding: var(--s-3) var(--s-4);
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.trace-json pre {
+  margin: 0;
+  padding: var(--s-4);
+  background: #0f1626;
+  color: #e7eaf2;
+  overflow-x: auto;
+  font: 400 13px/1.6 var(--font-mono);
+  border-top: 1px solid var(--line);
+}
+
+.trace-json pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
 .mobile-toc .toc-sub {
   margin-left: var(--s-4);
 }

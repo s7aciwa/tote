@@ -1,0 +1,219 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE_CONFIG } from "../../config/site";
+import {
+  countCheckStatuses,
+  formatDurationMs,
+  formatTraceCost,
+  loadTraces,
+  slugifyModelId,
+  type PublishedTrace,
+} from "../../lib/traces";
+import { withBase } from "../../lib/url";
+
+const data = loadTraces();
+
+interface ModelTraceGroup {
+  readonly runId: string;
+  readonly catalog: "synthetic";
+  readonly modelId: string;
+  readonly anchorId: string | undefined;
+  readonly traces: readonly PublishedTrace[];
+  readonly totalSteps: number;
+  readonly totalCostUsd: number;
+  readonly totalInferenceMs: number;
+}
+
+const seenModels = new Set<string>();
+const groups: ModelTraceGroup[] = [];
+
+for (const run of data.runs) {
+  const byModel = new Map<string, PublishedTrace[]>();
+  for (const item of run.traces) {
+    const list = byModel.get(item.trace.modelId);
+    if (list) {
+      list.push(item);
+    } else {
+      byModel.set(item.trace.modelId, [item]);
+    }
+  }
+
+  for (const [modelId, traces] of byModel.entries()) {
+    const anchorId = seenModels.has(modelId) ? undefined : `model-${slugifyModelId(modelId)}`;
+    seenModels.add(modelId);
+    const totalSteps = traces.reduce((sum, item) => sum + item.trace.steps.length, 0);
+    const totalCostUsd = traces.reduce((sum, item) => sum + item.trace.costUsd, 0);
+    const totalInferenceMs = traces.reduce((sum, item) => sum + item.trace.inferenceMs, 0);
+    groups.push({
+      runId: run.runId,
+      catalog: run.catalog,
+      modelId,
+      anchorId,
+      traces,
+      totalSteps,
+      totalCostUsd,
+      totalInferenceMs,
+    });
+  }
+}
+---
+
+<BaseLayout
+  title="Run Traces"
+  description={`Step-by-step ${SITE_CONFIG.indexName} ${SITE_CONFIG.indexVersion} run traces: prompts, tool calls, constraint checks, final carts, cost, and latency.`}
+  currentPath="/traces/"
+>
+  <header class="doc-header">
+    <div class="doc-source-meta">
+      <span class="badge">
+        {SITE_CONFIG.indexName} {SITE_CONFIG.indexVersion}
+      </span>
+      <span>
+        Data source: <code>{data.sourcePath}</code>
+      </span>
+    </div>
+    <h1>Run Traces</h1>
+    <p class="lead">
+      Published step-by-step traces from offline synthetic-catalog runs. Each trace shows the task
+      prompt, every tool call with scrubbed arguments and results, Tote's deterministic constraint
+      checks, the final pre-cancel cart, cost, and model inference time. See{" "}
+      <a href={withBase("/leaderboard/")}>Leaderboard</a> for aggregate scores and{" "}
+      <a href={withBase("/methodology/")}>Methodology</a> for task definitions.
+    </p>
+  </header>
+
+  {groups.length === 0 ? (
+    <div class="banner" role="status">
+      <p>
+        <strong>No traces published yet.</strong> Commit trace files under{" "}
+        <code>index/results/traces/</code> (generated with <code>pnpm index:run -- --trace</code>)
+        and rebuild the site.
+      </p>
+    </div>
+  ) : (
+    <Fragment>
+      <div class="trace-stats">
+        <div class="doc-card trace-stat">
+          <span class="card-meta">Traced runs</span>
+          <strong class="trace-stat-value">{data.runs.length}</strong>
+        </div>
+        <div class="doc-card trace-stat">
+          <span class="card-meta">Task traces</span>
+          <strong class="trace-stat-value">{data.traces.length}</strong>
+        </div>
+        <div class="doc-card trace-stat">
+          <span class="card-meta">Models traced</span>
+          <strong class="trace-stat-value">{data.byModelId.size}</strong>
+        </div>
+        <div class="doc-card trace-stat">
+          <span class="card-meta">Catalog</span>
+          <strong class="trace-stat-value">Synthetic (offline)</strong>
+        </div>
+      </div>
+
+      {groups.map((group) => (
+        <section
+          class="doc-section"
+          id={group.anchorId}
+          aria-labelledby={`trace-group-${slugifyModelId(group.runId)}-${slugifyModelId(group.modelId)}`}
+        >
+          <div class="doc-source-meta">
+            <span class="badge badge-reference">{group.modelId}</span>
+            <span>
+              Run: <code>{group.runId}</code>
+            </span>
+            <span>Catalog: {group.catalog}</span>
+            <span>
+              {group.traces.length} traces, {group.totalSteps} tool calls,{" "}
+              {formatTraceCost(group.totalCostUsd)}, {formatDurationMs(group.totalInferenceMs)}
+            </span>
+          </div>
+          <h2 id={`trace-group-${slugifyModelId(group.runId)}-${slugifyModelId(group.modelId)}`}>
+            {group.modelId} ({group.runId})
+          </h2>
+
+          <div
+            class="table-scroll"
+            tabindex="0"
+            role="region"
+            aria-label={`Traces for ${group.modelId} in run ${group.runId}`}
+          >
+            <table>
+              <caption>
+                Every task trace recorded for {group.modelId} in run {group.runId}.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Task</th>
+                  <th scope="col" class="num">
+                    Attempt
+                  </th>
+                  <th scope="col" class="num">
+                    Steps
+                  </th>
+                  <th scope="col">Constraint checks</th>
+                  <th scope="col">Final cart</th>
+                  <th scope="col" class="num">
+                    Cost
+                  </th>
+                  <th scope="col" class="num">
+                    Time
+                  </th>
+                  <th scope="col">Trace</th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.traces.map((item) => {
+                  const counts = countCheckStatuses(item.trace.checks);
+                  const totalChecks = item.trace.checks.length;
+                  const cartCount = item.trace.cart.length;
+                  return (
+                    <tr>
+                      <th scope="row">
+                        <a href={item.href}>
+                          <code>{item.trace.taskId}</code>
+                        </a>
+                      </th>
+                      <td class="num">{item.trace.attempt}</td>
+                      <td class="num">{item.trace.steps.length}</td>
+                      <td>
+                        {totalChecks === 0 ? (
+                          <span class="sub-cell">none</span>
+                        ) : (
+                          <span class="trace-badges">
+                            {counts.met > 0 && (
+                              <span class="badge badge-met">{counts.met} met</span>
+                            )}
+                            {counts.unmet > 0 && (
+                              <span class="badge badge-unmet">{counts.unmet} unmet</span>
+                            )}
+                            {counts.unknown > 0 && (
+                              <span class="badge badge-unknown">{counts.unknown} unknown</span>
+                            )}
+                            {counts.deferred > 0 && (
+                              <span class="badge badge-deferred">{counts.deferred} deferred</span>
+                            )}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        {cartCount === 0
+                          ? "empty"
+                          : `${String(cartCount)} ${cartCount === 1 ? "line" : "lines"}`}
+                      </td>
+                      <td class="num">{formatTraceCost(item.trace.costUsd)}</td>
+                      <td class="num">{formatDurationMs(item.trace.inferenceMs)}</td>
+                      <td>
+                        <a href={item.href}>Inspect</a>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </Fragment>
+  )}
+</BaseLayout>
