@@ -170,6 +170,7 @@ describe("buildAggregate", () => {
             model: "claude-haiku-5-5",
             maxAttemptsPerStep: 2,
             displayName: "Claude Haiku 5.5",
+            variant: "tote",
           },
         ],
       },

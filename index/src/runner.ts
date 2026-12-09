@@ -1,9 +1,10 @@
 /**
- * The Index runner: every configured model on every task, attempt by attempt, through
- * runAgent with the real ToteToolset over the replay backend. One fresh core client,
- * vault, toolset and backend per task run. Scoring reads the pre-cancel cart from the
- * backend; then every live cart is cancelled and the cleanup responses are discarded
- * (methodology section 3).
+ * The Index runner: every configured model on every task, attempt by attempt, over the
+ * replay backend. variant "tote" calls runAgent with the real ToteToolset. variant
+ * "prompt_only" calls runPromptOnly (index/src/ablation.ts) and does not change the agent.
+ * One fresh core client, vault, toolset and backend per task run. Scoring reads the
+ * pre-cancel cart from the backend; then every live cart is cancelled and the cleanup
+ * responses are discarded (methodology section 3).
  */
 import {
   createOpenRouterAdapter,
@@ -28,6 +29,7 @@ import {
   parseMoney,
   parseShopDomain,
 } from "@tote/core";
+import { runPromptOnly } from "./ablation.js";
 import { Ledger, meterAdapter, type StopReason } from "./budget.js";
 import type { Catalog } from "./catalog.js";
 import type { ModelConfig, ModelPrice, RunConfig } from "./config.js";
@@ -239,7 +241,11 @@ async function runTask(
     agentProfileUrl: OFFLINE_AGENT_PROFILE_URL,
   });
   const log: ToolLogEntry[] = [];
-  const tools = recordingTools(createToteTools({ ucp, vault: createHandoffVault() }), log);
+  const vault = createHandoffVault();
+  // The prompt-only loop logs every call itself, including search and get_product.
+  // The tote arm uses the wrapped toolset, which logs inside execute.
+  const rawTools = createToteTools({ ucp, vault });
+  const tools = recordingTools(rawTools, log);
   const inner = input.createAdapter(model, task);
   // a scripted model, and any model under a 0 USD cap, must get the
   // offline reference script itself, whatever the label or the factory.
@@ -261,22 +267,39 @@ async function runTask(
     if (event.type === "tool_call") toolCalls += 1;
   };
   const { limits } = input.config;
-  const result = await runAgent({
-    task: { prompt: task.prompt, constraints: taskConstraints(task) },
-    model: adapter,
-    shopScope: {
-      configuredShops: [shop.value],
-      defaultSearchTarget: { kind: "shop", shop: shop.value },
-    },
-    tools,
-    limits: {
-      maxSteps: limits.maxSteps,
-      maxToolCalls: limits.maxToolCalls,
-      timeoutMs: limits.taskTimeoutMs,
-    },
-    overridePolicy: { mode: "deny" },
-    onEvent,
-  });
+  const runLimits = {
+    maxSteps: limits.maxSteps,
+    maxToolCalls: limits.maxToolCalls,
+    timeoutMs: limits.taskTimeoutMs,
+  };
+  const result =
+    model.variant === "prompt_only"
+      ? await runPromptOnly({
+          prompt: task.prompt,
+          model: adapter,
+          shopScope: {
+            configuredShops: [shop.value],
+            defaultSearchTarget: { kind: "shop", shop: shop.value },
+          },
+          ucp,
+          vault,
+          tools: rawTools,
+          limits: runLimits,
+          onEvent,
+          onTool: (entry) => log.push(entry),
+        })
+      : await runAgent({
+          task: { prompt: task.prompt, constraints: taskConstraints(task) },
+          model: adapter,
+          shopScope: {
+            configuredShops: [shop.value],
+            defaultSearchTarget: { kind: "shop", shop: shop.value },
+          },
+          tools,
+          limits: runLimits,
+          overridePolicy: { mode: "deny" },
+          onEvent,
+        });
   const stopReason = ledger.stopReason;
   // Pre-cancel cart: every cart the store still holds, read before cleanup.
   const live = backend.liveCarts();

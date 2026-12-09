@@ -4,6 +4,15 @@
  * (docs/index/methodology.md).
  */
 export {
+  PROMPT_ONLY_BUILD_CART_DESCRIPTION,
+  PROMPT_ONLY_START_CHECKOUT_DESCRIPTION,
+  PROMPT_ONLY_SYSTEM_PROMPT,
+  PROMPT_ONLY_TOOL_NAMES,
+  runPromptOnly,
+  type PromptOnlyInput,
+  type PromptOnlyResult,
+} from "./ablation.js";
+export {
   BudgetStop,
   Ledger,
   attemptWorstUsd,
@@ -65,15 +74,21 @@ export {
   type SuiteResult,
 } from "./runner.js";
 export {
+  ABLATION_BOOTSTRAP_DRAWS,
+  ABLATION_BOOTSTRAP_SEED,
   AGGREGATE_SCHEMA_VERSION,
   apiModelId,
   buildAggregate,
+  mcnemarExactP,
   modelLabels,
+  newcombePaired95,
+  pairedAblation,
   providerRoute,
   readAggregate,
   wilson95,
   type Aggregate,
   type AggregateRun,
+  type PairedAblation,
   type RunRepro,
   type StoredAggregate,
 } from "./scoring.js";

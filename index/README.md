@@ -96,6 +96,7 @@ never used to train or improve any model (API Terms section 2.3.24).
 | `tasks/T01.json` .. `T25.json` | The 25 task templates of methodology section 5                        |
 | `reference/plan.json`          | Steps of the deterministic reference script                           |
 | `config/reference.json`        | Default run config: reference script only, budget 0 USD, 3 attempts   |
+| `config/study1-v0.json`        | Paired ablation: three v0 models, both arms, 3 attempts, cap 2 USD    |
 | `results/aggregates/`          | Aggregate JSON the site reads                                         |
 | `results/public/`              | Public per-task JSONL from `index:export`                             |
 | `results/traces/`              | Optional per-task traces from `index:run --trace`                     |
@@ -195,6 +196,29 @@ s per task). After the run the backend's live carts are read (the pre-cancel car
 each is cancelled and the responses are discarded. With several live carts, their lines
 are scored together.
 
+### Prompt-only arm
+
+A model entry may set `variant` to `tote` (the default) or `prompt_only`. A `prompt_only`
+model must set `pair` to the id of a `tote` model in the same config. A `tote` model must
+not set `pair`. One tote id pairs with at most one prompt-only model.
+
+`prompt_only` does not call `runAgent`. `src/ablation.ts` runs its own loop on the same
+replay client and the same vault. The model is offered `search`, `get_product`,
+`build_cart` and `start_checkout`. `compare` is absent. The user message is the task
+prompt, with no constraint block. `build_cart` forwards the quantity the model sent. It
+does not apply the constraint gate or the agent's line cap. `@tote/core` still accepts a
+line quantity only from 1 to 10. One call accepts at most 20 lines, so a malformed payload
+cannot build an unbounded cart. A successful cart envelope includes an empty
+`constraintResults` array. On the anonymous client, `start_checkout` returns
+`checkout_requires_credentials` and never calls checkout. `continue_url` is vaulted.
+`--trace` writes the same trace shape for both arms. `checks` is empty on this arm.
+
+`@tote/agent` is unchanged. The CLI has no flag that turns its gate off.
+
+`config/study1-v0.json` pairs the three models of `config/v0-openrouter.json`, both
+variants, 3 attempts, replay, cap 2 USD. Starting it needs `--allow-spend`. This change
+does not run it.
+
 ### Budget cap
 
 `budgetUsd` defaults to 0. While it is 0, and for every `"kind": "scripted"` model, the
@@ -261,6 +285,30 @@ Methodology section 6, on `scored` runs:
 | EL     | mean seconds inside `ModelAdapter.step()` per task run, labeled `replay`              |
 | IC     | mean USD per task run from the price table (total in `detail.icTotalUsd`)             |
 
+### Paired ablation
+
+When the config pairs a `prompt_only` model with a `tote` model, each of those rows gains
+`detail.ablation`. Deltas are arm A (tote) minus arm B (prompt only). The same object is
+stored on both rows. A run with no pair omits the field, so the reference aggregate keeps
+its shape.
+
+| Delta        | Computed as                                                                      |
+| ------------ | -------------------------------------------------------------------------------- |
+| delta TSR    | Attempt-1 pass rate, A minus B. Exact McNemar, plus Newcombe method 10           |
+| delta pass@1 | Mean pass difference over paired attempts. Paired cluster bootstrap 95% interval |
+| delta CVR    | Difference of the unrounded k/n rates. Null when either denominator is 0         |
+| delta FAR    | Difference of the unrounded k/n rates. Null when either denominator is 0         |
+| delta SE     | Mean tool-call difference, with the same bootstrap interval                      |
+| delta TE     | Mean input-token difference and mean output-token difference                     |
+| delta EL     | Mean inference-seconds difference                                                |
+| delta IC     | Mean USD difference, with the same bootstrap interval                            |
+
+b is attempt 1 passing on A and failing on B. c is the reverse. A task attempt scored on
+only one arm is left out. The bootstrap draws 10,000 resamples of task ids with
+replacement, keeps every paired attempt of a drawn task, and uses seed 20261209
+(`src/scoring.ts`). The CLI prints one comparison row per pair. Per-arm TSR, CVR and FAR
+keep the Wilson interval above.
+
 ### Aggregate format (`schemaVersion` 3)
 
 Version 3 adds `repro` on every run. A version 2 file, which has no `repro`, still parses.
@@ -308,7 +356,8 @@ the site loader. The leaderboard and methodology pages read `repro` from the raw
       modelKind: "scripted" | "provider",
       counts: { cvr: { k, n }, far: { k, n }, rc: { k, n } | null },
       icTotalUsd, groupTasks: { "group-1": ["T01", ...] },
-      tasks: [{ taskId, group, passByAttempt: [boolean | null], cartBuilt, canonicalMatch }]
+      tasks: [{ taskId, group, passByAttempt: [boolean | null], cartBuilt, canonicalMatch }],
+      ablation: { ... }             // only when this model is one arm of a pair; otherwise absent
     }
   }]
 }

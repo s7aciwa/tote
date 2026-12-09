@@ -1,0 +1,125 @@
+{
+  "$comment": "Paired ablation on the v0 suite. Each of the three v0 OpenRouter models runs once as variant tote and once as variant prompt_only. pair names the tote model id. 25 tasks, 3 attempts, replay over the synthetic catalog, budget cap 2 USD. The prompt-only arm is index/src/ablation.ts and does not change the agent. Prices match config/v0-openrouter.json (checked 2026-12-01). Do not start this file without --allow-spend: it calls paid models. A full run is about 0.90 USD before the provider fee.",
+  "label": "study1-v0",
+  "mode": "replay",
+  "budgetUsd": 2,
+  "attempts": 3,
+  "limits": {
+    "maxToolCalls": 15,
+    "maxSteps": 16,
+    "taskTimeoutMs": 1800000
+  },
+  "models": [
+    {
+      "id": "claude-haiku-5-5",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "displayName": "Claude Haiku 5.5",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2,
+      "variant": "tote"
+    },
+    {
+      "id": "claude-haiku-5-5-prompt-only",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "displayName": "Claude Haiku 5.5 prompt only",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2,
+      "variant": "prompt_only",
+      "pair": "claude-haiku-5-5"
+    },
+    {
+      "id": "gpt-6-luna",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "openai/gpt-6-luna",
+      "displayName": "GPT-6 Luna",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2,
+      "variant": "tote"
+    },
+    {
+      "id": "gpt-6-luna-prompt-only",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "openai/gpt-6-luna",
+      "displayName": "GPT-6 Luna prompt only",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2,
+      "variant": "prompt_only",
+      "pair": "gpt-6-luna"
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "google/gemini-3.5-flash-lite",
+      "displayName": "Gemini 3.5 Flash-Lite",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2,
+      "variant": "tote"
+    },
+    {
+      "id": "gemini-3.5-flash-lite-prompt-only",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "google/gemini-3.5-flash-lite",
+      "displayName": "Gemini 3.5 Flash-Lite prompt only",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2,
+      "variant": "prompt_only",
+      "pair": "gemini-3.5-flash-lite"
+    }
+  ],
+  "prices": {
+    "claude-haiku-5-5": {
+      "inputUsdPerMTok": 0.1,
+      "outputUsdPerMTok": 0.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 128000,
+      "longPrompt": {
+        "aboveInputTokens": 100000,
+        "inputUsdPerMTok": 0.5,
+        "outputUsdPerMTok": 2.5
+      }
+    },
+    "claude-haiku-5-5-prompt-only": {
+      "inputUsdPerMTok": 0.1,
+      "outputUsdPerMTok": 0.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 128000,
+      "longPrompt": {
+        "aboveInputTokens": 100000,
+        "inputUsdPerMTok": 0.5,
+        "outputUsdPerMTok": 2.5
+      }
+    },
+    "gpt-6-luna": {
+      "inputUsdPerMTok": 0.1,
+      "outputUsdPerMTok": 0.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 128000
+    },
+    "gpt-6-luna-prompt-only": {
+      "inputUsdPerMTok": 0.1,
+      "outputUsdPerMTok": 0.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 128000
+    },
+    "gemini-3.5-flash-lite": {
+      "inputUsdPerMTok": 0.3,
+      "outputUsdPerMTok": 2.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 65536
+    },
+    "gemini-3.5-flash-lite-prompt-only": {
+      "inputUsdPerMTok": 0.3,
+      "outputUsdPerMTok": 2.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 65536
+    }
+  }
+}

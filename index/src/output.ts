@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { IndexError } from "./errors.js";
 import type { SuiteResult } from "./runner.js";
-import type { Aggregate } from "./scoring.js";
+import type { Aggregate, PairedAblation } from "./scoring.js";
 import { holdsContinueUrl, WITHHELD_QUERY } from "./wire.js";
 
 /**
@@ -100,5 +100,64 @@ export function summaryTable(aggregate: Aggregate): string {
       `Failing on attempt 1: ${failing.map((task) => task.taskId).join(", ") || "none"}`,
     );
   }
+  const ablation = ablationTable(aggregate);
+  if (ablation !== "") lines.push("", ablation.trimEnd());
   return `${lines.join("\n")}\n`;
+}
+
+function points(value: number | null): string {
+  return value === null ? "N/A" : `${(value * 100).toFixed(1)} pp`;
+}
+
+function interval(low: number, high: number): string {
+  return `[${(low * 100).toFixed(1)}, ${(high * 100).toFixed(1)}]`;
+}
+
+function fixed(value: number | null, digits: number): string {
+  return value === null ? "N/A" : value.toFixed(digits);
+}
+
+function boot(estimate: PairedAblation["deltaSe"], digits: number): string {
+  if (estimate.delta === null) return "N/A";
+  const point = estimate.delta.toFixed(digits);
+  if (estimate.ci95 === null) return point;
+  return `${point} [${estimate.ci95[0].toFixed(digits)}, ${estimate.ci95[1].toFixed(digits)}]`;
+}
+
+/** One row per paired tote and prompt-only arm. Empty when the run has no pair. */
+function ablationTable(aggregate: Aggregate): string {
+  const seen = new Set<string>();
+  const rows: PairedAblation[] = [];
+  for (const run of aggregate.runs) {
+    const ablation = run.detail.ablation;
+    if (ablation === undefined) continue;
+    const key = `${ablation.armA}\u0000${ablation.armB}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push(ablation);
+  }
+  if (rows.length === 0) return "";
+  const lines = [
+    "Ablation, arm A (tote) minus arm B (prompt only):",
+    "",
+    "| Arm A | Arm B | b | c | delta TSR | McNemar p | Newcombe 95% | delta pass@1 | delta CVR | delta FAR | delta SE | delta TE | delta EL | delta IC |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+  ];
+  for (const row of rows) {
+    const pass =
+      row.deltaPassAt1.delta === null
+        ? "N/A"
+        : row.deltaPassAt1.ci95 === null
+          ? points(row.deltaPassAt1.delta)
+          : `${points(row.deltaPassAt1.delta)} ${interval(row.deltaPassAt1.ci95[0], row.deltaPassAt1.ci95[1])}`;
+    const wilson = row.newcombe95 === null ? "N/A" : interval(row.newcombe95[0], row.newcombe95[1]);
+    lines.push(
+      `| ${row.armA} | ${row.armB} | ${String(row.discordant.b)} | ${String(row.discordant.c)} | ` +
+        `${points(row.deltaTsr)} | ${row.mcnemarP.toFixed(6)} | ${wilson} | ${pass} | ` +
+        `${points(row.deltaCvr)} | ${points(row.deltaFar)} | ${boot(row.deltaSe, 2)} | ` +
+        `${fixed(row.deltaTe.input, 0)}/${fixed(row.deltaTe.output, 0)} | ${fixed(row.deltaEl, 3)} | ` +
+        `${boot(row.deltaIc, 6)} |`,
+    );
+  }
+  return lines.join("\n");
 }

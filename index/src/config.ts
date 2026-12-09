@@ -41,6 +41,16 @@ const labels = {
   displayName: z.string().trim().min(1).max(80).optional(),
   /** Reasoning effort shown on the leaderboard. Default: "deterministic", or "default". */
   effort: z.string().trim().min(1).max(40).optional(),
+  /**
+   * tote runs the deterministic agent. prompt_only runs the Index ablation arm, which does
+   * not check constraints in code. Default tote, so a config that omits it stays on the agent.
+   */
+  variant: z.enum(["tote", "prompt_only"]).default("tote"),
+  /**
+   * Required when variant is prompt_only: the id of the tote model this arm is paired with.
+   * A tote model does not set it.
+   */
+  pair: z.string().min(1).optional(),
 };
 
 const model = z.discriminatedUnion("kind", [
@@ -104,6 +114,37 @@ export function parseRunConfig(raw: unknown): RunConfig {
   const ids = parsed.data.models.map((entry) => entry.id);
   if (new Set(ids).size !== ids.length) {
     throw new IndexError("invalid_config", "Model ids in the run config must be unique.");
+  }
+  const byId = new Map(parsed.data.models.map((entry) => [entry.id, entry]));
+  const seenPairs = new Set<string>();
+  for (const entry of parsed.data.models) {
+    if (entry.variant === "prompt_only") {
+      if (entry.pair === undefined) {
+        throw new IndexError(
+          "invalid_config",
+          `Model ${entry.id} is prompt_only and needs pair, the id of its tote arm.`,
+        );
+      }
+      const tote = byId.get(entry.pair);
+      if (tote === undefined || tote.variant !== "tote") {
+        throw new IndexError(
+          "invalid_config",
+          `Model ${entry.id} pairs with ${entry.pair}, which is not a tote model in this config.`,
+        );
+      }
+      if (seenPairs.has(entry.pair)) {
+        throw new IndexError(
+          "invalid_config",
+          `Tote model ${entry.pair} is paired with more than one prompt_only model.`,
+        );
+      }
+      seenPairs.add(entry.pair);
+    } else if (entry.pair !== undefined) {
+      throw new IndexError(
+        "invalid_config",
+        `Model ${entry.id} is variant tote and must not set pair.`,
+      );
+    }
   }
   return parsed.data;
 }

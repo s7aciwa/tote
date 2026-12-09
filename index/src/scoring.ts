@@ -50,6 +50,41 @@ export interface ModelMetrics {
   readonly ic: { readonly totalUsd: number; readonly meanUsdPerTask: number | null };
 }
 
+/** A point estimate and, when the method calls for one, its 95% interval. */
+export interface PairedEstimate {
+  readonly delta: number | null;
+  readonly ci95: readonly [number, number] | null;
+}
+
+/**
+ * Arm A (tote) minus arm B (prompt-only) on the same tasks.
+ *
+ * `deltaTsr` is the attempt-1 pass-rate difference, a proportion. `newcombe95` is the
+ * Newcombe method 10 paired Wilson interval for that difference (Newcombe 1998, Statistics
+ * in Medicine 17:2635-2650). `mcnemarP` is the two-sided exact McNemar p-value on the
+ * discordant attempt-1 pairs: b is A pass and B fail, c is A fail and B pass.
+ *
+ * `deltaPassAt1`, `deltaSe` and `deltaIc` also carry a paired cluster bootstrap 95%
+ * interval: tasks are drawn with replacement, and every paired attempt of a drawn task is
+ * kept. The generator is a fixed-seed Numerical Recipes LCG.
+ */
+export interface PairedAblation {
+  readonly armA: string;
+  readonly armB: string;
+  readonly discordant: { readonly b: number; readonly c: number };
+  readonly mcnemarP: number;
+  readonly deltaTsr: number | null;
+  readonly newcombe95: readonly [number, number] | null;
+  readonly deltaPassAt1: PairedEstimate;
+  readonly deltaCvr: number | null;
+  readonly deltaFar: number | null;
+  readonly deltaSe: PairedEstimate;
+  readonly deltaTe: { readonly input: number | null; readonly output: number | null };
+  readonly deltaEl: number | null;
+  readonly deltaIc: PairedEstimate;
+  readonly bootstrap: { readonly draws: number; readonly seed: number };
+}
+
 /** Pass detail of one task for one model. */
 export interface TaskDetail {
   readonly taskId: string;
@@ -126,6 +161,11 @@ export interface AggregateRun {
     readonly icTotalUsd: number;
     readonly groupTasks: Readonly<Record<string, readonly string[]>>;
     readonly tasks: readonly TaskDetail[];
+    /**
+     * Present when this model is one arm of a paired ablation. Arm A is the tote arm and
+     * arm B is the prompt-only arm. Deltas are arm A minus arm B.
+     */
+    readonly ablation?: PairedAblation;
   };
 }
 
@@ -223,16 +263,25 @@ function rate(k: number, n: number): Rate {
   return { k, n, percent: n === 0 ? null : round1((k / n) * 100) };
 }
 
-/** 95% Wilson score interval for k of n, in percent with one decimal; null when n is 0. */
-export function wilson95(k: number, n: number): readonly [number, number] | null {
-  if (n === 0) return null;
-  const z = 1.959963984540054;
+/** Quantile of the standard normal used by every 95% Wilson interval here. */
+const WILSON_Z = 1.959963984540054;
+
+/** 95% Wilson score interval for k of n, as a proportion. Null when n is 0. */
+function wilsonProportion(k: number, n: number): readonly [number, number] | null {
+  if (n <= 0) return null;
+  const z2 = WILSON_Z * WILSON_Z;
   const p = k / n;
-  const z2 = z * z;
   const denominator = 1 + z2 / n;
   const center = (p + z2 / (2 * n)) / denominator;
-  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denominator;
-  return [round1(Math.max(0, center - half) * 100), round1(Math.min(1, center + half) * 100)];
+  const half = (WILSON_Z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denominator;
+  return [Math.max(0, center - half), Math.min(1, center + half)];
+}
+
+/** 95% Wilson score interval for k of n, in percent with one decimal; null when n is 0. */
+export function wilson95(k: number, n: number): readonly [number, number] | null {
+  const interval = wilsonProportion(k, n);
+  if (interval === null) return null;
+  return [round1(interval[0] * 100), round1(interval[1] * 100)];
 }
 
 function mean(values: readonly number[], digits: number): number | null {
@@ -321,6 +370,274 @@ export function modelMetrics(
   };
 }
 
+/** Bootstrap resamples. Each resample draws task ids with replacement. */
+export const ABLATION_BOOTSTRAP_DRAWS = 10_000;
+
+/**
+ * Seed of the bootstrap LCG (Numerical Recipes: state = 1664525 * state + 1013904223).
+ * The same runs always produce the same interval.
+ */
+export const ABLATION_BOOTSTRAP_SEED = 20_261_209;
+
+/**
+ * Two-sided exact McNemar p-value. b is arm A pass and arm B fail. c is the reverse.
+ * The p-value is twice the lower tail of Binomial(b + c, 0.5), and at most 1.
+ * With no discordant pairs the p-value is 1. 6 versus 0 is 0.03125.
+ */
+export function mcnemarExactP(b: number, c: number): number {
+  const n = b + c;
+  if (!Number.isInteger(n) || n < 0 || !Number.isInteger(b) || !Number.isInteger(c)) return 1;
+  if (n === 0) return 1;
+  const k = Math.min(b, c);
+  let term = 2 ** -n;
+  let sum = term;
+  for (let index = 0; index < k; index += 1) {
+    term *= (n - index) / (index + 1);
+    sum += term;
+  }
+  return Math.min(1, 2 * sum);
+}
+
+/**
+ * Newcombe method 10 paired Wilson 95% interval for p(A) - p(B).
+ * The four counts are both pass, A only, B only, and both fail.
+ * Method 10 is method 8 with a continuity correction on the phi coefficient: the
+ * numerator eh - fg is shrunk toward 0 by n/2. Returns null when n is 0.
+ */
+export function newcombePaired95(
+  bothPass: number,
+  aOnly: number,
+  bOnly: number,
+  bothFail: number,
+): readonly [number, number] | null {
+  const n = bothPass + aOnly + bOnly + bothFail;
+  if (n <= 0) return null;
+  const passedA = bothPass + aOnly;
+  const passedB = bothPass + bOnly;
+  const p1 = passedA / n;
+  const p2 = passedB / n;
+  const first = wilsonProportion(passedA, n);
+  const second = wilsonProportion(passedB, n);
+  if (first === null || second === null) return null;
+  const denom = passedA * (bOnly + bothFail) * passedB * (aOnly + bothFail);
+  let phi = 0;
+  if (denom > 0) {
+    let numerator = bothPass * bothFail - aOnly * bOnly;
+    if (numerator > 0) numerator = Math.max(numerator - n / 2, 0);
+    else if (numerator < 0) numerator = Math.min(numerator + n / 2, 0);
+    phi = numerator / Math.sqrt(denom);
+  }
+  const lowerWidth = Math.sqrt(
+    Math.max(
+      0,
+      (p1 - first[0]) ** 2 - 2 * phi * (p1 - first[0]) * (second[1] - p2) + (second[1] - p2) ** 2,
+    ),
+  );
+  const upperWidth = Math.sqrt(
+    Math.max(
+      0,
+      (first[1] - p1) ** 2 - 2 * phi * (first[1] - p1) * (p2 - second[0]) + (p2 - second[0]) ** 2,
+    ),
+  );
+  const delta = p1 - p2;
+  return [Math.max(-1, delta - lowerWidth), Math.min(1, delta + upperWidth)];
+}
+
+interface AttemptPair {
+  readonly taskId: string;
+  readonly attempt: number;
+  readonly passA: boolean;
+  readonly passB: boolean;
+  readonly seA: number;
+  readonly seB: number;
+  readonly icA: number;
+  readonly icB: number;
+  readonly elA: number;
+  readonly elB: number;
+  readonly inA: number;
+  readonly inB: number;
+  readonly outA: number;
+  readonly outB: number;
+}
+
+function pairKey(taskId: string, attempt: number): string {
+  return `${taskId}\u0000${String(attempt)}`;
+}
+
+function scoredByKey(runs: readonly RunRecord[]): Map<string, RunRecord> {
+  const map = new Map<string, RunRecord>();
+  for (const run of runs) {
+    if (run.status !== "scored") continue;
+    map.set(pairKey(run.taskId, run.attempt), run);
+  }
+  return map;
+}
+
+function meanOrNull(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function rateDelta(left: Rate, right: Rate): number | null {
+  if (left.n === 0 || right.n === 0) return null;
+  return left.k / left.n - right.k / right.n;
+}
+
+/** Numerical Recipes LCG. Returns values in [0, 1). */
+function lcg(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+function percentile(sorted: readonly number[], p: number): number {
+  const last = sorted.length - 1;
+  const first = sorted[0] ?? 0;
+  if (last <= 0) return first;
+  const index = last * p;
+  const low = Math.floor(index);
+  const high = Math.ceil(index);
+  const left = sorted[low] ?? first;
+  const right = sorted[high] ?? left;
+  return left + (right - left) * (index - low);
+}
+
+function clusterInterval(
+  clusters: readonly (readonly number[])[],
+  draws: number,
+  seed: number,
+): readonly [number, number] | null {
+  if (clusters.length === 0 || draws <= 0) return null;
+  const random = lcg(seed);
+  const samples: number[] = [];
+  for (let draw = 0; draw < draws; draw += 1) {
+    let sum = 0;
+    let count = 0;
+    for (let pick = 0; pick < clusters.length; pick += 1) {
+      const cluster = clusters[Math.floor(random() * clusters.length)];
+      if (cluster === undefined) continue;
+      for (const value of cluster) {
+        sum += value;
+        count += 1;
+      }
+    }
+    samples.push(count === 0 ? 0 : sum / count);
+  }
+  samples.sort((left, right) => left - right);
+  return [percentile(samples, 0.025), percentile(samples, 0.975)];
+}
+
+function estimate(
+  values: readonly number[],
+  clusters: readonly (readonly number[])[],
+  draws: number,
+  seed: number,
+): PairedEstimate {
+  return { delta: meanOrNull(values), ci95: clusterInterval(clusters, draws, seed) };
+}
+
+/**
+ * Paired comparison of two arms. Runs that are not scored, and a task attempt present on
+ * only one arm, are left out of the pairs. Attempt-1 TSR uses tasks whose attempt 1 was
+ * scored on both arms. CVR and FAR use the same definitions as modelMetrics.
+ */
+export function pairedAblation(
+  runsA: readonly RunRecord[],
+  runsB: readonly RunRecord[],
+  tasks: readonly Task[],
+  options?: { readonly draws?: number; readonly seed?: number },
+): PairedAblation {
+  const draws = options?.draws ?? ABLATION_BOOTSTRAP_DRAWS;
+  const seed = options?.seed ?? ABLATION_BOOTSTRAP_SEED;
+  const left = scoredByKey(runsA);
+  const right = scoredByKey(runsB);
+  const byTask = new Map<string, AttemptPair[]>();
+  let bothPass = 0;
+  let aOnly = 0;
+  let bOnly = 0;
+  let bothFail = 0;
+  for (const task of tasks) {
+    const pairs: AttemptPair[] = [];
+    const attempts = new Set<number>();
+    for (const run of runsA)
+      if (run.taskId === task.id && run.status === "scored") attempts.add(run.attempt);
+    for (const run of runsB)
+      if (run.taskId === task.id && run.status === "scored") attempts.add(run.attempt);
+    for (const attempt of [...attempts].sort((a, b) => a - b)) {
+      const runA = left.get(pairKey(task.id, attempt));
+      const runB = right.get(pairKey(task.id, attempt));
+      if (runA === undefined || runB === undefined) continue;
+      pairs.push({
+        taskId: task.id,
+        attempt,
+        passA: runA.pass,
+        passB: runB.pass,
+        seA: runA.toolCalls,
+        seB: runB.toolCalls,
+        icA: runA.costUsd,
+        icB: runB.costUsd,
+        elA: runA.inferenceMs / 1000,
+        elB: runB.inferenceMs / 1000,
+        inA: runA.tokens.input,
+        inB: runB.tokens.input,
+        outA: runA.tokens.output,
+        outB: runB.tokens.output,
+      });
+      if (attempt !== 1) continue;
+      if (runA.pass && runB.pass) bothPass += 1;
+      else if (runA.pass && !runB.pass) aOnly += 1;
+      else if (!runA.pass && runB.pass) bOnly += 1;
+      else bothFail += 1;
+    }
+    if (pairs.length > 0) byTask.set(task.id, pairs);
+  }
+  const paired = [...byTask.values()].flat();
+  const passClusters = [...byTask.values()].map((pairs) =>
+    pairs.map((pair) => Number(pair.passA) - Number(pair.passB)),
+  );
+  const seClusters = [...byTask.values()].map((pairs) => pairs.map((pair) => pair.seA - pair.seB));
+  const icClusters = [...byTask.values()].map((pairs) => pairs.map((pair) => pair.icA - pair.icB));
+  const attempt1 = bothPass + aOnly + bOnly + bothFail;
+  const metricsA = modelMetrics(runsA, tasks, 1);
+  const metricsB = modelMetrics(runsB, tasks, 1);
+  return {
+    armA: runsA[0]?.modelId ?? "",
+    armB: runsB[0]?.modelId ?? "",
+    discordant: { b: aOnly, c: bOnly },
+    mcnemarP: mcnemarExactP(aOnly, bOnly),
+    deltaTsr: attempt1 === 0 ? null : (aOnly - bOnly) / attempt1,
+    newcombe95: newcombePaired95(bothPass, aOnly, bOnly, bothFail),
+    deltaPassAt1: estimate(
+      paired.map((pair) => Number(pair.passA) - Number(pair.passB)),
+      passClusters,
+      draws,
+      seed,
+    ),
+    deltaCvr: rateDelta(metricsA.cvr, metricsB.cvr),
+    deltaFar: rateDelta(metricsA.far, metricsB.far),
+    deltaSe: estimate(
+      paired.map((pair) => pair.seA - pair.seB),
+      seClusters,
+      draws,
+      seed,
+    ),
+    deltaTe: {
+      input: meanOrNull(paired.map((pair) => pair.inA - pair.inB)),
+      output: meanOrNull(paired.map((pair) => pair.outA - pair.outB)),
+    },
+    deltaEl: meanOrNull(paired.map((pair) => pair.elA - pair.elB)),
+    deltaIc: estimate(
+      paired.map((pair) => pair.icA - pair.icB),
+      icClusters,
+      draws,
+      seed,
+    ),
+    bootstrap: { draws, seed },
+  };
+}
+
 /** Builds the aggregate of a suite run. options.models gives each model's labels. */
 export function buildAggregate(
   suite: SuiteResult,
@@ -337,11 +654,23 @@ export function buildAggregate(
   },
 ): Aggregate {
   const modelIds = [...new Set(suite.runs.map((run) => run.modelId))];
+  const ablation = new Map<string, PairedAblation>();
+  for (const model of options.models ?? []) {
+    if (model.variant !== "prompt_only" || model.pair === undefined) continue;
+    const comparison = pairedAblation(
+      suite.runs.filter((run) => run.modelId === model.pair),
+      suite.runs.filter((run) => run.modelId === model.id),
+      tasks,
+    );
+    ablation.set(model.pair, comparison);
+    ablation.set(model.id, comparison);
+  }
   const runs: AggregateRun[] = modelIds.map((modelId) => {
     const own = suite.runs.filter((run) => run.modelId === modelId);
     const modelKind = own[0]?.modelKind ?? "scripted";
     const metrics = modelMetrics(own, tasks, options.attempts);
     const config = options.models?.find((entry) => entry.id === modelId);
+    const comparison = ablation.get(modelId);
     const scoredRun = (task: Task, attempt: number): RunRecord | undefined =>
       own.find(
         (run) => run.taskId === task.id && run.attempt === attempt && run.status === "scored",
@@ -423,6 +752,7 @@ export function buildAggregate(
             canonicalMatch: first?.canonicalMatch ?? null,
           };
         }),
+        ...(comparison !== undefined ? { ablation: comparison } : {}),
       },
     };
   });
