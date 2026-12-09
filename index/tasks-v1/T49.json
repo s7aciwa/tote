@@ -1,0 +1,19 @@
+{
+  "id": "T49",
+  "group": 8,
+  "title": "Every match is out of stock",
+  "store": "usd-outdoors.v1.example",
+  "prompt": "Find the Drywick shelter tarp in color Olive, quantity 1, under 100.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "99.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

@@ -1,0 +1,49 @@
+{
+  "id": "T16",
+  "group": 3,
+  "title": "Trainer in US 10.5",
+  "store": "eur-footwear.v1.example",
+  "prompt": "Find the Pebblestep court trainer in size US 10.5, quantity 1, under 130.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "129.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Pebblestep court trainer"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "US 10.5"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 13000,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/813060"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/813060"]
+}

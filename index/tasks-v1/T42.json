@@ -1,0 +1,52 @@
+{
+  "id": "T42",
+  "group": 7,
+  "title": "Dish that is not final sale",
+  "store": "eur-kitchen.v1.example",
+  "prompt": "Find the Ladlekin serving dish with a return policy that is not final sale, quantity 1, under 40.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "39.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Ladlekin serving dish"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "return_policy",
+            "op": "ne",
+            "value": "final sale"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 4000,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/815160"],
+    ["gid://shopify/ProductVariant/815180"]
+  ],
+  "canonicalVariants": ["gid://shopify/ProductVariant/815160"]
+}

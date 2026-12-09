@@ -3,7 +3,8 @@
  *
  * Before every model call the ledger charges that call's reserve: the worst case of one
  * HTTP attempt (an input bound read from the step's input size, capped by the model's
- * input limit, plus the model's own output limit, at the model's prices) times the
+ * input limit, plus maxTokens when the price sets it and otherwise the model's own output
+ * limit, at the model's prices) times the
  * attempts the adapter may make. A call whose reserve does not fit under the cap is not
  * made, and the run stops. After the call the reserve is replaced by what the step cost;
  * a step that throws keeps its full reserve charged, since the provider may have billed
@@ -55,7 +56,7 @@ export function attemptWorstUsd(input: ModelStepInput, price: ModelPrice): numbe
   return costUsd(
     {
       inputTokens: Math.min(inputTokenBound(input), price.maxInputTokensPerStep),
-      outputTokens: price.maxOutputTokensPerStep,
+      outputTokens: price.maxTokens ?? price.maxOutputTokensPerStep,
     },
     price,
   );

@@ -1,0 +1,52 @@
+{
+  "id": "T44",
+  "group": 7,
+  "title": "Hat that is not large",
+  "store": "usd-outdoors.v1.example",
+  "prompt": "Find the Pinetrail sun hat, not the large one, quantity 1, under 35.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "34.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Pinetrail sun hat"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Size",
+            "op": "ne",
+            "value": "L"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 3500,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/812160"],
+    ["gid://shopify/ProductVariant/812161"]
+  ],
+  "canonicalVariants": ["gid://shopify/ProductVariant/812160"]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "T19",
+  "group": 3,
+  "title": "UK 9 when only EU 43 is listed",
+  "store": "eur-footwear.v1.example",
+  "prompt": "Find the Mossglen court shoe in size UK 9, quantity 1, under 130.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "129.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

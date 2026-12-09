@@ -1,0 +1,59 @@
+{
+  "id": "T01",
+  "group": 1,
+  "title": "Navy wool jacket",
+  "store": "usd-apparel.v1.example",
+  "prompt": "Find the Nimbuslane road jacket in size M, color Navy, wool, quantity 1, under 90.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "89.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Nimbuslane road jacket"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "M"
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Navy"
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "wool"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 9000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/810000"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/810000"]
+}

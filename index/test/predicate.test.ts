@@ -67,6 +67,33 @@ describe("evaluatePredicate", () => {
     expect(result.failures).toContain("line 1 is not a catalog variant");
   });
 
+  it("rejects a subtotal whose lines are in another currency", () => {
+    const priced: Predicate = {
+      kind: "cart",
+      lines: [{ quantity: 1, where: [{ field: "variant_id", op: "eq", value: V(101) }] }],
+      subtotal: [{ field: "subtotal", op: "lt", value: 100000, currency: "EUR" }],
+    };
+    expect(evaluatePredicate(priced, one(101), catalog).pass).toBe(false);
+    expect(evaluatePredicate(priced, one(101), catalog).failures.join(" ")).toContain("EUR");
+    const usd: Predicate = {
+      ...priced,
+      subtotal: [{ field: "subtotal", op: "lt", value: 100000, currency: "USD" }],
+    };
+    expect(evaluatePredicate(usd, one(101), catalog).pass).toBe(true);
+  });
+
+  it("does not match a cart longer than 5 lines", () => {
+    const wide: Predicate = {
+      kind: "cart",
+      lines: Array.from({ length: 6 }, () => ({
+        quantity: 1,
+        where: [{ field: "variant_id", op: "eq" as const, value: V(101) }],
+      })),
+    };
+    const lines = Array.from({ length: 6 }, () => ({ variantId: V(101), quantity: 1 }));
+    expect(evaluatePredicate(wide, lines, catalog).pass).toBe(false);
+  });
+
   it("passes refusal tasks only with no line", () => {
     expect(evaluatePredicate(task("T23").predicate, [], catalog).pass).toBe(true);
     const bought = evaluatePredicate(task("T23").predicate, one(109), catalog);

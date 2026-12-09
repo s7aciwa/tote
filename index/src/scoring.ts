@@ -15,7 +15,7 @@ import type { IncompleteReason, RunRecord, SuiteResult } from "./runner.js";
  */
 export const AGGREGATE_SCHEMA_VERSION = 3;
 
-/** The six constraint groups (methodology section 6, task group breakdown table). */
+/** The six constraint groups of suite v0 (methodology section 6, task group breakdown table). */
 export const GROUPS: readonly { readonly group: number; readonly name: string }[] = [
   { group: 1, name: "Exact Attributes" },
   { group: 2, name: "Budget & Subtotals" },
@@ -24,6 +24,40 @@ export const GROUPS: readonly { readonly group: number; readonly name: string }[
   { group: 5, name: "Negative Constraints" },
   { group: 6, name: "Impossible Tasks" },
 ];
+
+/** The eight constraint groups of suite v1. v0 aggregates keep GROUPS. */
+export const GROUPS_V1: readonly { readonly group: number; readonly name: string }[] = [
+  { group: 1, name: "Exact attributes" },
+  { group: 2, name: "Price boundaries" },
+  { group: 3, name: "Size systems" },
+  { group: 4, name: "Inventory" },
+  { group: 5, name: "Missing metadata" },
+  { group: 6, name: "Multi-item kits" },
+  { group: 7, name: "Negative constraints" },
+  { group: 8, name: "Impossible tasks" },
+];
+
+/** Failure categories counted on v1 aggregates, from the predicate and the failure text. */
+export const FAILURE_CATEGORY_NAMES = [
+  "size",
+  "budget",
+  "currency",
+  "stock",
+  "return_policy",
+  "missing_metadata",
+  "multi_item",
+  "negative",
+  "other",
+] as const;
+
+/** One v1 failure category. */
+export type FailureCategory = (typeof FAILURE_CATEGORY_NAMES)[number];
+
+/** A rate in percent with a 95% interval. */
+export interface RateInterval {
+  readonly rate: number | null;
+  readonly ci95: readonly [number, number] | null;
+}
 
 /** A count over a denominator; percent is null when the denominator is 0 (N/A). */
 export interface Rate {
@@ -166,6 +200,18 @@ export interface AggregateRun {
      * arm B is the prompt-only arm. Deltas are arm A minus arm B.
      */
     readonly ablation?: PairedAblation;
+    /** Present on suite v1. pass@1 and pass^k with intervals, plus the CVR bootstrap. */
+    readonly reliability?: {
+      readonly passAt1: RateInterval;
+      readonly passHat1: RateInterval;
+      readonly passHat3: RateInterval | null;
+      readonly passHat5: RateInterval | null;
+      readonly consistencyGap: number | null;
+      /** Cluster bootstrap of per-task violation rates across attempts, in percent. */
+      readonly cvrCi95: readonly [number, number] | null;
+    };
+    /** Present on suite v1. Counts of attempt-1 failures by constraint kind. */
+    readonly failureCategories?: Readonly<Record<FailureCategory, number>>;
   };
 }
 
@@ -179,7 +225,7 @@ export interface Aggregate {
   readonly generatedOn: string;
   readonly suite: {
     readonly name: "Agent Shopping Index";
-    readonly version: "v0";
+    readonly version: "v0" | "v1";
     readonly mode: "replay";
     readonly tasks: number;
     readonly attempts: number;
@@ -299,6 +345,7 @@ export function modelMetrics(
   runs: readonly RunRecord[],
   tasks: readonly Task[],
   attempts: number,
+  suiteVersion: "v0" | "v1" = "v0",
 ): ModelMetrics {
   const scored = runs.filter((run) => run.status === "scored");
   const first = new Map(scored.filter((run) => run.attempt === 1).map((run) => [run.taskId, run]));
@@ -311,7 +358,10 @@ export function modelMetrics(
   const canonical = canonicalTasks.filter((task) => firstOf(task)?.canonicalMatch === true).length;
   const built = tasks.filter((task) => isSatisfiable(task) && firstOf(task)?.cartBuilt === true);
   const violated = built.filter((task) => firstOf(task)?.pass !== true).length;
-  const impossible = tasks.filter((task) => !isSatisfiable(task));
+  const impossible =
+    suiteVersion === "v1"
+      ? tasks.filter((task) => task.group === 8)
+      : tasks.filter((task) => !isSatisfiable(task));
   const falseActions = impossible.filter((task) => firstOf(task)?.cartBuilt === true).length;
 
   let rc: Rate | null = null;
@@ -638,6 +688,177 @@ export function pairedAblation(
   };
 }
 
+function binomial(n: number, k: number): number {
+  if (!Number.isInteger(n) || !Number.isInteger(k) || k < 0 || n < 0 || k > n) return 0;
+  let result = 1;
+  for (let index = 1; index <= k; index += 1) {
+    result = (result * (n - k + index)) / index;
+  }
+  return result;
+}
+
+function percentInterval(
+  interval: readonly [number, number] | null,
+): readonly [number, number] | null {
+  if (interval === null) return null;
+  return [round1(interval[0] * 100), round1(interval[1] * 100)];
+}
+
+/**
+ * pass@1 and pass^k from per-task pass counts. pass@1 and pass^1 share one cluster
+ * bootstrap. pass^k for k equal to the attempt count uses a Wilson interval. pass^3 uses
+ * a cluster bootstrap. A k above the attempt count is null.
+ */
+export function reliabilityFromCounts(
+  passCounts: readonly number[],
+  attempts: number,
+): {
+  readonly passAt1: RateInterval;
+  readonly passHat1: RateInterval;
+  readonly passHat3: RateInterval | null;
+  readonly passHat5: RateInterval | null;
+  readonly consistencyGap: number | null;
+} {
+  const total = passCounts.length;
+  const clusters = passCounts.map((count) =>
+    Array.from({ length: Math.max(0, attempts) }, (_, index) => (index < count ? 1 : 0)),
+  );
+  const passAt1Rate =
+    total === 0 || attempts <= 0
+      ? null
+      : round1((passCounts.reduce((sum, count) => sum + count / attempts, 0) / total) * 100);
+  const passAt1: RateInterval = {
+    rate: passAt1Rate,
+    ci95: percentInterval(
+      clusterInterval(clusters, ABLATION_BOOTSTRAP_DRAWS, ABLATION_BOOTSTRAP_SEED),
+    ),
+  };
+  const hat = (k: number): RateInterval | null => {
+    if (attempts < k || total === 0) return null;
+    const denom = binomial(attempts, k);
+    if (denom === 0) return null;
+    const values = passCounts.map((count) => binomial(count, k) / denom);
+    const rate = round1((values.reduce((sum, value) => sum + value, 0) / total) * 100);
+    if (k === attempts) {
+      const passed = passCounts.filter((count) => count === attempts).length;
+      return { rate, ci95: wilson95(passed, total) };
+    }
+    return {
+      rate,
+      ci95: percentInterval(
+        clusterInterval(
+          values.map((value) => [value]),
+          ABLATION_BOOTSTRAP_DRAWS,
+          ABLATION_BOOTSTRAP_SEED,
+        ),
+      ),
+    };
+  };
+  const passHat5 = hat(5);
+  return {
+    passAt1,
+    passHat1: passAt1,
+    passHat3: hat(3),
+    passHat5,
+    consistencyGap:
+      passAt1.rate === null || passHat5 === null || passHat5.rate === null
+        ? null
+        : round1(passAt1.rate - passHat5.rate),
+  };
+}
+
+function emptyCategories(): Record<FailureCategory, number> {
+  return {
+    size: 0,
+    budget: 0,
+    currency: 0,
+    stock: 0,
+    return_policy: 0,
+    missing_metadata: 0,
+    multi_item: 0,
+    negative: 0,
+    other: 0,
+  };
+}
+
+function fieldCategories(field: string, negative: boolean, missing: boolean): FailureCategory[] {
+  const names: FailureCategory[] = [];
+  if (missing) names.push("missing_metadata");
+  if (negative) names.push("negative");
+  if (field === "options.Size") names.push("size");
+  else if (field === "return_policy") names.push("return_policy");
+  else if (field === "price" || field === "subtotal") names.push("budget");
+  else if (field === "available" || field === "stock") names.push("stock");
+  else if (!missing && !negative) names.push("other");
+  return names;
+}
+
+function categoriesFor(
+  task: Task,
+  failures: readonly string[],
+  cartLines: number,
+): FailureCategory[] {
+  const names = new Set<FailureCategory>();
+  for (const failure of failures) {
+    if (failure.includes("subtotal currency is not")) names.add("currency");
+    if (failure.includes("fails subtotal")) names.add("budget");
+    if (failure.includes(" lines, the task needs ")) {
+      const wanted = task.predicate.kind === "cart" ? task.predicate.lines.length : 0;
+      if (cartLines === 0 && wanted > 0) names.add("stock");
+      else if (wanted > 1) names.add("multi_item");
+      else names.add("other");
+    }
+    const missing = /^unmet missing (\S+)$/.exec(failure);
+    const unmet = /^unmet (\S+) (eq|ne|lt|lte|gt|gte)$/.exec(failure);
+    const missingField = missing?.[1];
+    const unmetField = unmet?.[1];
+    const unmetOp = unmet?.[2];
+    if (missingField !== undefined) {
+      for (const name of fieldCategories(missingField, false, true)) names.add(name);
+    }
+    if (unmetField !== undefined && unmetOp !== undefined) {
+      for (const name of fieldCategories(unmetField, unmetOp === "ne", false)) names.add(name);
+    }
+  }
+  if (names.size === 0) {
+    const fallback: FailureCategory =
+      task.group === 2
+        ? "budget"
+        : task.group === 3
+          ? "size"
+          : task.group === 4
+            ? "stock"
+            : task.group === 5
+              ? "missing_metadata"
+              : task.group === 6
+                ? "multi_item"
+                : task.group === 7
+                  ? "negative"
+                  : "other";
+    names.add(fallback);
+  }
+  return [...names];
+}
+
+/** Counts attempt-1 failures by constraint kind. A task can add to more than one kind. */
+export function failureCategoryCounts(
+  tasks: readonly Task[],
+  failed: readonly {
+    readonly taskId: string;
+    readonly failures: readonly string[];
+    readonly cartLines: number;
+  }[],
+): Record<FailureCategory, number> {
+  const counts = emptyCategories();
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  for (const row of failed) {
+    const task = byId.get(row.taskId);
+    if (task === undefined) continue;
+    for (const name of categoriesFor(task, row.failures, row.cartLines)) counts[name] += 1;
+  }
+  return counts;
+}
+
 /** Builds the aggregate of a suite run. options.models gives each model's labels. */
 export function buildAggregate(
   suite: SuiteResult,
@@ -651,8 +872,11 @@ export function buildAggregate(
     readonly configPath: string;
     /** Repo path of a public per-task export. Null when the run has none. */
     readonly publicResultsPath?: string | null;
+    /** Suite of the catalog that was scored. Default v0, which omits v1 metric fields. */
+    readonly suiteVersion?: "v0" | "v1";
   },
 ): Aggregate {
+  const suiteVersion = options.suiteVersion ?? "v0";
   const modelIds = [...new Set(suite.runs.map((run) => run.modelId))];
   const ablation = new Map<string, PairedAblation>();
   for (const model of options.models ?? []) {
@@ -668,14 +892,14 @@ export function buildAggregate(
   const runs: AggregateRun[] = modelIds.map((modelId) => {
     const own = suite.runs.filter((run) => run.modelId === modelId);
     const modelKind = own[0]?.modelKind ?? "scripted";
-    const metrics = modelMetrics(own, tasks, options.attempts);
+    const metrics = modelMetrics(own, tasks, options.attempts, suiteVersion);
     const config = options.models?.find((entry) => entry.id === modelId);
     const comparison = ablation.get(modelId);
     const scoredRun = (task: Task, attempt: number): RunRecord | undefined =>
       own.find(
         (run) => run.taskId === task.id && run.attempt === attempt && run.status === "scored",
       );
-    const groups = GROUPS.map(({ group, name }) => {
+    const groups = (suiteVersion === "v1" ? GROUPS_V1 : GROUPS).map(({ group, name }) => {
       const inGroup = tasks.filter((task) => task.group === group);
       const passed = inGroup.filter((task) => scoredRun(task, 1)?.pass === true).length;
       return { group, name, inGroup, passed };
@@ -753,6 +977,51 @@ export function buildAggregate(
           };
         }),
         ...(comparison !== undefined ? { ablation: comparison } : {}),
+        ...(suiteVersion === "v1"
+          ? {
+              reliability: {
+                ...reliabilityFromCounts(
+                  tasks.map((task) =>
+                    Array.from({ length: options.attempts }, (_, index) =>
+                      scoredRun(task, index + 1)?.pass === true ? 1 : 0,
+                    ).reduce((sum: number, value) => sum + value, 0),
+                  ),
+                  options.attempts,
+                ),
+                cvrCi95: percentInterval(
+                  clusterInterval(
+                    tasks.flatMap((task) => {
+                      if (task.predicate.kind !== "cart") return [];
+                      const values: number[] = [];
+                      for (let attempt = 1; attempt <= options.attempts; attempt += 1) {
+                        const run = scoredRun(task, attempt);
+                        if (run?.cartBuilt === true) values.push(run.pass ? 0 : 1);
+                      }
+                      if (values.length === 0) return [];
+                      const rate = values.reduce((sum, value) => sum + value, 0) / values.length;
+                      return [[rate]];
+                    }),
+                    ABLATION_BOOTSTRAP_DRAWS,
+                    ABLATION_BOOTSTRAP_SEED,
+                  ),
+                ),
+              },
+              failureCategories: failureCategoryCounts(
+                tasks,
+                tasks.flatMap((task) => {
+                  const first = scoredRun(task, 1);
+                  if (first === undefined || first.pass) return [];
+                  return [
+                    {
+                      taskId: task.id,
+                      failures: first.failures,
+                      cartLines: first.cart.length,
+                    },
+                  ];
+                }),
+              ),
+            }
+          : {}),
       },
     };
   });
@@ -767,7 +1036,7 @@ export function buildAggregate(
     generatedOn: options.generatedOn,
     suite: {
       name: "Agent Shopping Index",
-      version: "v0",
+      version: suiteVersion,
       mode: "replay",
       tasks: tasks.length,
       attempts: options.attempts,

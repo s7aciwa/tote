@@ -1,0 +1,59 @@
+{
+  "id": "T02",
+  "group": 1,
+  "title": "Forest linen shirt",
+  "store": "usd-apparel.v1.example",
+  "prompt": "Find the Bramblewick linen shirt in size L, color Forest, linen, quantity 1, under 70.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "69.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Bramblewick linen shirt"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "L"
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Forest"
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "linen"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 7000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/810020"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/810020"]
+}

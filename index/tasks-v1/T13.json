@@ -1,0 +1,19 @@
+{
+  "id": "T13",
+  "group": 2,
+  "title": "Scarf budget in EUR",
+  "store": "usd-apparel.v1.example",
+  "prompt": "Find the Marigold wool scarf in color Rust, quantity 1, under 95.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "95.00",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

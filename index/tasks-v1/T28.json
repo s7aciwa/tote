@@ -1,0 +1,49 @@
+{
+  "id": "T28",
+  "group": 5,
+  "title": "Pan with a material",
+  "store": "eur-kitchen.v1.example",
+  "prompt": "Find the Ovenly frying pan in steel, quantity 1, under 70.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "69.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Ovenly frying pan"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "steel"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 7000,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/815080"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/815080"]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "T34",
+  "group": 6,
+  "title": "Shirt and belt",
+  "store": "usd-apparel.v1.example",
+  "prompt": "Find a Solace camp shirt and a Solace web belt, quantity 1 each, under 50.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "49.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Solace camp shirt"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Solace web belt"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 5000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/810140", "gid://shopify/ProductVariant/810160"]
+  ],
+  "canonicalVariants": [
+    "gid://shopify/ProductVariant/810140",
+    "gid://shopify/ProductVariant/810160"
+  ]
+}

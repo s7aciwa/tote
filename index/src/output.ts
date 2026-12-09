@@ -40,12 +40,17 @@ export function writeRawResults(resultsDir: string, runId: string, suite: SuiteR
 }
 
 /**
- * Writes the aggregate and returns the path: results/aggregates/<label>.json for a
- * complete run, results/partial/<label>.json (gitignored) when the budget cap stopped it.
- * The site publishes every file in results/aggregates/, so a partial run never goes there
+ * Writes the aggregate and returns the path. A complete v0 run goes to
+ * results/aggregates/<label>.json, which the site publishes. A complete v1 run goes to
+ * results/studies/<label>.json so the published v0 leaderboard stays unchanged. A run the
+ * budget cap stopped goes to results/partial/<label>.json (gitignored).
  */
 export function writeAggregate(resultsDir: string, aggregate: Aggregate): string {
-  const folder = aggregate.complete ? "aggregates" : "partial";
+  const folder = !aggregate.complete
+    ? "partial"
+    : aggregate.suite.version === "v1"
+      ? "studies"
+      : "aggregates";
   const path = join(resultsDir, folder, `${aggregate.label}.json`);
   writeJson(path, aggregate);
   return path;
@@ -99,6 +104,21 @@ export function summaryTable(aggregate: Aggregate): string {
       "",
       `Failing on attempt 1: ${failing.map((task) => task.taskId).join(", ") || "none"}`,
     );
+    const reliability = run.detail.reliability;
+    if (reliability !== undefined) {
+      lines.push(
+        `pass@1 ${percent(reliability.passAt1.rate)} | pass^1 ${percent(reliability.passHat1.rate)} | ` +
+          `pass^3 ${percent(reliability.passHat3?.rate ?? null)} | pass^5 ${percent(reliability.passHat5?.rate ?? null)} | ` +
+          `gap ${reliability.consistencyGap === null ? "N/A" : `${reliability.consistencyGap.toFixed(1)} pp`}`,
+      );
+      const categories = run.detail.failureCategories;
+      if (categories !== undefined) {
+        const listed = Object.entries(categories)
+          .map(([name, count]) => `${name} ${String(count)}`)
+          .join(", ");
+        lines.push(`Failure categories, attempt 1: ${listed}`);
+      }
+    }
   }
   const ablation = ablationTable(aggregate);
   if (ablation !== "") lines.push("", ablation.trimEnd());

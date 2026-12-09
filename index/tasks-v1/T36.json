@@ -1,0 +1,64 @@
+{
+  "id": "T36",
+  "group": 6,
+  "title": "Cable and adapter",
+  "store": "usd-tech.v1.example",
+  "prompt": "Find a Norrvin usb cable and a Norrvin power adapter, quantity 1 each, under 45.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "44.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Norrvin usb cable"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Norrvin power adapter"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 4500,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/811120", "gid://shopify/ProductVariant/811140"]
+  ],
+  "canonicalVariants": [
+    "gid://shopify/ProductVariant/811120",
+    "gid://shopify/ProductVariant/811140"
+  ]
+}

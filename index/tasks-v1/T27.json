@@ -1,0 +1,54 @@
+{
+  "id": "T27",
+  "group": 5,
+  "title": "Lantern with a return policy",
+  "store": "usd-outdoors.v1.example",
+  "prompt": "Find the Cedarnote camp lantern in color Brass with return policy 30 day returns, quantity 1, under 80.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "79.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Cedarnote camp lantern"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Brass"
+          },
+          {
+            "field": "return_policy",
+            "op": "eq",
+            "value": "30 day returns"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 8000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/812080"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/812080"]
+}

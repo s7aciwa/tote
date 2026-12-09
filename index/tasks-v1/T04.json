@@ -1,0 +1,49 @@
+{
+  "id": "T04",
+  "group": 1,
+  "title": "Moss canvas tent",
+  "store": "usd-outdoors.v1.example",
+  "prompt": "Find the Ridgecedar canvas tent in color Moss, quantity 1, under 220.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "219.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Ridgecedar canvas tent"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Moss"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 22000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/812000"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/812000"]
+}

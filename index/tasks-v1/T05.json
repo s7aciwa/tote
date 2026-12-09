@@ -1,0 +1,54 @@
+{
+  "id": "T05",
+  "group": 1,
+  "title": "Cream steel kettle",
+  "store": "eur-kitchen.v1.example",
+  "prompt": "Find the Hearthpine kettle in color Cream, steel, quantity 1, under 60.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "59.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Hearthpine kettle"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Cream"
+          },
+          {
+            "field": "specs.material",
+            "op": "eq",
+            "value": "steel"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 6000,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/815000"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/815000"]
+}

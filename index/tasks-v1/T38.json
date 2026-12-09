@@ -1,0 +1,64 @@
+{
+  "id": "T38",
+  "group": 6,
+  "title": "Sleeve and stand",
+  "store": "eur-electronics.v1.example",
+  "prompt": "Find a Melrow laptop sleeve and a Melrow laptop stand, quantity 1 each, under 55.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "54.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Melrow laptop sleeve"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Melrow laptop stand"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 5500,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/814100", "gid://shopify/ProductVariant/814120"]
+  ],
+  "canonicalVariants": [
+    "gid://shopify/ProductVariant/814100",
+    "gid://shopify/ProductVariant/814120"
+  ]
+}

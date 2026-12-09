@@ -137,10 +137,14 @@ export function createReplayBackend(catalog: Catalog): ReplayBackend {
     const shop = shopOf(request);
     const lines: SimLine[] = [];
     const messages: SimMessage[] = [];
+    const currencies = new Set<string>();
     for (const item of args.data.cart.line_items) {
       const record = catalog.variant(item.item.id);
       // A variant of another store or outside the catalog is a miss, not a cart.
       if (record === undefined || record.shop !== shop) return undefined;
+      currencies.add(record.price.currency);
+      // A cart is one currency. Mixed lines are a miss, not a converted cart.
+      if (currencies.size > 1) return undefined;
       if (record.stock < item.quantity) {
         // Live create_cart leaves an out-of-stock item out and says so with this code
         // (lead trace 2026-11-20, packages/agent/test/fixtures/create_cart).
@@ -153,6 +157,8 @@ export function createReplayBackend(catalog: Catalog): ReplayBackend {
       }
       lines.push({ record, quantity: item.quantity });
     }
+    const currency = currencies.values().next().value;
+    if (currency === undefined) return undefined;
     created += 1;
     const cartId = `gid://shopify/Cart/replay_${created}`;
     live.set(cartId, {
@@ -163,7 +169,7 @@ export function createReplayBackend(catalog: Catalog): ReplayBackend {
         quantity: line.quantity,
       })),
     });
-    return cartResult(cartId, lines, messages);
+    return cartResult(cartId, lines, messages, currency);
   };
 
   const cancelCart = (request: UcpRequest): unknown => {

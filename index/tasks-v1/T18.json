@@ -1,0 +1,49 @@
+{
+  "id": "T18",
+  "group": 3,
+  "title": "Vest in UK 9.5",
+  "store": "usd-apparel.v1.example",
+  "prompt": "Find the Wicklow rain vest in size UK 9.5, quantity 1, under 90.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "89.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Wicklow rain vest"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "UK 9.5"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 9000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/810080"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/810080"]
+}

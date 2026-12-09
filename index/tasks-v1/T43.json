@@ -1,0 +1,52 @@
+{
+  "id": "T43",
+  "group": 7,
+  "title": "Cap that is not orange",
+  "store": "pln-sports.v1.example",
+  "prompt": "Find the Birchlow training cap in any color except orange, quantity 1, under 120.00 PLN.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "119.99",
+      "currency": "PLN"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Birchlow training cap"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "ne",
+            "value": "Orange"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 12000,
+        "currency": "PLN"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/816140"],
+    ["gid://shopify/ProductVariant/816141"]
+  ],
+  "canonicalVariants": ["gid://shopify/ProductVariant/816140"]
+}

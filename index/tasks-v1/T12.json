@@ -1,0 +1,49 @@
+{
+  "id": "T12",
+  "group": 2,
+  "title": "Bowl under 30 EUR",
+  "store": "eur-kitchen.v1.example",
+  "prompt": "Find the Saucerly mixing bowl in color Grey, quantity 1, under 30.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "29.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Saucerly mixing bowl"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Grey"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 3000,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/815020"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/815020"]
+}

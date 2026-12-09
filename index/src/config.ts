@@ -18,10 +18,16 @@ const price = z.strictObject({
   maxInputTokensPerStep: z.number().int().positive(),
   /**
    * The model's own output limit in tokens, thinking included: the most one request can
-   * produce. It must be the provider's limit, not a wish: the OpenRouter adapter sends no
-   * max_tokens, so this is what bounds a step's output cost.
+   * produce. It must be the provider's limit, not a wish. When maxTokens is omitted, the
+   * request sends no max_tokens and this limit is what the step reserve uses.
    */
   maxOutputTokensPerStep: z.number().int().positive(),
+  /**
+   * Optional cap sent as max_tokens and used as the output reserve. When omitted, the
+   * reserve stays on maxOutputTokensPerStep and the request sends no max_tokens. It cannot
+   * exceed maxOutputTokensPerStep.
+   */
+  maxTokens: z.number().int().positive().optional(),
   /** A higher rate for prompts above a size (Haiku 5.5 above 100,000 input tokens). */
   longPrompt: z
     .strictObject({
@@ -79,8 +85,10 @@ const config = z.strictObject({
   $comment: z.string().optional(),
   /** Name of the aggregate file under results/aggregates/. */
   label: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
-  /** v0 runs offline only (Mode B). */
+  /** Runs offline only (Mode B). */
   mode: z.literal("replay"),
+  /** Which catalog, tasks and reference plan to load. Default v0. */
+  suite: z.enum(["v0", "v1"]).default("v0"),
   /** Hard cap on model spend for the whole run, in USD. Default 0. */
   budgetUsd: z.number().nonnegative().default(0),
   /** Attempts per task. Published metrics use attempt 1; RC needs 3. */
@@ -194,6 +202,15 @@ export function checkBudgetPolicy(run: RunConfig): ReadonlyMap<string, ModelPric
     const entryPrice = run.prices[entry.id];
     if (entryPrice === undefined) {
       throw new IndexError("budget_required", `Model ${entry.id} has no entry in prices.`);
+    }
+    if (
+      entryPrice.maxTokens !== undefined &&
+      entryPrice.maxTokens > entryPrice.maxOutputTokensPerStep
+    ) {
+      throw new IndexError(
+        "invalid_config",
+        `Model ${entry.id} maxTokens is above maxOutputTokensPerStep.`,
+      );
     }
     prices.set(entry.id, entryPrice);
   }

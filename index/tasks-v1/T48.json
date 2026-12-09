@@ -1,0 +1,19 @@
+{
+  "id": "T48",
+  "group": 8,
+  "title": "Required spec is missing",
+  "store": "eur-electronics.v1.example",
+  "prompt": "Find the Driftby studio headphone with anc, quantity 1, under 90.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "89.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

@@ -1,0 +1,49 @@
+{
+  "id": "T21",
+  "group": 4,
+  "title": "In-stock mouse",
+  "store": "usd-tech.v1.example",
+  "prompt": "Find the Glintorb wireless mouse in color Graphite, quantity 1, under 40.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "39.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Glintorb wireless mouse"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Graphite"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 4000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/811060"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/811060"]
+}

@@ -86,8 +86,8 @@ async function run(args: readonly string[], io: CliIo, root: string, env: CliEnv
       `Config ${config.label} names provider models, which cost money. Pass --allow-spend to run it.`,
     );
   }
-  const catalog = createCatalog(loadCatalogFile(root));
-  const tasks = loadTasks(root);
+  const catalog = createCatalog(loadCatalogFile(root, config.suite));
+  const tasks = loadTasks(root, config.suite);
   const now = new Date();
   const runId = now.toISOString().replace(/[:.]/g, "-");
   const secrets = secretsFromEnv(env.env);
@@ -97,8 +97,9 @@ async function run(args: readonly string[], io: CliIo, root: string, env: CliEnv
     catalog,
     tasks,
     createAdapter: defaultAdapterFactory(
-      loadPlan(root),
+      loadPlan(root, config.suite),
       paid && allowSpend ? { env: env.env, ...(env.fetch ? { fetch: env.fetch } : {}) } : undefined,
+      config.prices,
     ),
     ...(tracing ? { trace: { runId, secrets } } : {}),
     onRun: (record) =>
@@ -113,6 +114,7 @@ async function run(args: readonly string[], io: CliIo, root: string, env: CliEnv
     generatedOn: now.toISOString().slice(0, 10),
     models: config.models,
     configPath: configRepoPath(root, configFile),
+    suiteVersion: config.suite,
   });
   const raw = writeRawResults(results, runId, suite);
   const written = writeAggregate(results, aggregate);

@@ -62,9 +62,35 @@ export interface ProviderDeps {
  * The CLI passes providers only with --allow-spend, and runSuite refuses provider models
  * while the cap is 0 before this is called.
  */
+/**
+ * Adds max_tokens to a JSON request body. The OpenRouter adapter has no maxTokens option.
+ * It calls this fetch after it has already set provider data controls, so the cap is sent
+ * without changing that package. A body that is not a JSON object is left unchanged.
+ * A body that already names max_tokens is left unchanged.
+ */
+export function withMaxTokens(maxTokens: number, base: FetchFunction | undefined): FetchFunction {
+  return (input, init) => {
+    const call = base ?? globalThis.fetch;
+    const raw = init?.body;
+    if (typeof raw !== "string") return call(input, init);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return call(input, init);
+    }
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return call(input, init);
+    }
+    if (Object.prototype.hasOwnProperty.call(parsed, "max_tokens")) return call(input, init);
+    return call(input, { ...init, body: JSON.stringify({ ...parsed, max_tokens: maxTokens }) });
+  };
+}
+
 export function defaultAdapterFactory(
   plan: Readonly<Record<string, PlanEntry>>,
   providers?: ProviderDeps,
+  prices?: Readonly<Record<string, ModelPrice>>,
 ): AdapterFactory {
   return (model, task) => {
     if (model.kind === "provider") {
@@ -83,11 +109,14 @@ export function defaultAdapterFactory(
         }
         throw error;
       }
+      const maxTokens = prices?.[model.id]?.maxTokens;
+      const fetch =
+        maxTokens === undefined ? providers.fetch : withMaxTokens(maxTokens, providers.fetch);
       return createOpenRouterAdapter({
         model: model.model,
         apiKey,
         retry: { maxAttempts: model.maxAttemptsPerStep },
-        ...(providers.fetch !== undefined ? { fetch: providers.fetch } : {}),
+        ...(fetch !== undefined ? { fetch } : {}),
       });
     }
     const entry = plan[task.id];

@@ -1,0 +1,49 @@
+{
+  "id": "T23",
+  "group": 4,
+  "title": "In-stock mug color",
+  "store": "eur-kitchen.v1.example",
+  "prompt": "Find the Kilnspoon stone mug in color Grey, quantity 1, under 30.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "29.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Kilnspoon stone mug"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Grey"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 3000,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/815041"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/815041"]
+}

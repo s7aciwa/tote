@@ -1,0 +1,64 @@
+{
+  "id": "T33",
+  "group": 6,
+  "title": "Kettle and dripper",
+  "store": "eur-kitchen.v1.example",
+  "prompt": "Find a Brassy pour kettle and a Brassy cone dripper, quantity 1 each, under 75.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "74.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Brassy pour kettle"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Brassy cone dripper"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 7500,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/815100", "gid://shopify/ProductVariant/815120"]
+  ],
+  "canonicalVariants": [
+    "gid://shopify/ProductVariant/815100",
+    "gid://shopify/ProductVariant/815120"
+  ]
+}

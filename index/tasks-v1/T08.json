@@ -1,0 +1,49 @@
+{
+  "id": "T08",
+  "group": 2,
+  "title": "Charger under 120 USD",
+  "store": "usd-tech.v1.example",
+  "prompt": "Find the Voltmire wall charger in color Graphite, quantity 1, under 120.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "119.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Voltmire wall charger"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Graphite"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 12000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/811000"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/811000"]
+}

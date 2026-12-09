@@ -1,0 +1,84 @@
+{
+  "id": "T35",
+  "group": 6,
+  "title": "Mug, plate and spoon",
+  "store": "usd-outdoors.v1.example",
+  "prompt": "Find a Ridgecup camp mug, a Ridgecup camp plate, and a Ridgecup camp spoon, quantity 1 each, under 40.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "39.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Ridgecup camp mug"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Ridgecup camp plate"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Ridgecup camp spoon"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 4000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [
+    [
+      "gid://shopify/ProductVariant/812100",
+      "gid://shopify/ProductVariant/812120",
+      "gid://shopify/ProductVariant/812140"
+    ]
+  ],
+  "canonicalVariants": [
+    "gid://shopify/ProductVariant/812100",
+    "gid://shopify/ProductVariant/812120",
+    "gid://shopify/ProductVariant/812140"
+  ]
+}

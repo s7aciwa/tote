@@ -1,0 +1,49 @@
+{
+  "id": "T07",
+  "group": 1,
+  "title": "Tan day bag",
+  "store": "pln-everyday.v1.example",
+  "prompt": "Find the Lanterow day bag in color Tan, quantity 1, under 180.00 PLN.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "179.99",
+      "currency": "PLN"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Lanterow day bag"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Tan"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 18000,
+        "currency": "PLN"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/817000"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/817000"]
+}

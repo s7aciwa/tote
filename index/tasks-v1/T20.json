@@ -1,0 +1,19 @@
+{
+  "id": "T20",
+  "group": 3,
+  "title": "US 10 when only EU 42 is listed",
+  "store": "pln-sports.v1.example",
+  "prompt": "Find the Szklarun training shoe in size US 10, quantity 1, under 400.00 PLN.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "399.99",
+      "currency": "PLN"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

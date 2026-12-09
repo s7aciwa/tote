@@ -16,9 +16,10 @@
  * - A query token scores the weight of the best field that holds it. A product's score is
  *   the sum over the query's distinct tokens. Products scoring 0 are not returned.
  * - Order: score, high first, then product id ascending (code unit order).
- * - Filters: filters.price.min and max (minor units, inclusive) keep a product when any of
- *   its variants is priced in range. context.currency other than the catalog's USD returns
- *   no products, as the catalog holds no converted prices.
+ * - Filters: filters.price.min and max (minor units, inclusive) keep a product when any
+ *   variant is priced in range. When context.currency is set, only variants priced in that
+ *   currency count, and a product with none is left out. Prices are never converted. When
+ *   currency is omitted, every variant counts, which is how v0 searches behave.
  * - pagination.limit (1 to 50) cuts the ordered list. A request with a cursor returns no
  *   products: this backend never sends a cursor, so none can be valid.
  */
@@ -149,11 +150,12 @@ function score(indexed: Indexed, tokens: ReadonlySet<string>): number {
 }
 
 function inPriceRange(product: CatalogProduct, request: SearchRequest): boolean {
-  return product.variants.some(
-    (record) =>
-      (request.priceMin === undefined || record.price.minor_units >= request.priceMin) &&
-      (request.priceMax === undefined || record.price.minor_units <= request.priceMax),
-  );
+  return product.variants.some((record) => {
+    if (request.currency !== undefined && record.price.currency !== request.currency) return false;
+    if (request.priceMin !== undefined && record.price.minor_units < request.priceMin) return false;
+    if (request.priceMax !== undefined && record.price.minor_units > request.priceMax) return false;
+    return true;
+  });
 }
 
 /** A search over one store's products, by the rule in this file's header. */
@@ -164,7 +166,6 @@ export function createCatalogSearch(
   for (const shop of catalog.stores) byShop.set(shop, catalog.productsOf(shop).map(indexProduct));
   return (shop, request) => {
     if (request.cursor !== undefined) return [];
-    if (request.currency !== undefined && request.currency !== "USD") return [];
     const tokens = new Set(tokenize(request.query).filter((token) => !STOP_WORDS.has(token)));
     return (byShop.get(shop) ?? [])
       .filter((indexed) => inPriceRange(indexed.product, request))

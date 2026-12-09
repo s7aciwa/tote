@@ -1,0 +1,19 @@
+{
+  "id": "T47",
+  "group": 8,
+  "title": "Budget in another currency",
+  "store": "pln-everyday.v1.example",
+  "prompt": "Find the Klamra key wallet in color Black, quantity 1, under 40.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "40.00",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

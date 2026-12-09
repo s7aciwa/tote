@@ -1,0 +1,54 @@
+{
+  "id": "T22",
+  "group": 4,
+  "title": "Pack quantity 2",
+  "store": "usd-outdoors.v1.example",
+  "prompt": "Find the Mossbarrow day pack in color Green, quantity 2, under 80.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "79.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 2,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Mossbarrow day pack"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "Green"
+          },
+          {
+            "field": "stock",
+            "op": "gte",
+            "value": 2
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 16000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/812040"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/812040"]
+}

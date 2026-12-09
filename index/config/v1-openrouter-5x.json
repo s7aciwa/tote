@@ -1,0 +1,70 @@
+{
+  "$comment": "Paid v1 run. 50 tasks, 5 attempts, three models, replay. Per task-attempt at 2.0x observed v0 tokens: claude-haiku-5-5 0.003864 USD, gpt-6-luna 0.001892 USD, gemini-3.5-flash-lite 0.006308 USD. 750 runs: haiku 0.97, luna 0.47, gemini 1.58, total 3.02 USD. High band 3.77. With a 5.5 percent fee, 3.19 base and 3.98 high. Cap 6 USD. maxTokens 16384 caps each request and the reserve. Do not start this file without --allow-spend.",
+  "label": "v1-openrouter-5x",
+  "mode": "replay",
+  "suite": "v1",
+  "budgetUsd": 6,
+  "attempts": 5,
+  "limits": {
+    "maxToolCalls": 15,
+    "maxSteps": 16,
+    "taskTimeoutMs": 1800000
+  },
+  "models": [
+    {
+      "id": "claude-haiku-5-5",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "anthropic/claude-haiku-5.5",
+      "displayName": "Claude Haiku 5.5",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2
+    },
+    {
+      "id": "gpt-6-luna",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "openai/gpt-6-luna",
+      "displayName": "GPT-6 Luna",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "kind": "provider",
+      "provider": "openrouter",
+      "model": "google/gemini-3.5-flash-lite",
+      "displayName": "Gemini 3.5 Flash-Lite",
+      "effort": "provider default",
+      "maxAttemptsPerStep": 2
+    }
+  ],
+  "prices": {
+    "claude-haiku-5-5": {
+      "inputUsdPerMTok": 0.1,
+      "outputUsdPerMTok": 0.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 128000,
+      "maxTokens": 16384,
+      "longPrompt": {
+        "aboveInputTokens": 100000,
+        "inputUsdPerMTok": 0.5,
+        "outputUsdPerMTok": 2.5
+      }
+    },
+    "gpt-6-luna": {
+      "inputUsdPerMTok": 0.1,
+      "outputUsdPerMTok": 0.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 128000,
+      "maxTokens": 16384
+    },
+    "gemini-3.5-flash-lite": {
+      "inputUsdPerMTok": 0.3,
+      "outputUsdPerMTok": 2.5,
+      "maxInputTokensPerStep": 1000000,
+      "maxOutputTokensPerStep": 65536,
+      "maxTokens": 16384
+    }
+  }
+}

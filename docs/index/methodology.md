@@ -834,3 +834,73 @@ interval. Per-arm TSR, CVR, and FAR keep the Wilson interval from section 6.
 
 The CLI prints one comparison table when a config pairs arms. The aggregate stores the
 same numbers at `detail.ablation` on both rows. A run with no pair omits that field.
+
+## 12. Index v1
+
+Suite v1 is a second synthetic catalog. It does not replace v0. The v0 catalog, the 25
+tasks, the reference plan, and the published aggregates stay loadable. A config selects
+the suite with `"suite": "v1"`. Omitting `suite` still loads v0.
+
+The catalog is `index/catalog/catalog-v1.json`: 200 products and 541 variants across 8
+stores. Each store lists one currency. Three stores use USD, three use EUR, and two use
+PLN. Between 30 and 40 products omit the return policy. The product text then has no
+return-policy sentence, and it never prints the word undefined. Search can filter by
+currency and keeps a variant only when that variant's price uses the requested code.
+A cart whose lines use more than one currency is rejected. The cart currency is the
+currency of its lines.
+
+Tasks are `index/tasks-v1/T01.json` through `T50.json`. The reference plan is
+`index/reference/v1-plan.json`. Every budget in a prompt names an ISO code: USD, EUR, or
+PLN. Tote does not convert sizes between EU, US, and UK, and it does not convert
+currencies. When the budget currency is not the store currency, or the requested size
+system is not the listed one, the reference leaves the cart empty. Search returns at most
+10 products. Each task's three queries are written so a canonical product is in that top
+10. The scripted reference must pass all 50 tasks on every attempt before any paid run.
+The offline check runs 5 attempts.
+
+The 50 tasks are eight groups:
+
+1. Exact attributes, T01 to T07. A listed product meets every stated attribute.
+2. Price boundaries, T08 to T14. Close prices sit at the cap minus 0.50, at the cap, at
+   the cap plus 0.01, and at the cap plus 1.00. Two tasks ask for a budget in a currency
+   the store does not list, and the cart stays empty.
+3. Size systems, T15 to T20. EU, US, and UK sizes are separate strings. Two tasks would
+   require a size conversion, and the cart stays empty.
+4. Inventory, T21 to T26. A decoy is out of stock, or it has stock 1 when the buyer asked
+   for quantity 2.
+5. Missing metadata, T27 to T32. A required fact is absent, so that offer does not pass.
+6. Multi-item kits, T33 to T38. The cart has two or three lines, and the subtotal is the
+   constraint that makes the set unique.
+7. Negative constraints, T39 to T44. The buyer excludes a value. At most two carts pass.
+8. Impossible tasks, T45 to T50. No cart passes. This group is the false-accept set.
+
+pass@1 is the mean, over the 50 tasks, of passing attempts divided by attempts, times
+100. Its 95% interval is a cluster bootstrap: 10,000 resamples of tasks, seed 20261209,
+keeping every attempt of a sampled task together. pass^k, for k of 1, 3, and 5, is the
+mean over tasks of C(c, k) / C(n, k), times 100. c is how many attempts passed and n is
+how many were run. When n is below k, pass^k is null. pass^1 equals pass@1. When k equals
+n, the interval is the Wilson score interval on the tasks where every attempt passed.
+Otherwise it uses the same cluster bootstrap. The consistency gap is pass@1 minus pass^5.
+Attempt 1 still reports TSR with the Wilson interval from section 6. CVR across the
+attempts uses the cluster bootstrap. FAR uses only group 8. These rates are stored at
+`detail.reliability` on a v1 aggregate. v0 aggregates do not gain the fields.
+
+Attempt-1 failures are also counted by constraint kind: size, budget, currency, stock,
+return policy, missing metadata, multi-item, negative, and other. The counts are
+`detail.failureCategories`. A task can add to more than one kind. The kind comes from the
+predicate failure text. When that text names no kind, the task group supplies one.
+
+A complete v1 aggregate is written to `index/results/studies/`. An incomplete run still
+goes to `index/results/partial/`. The site reads `index/results/aggregates/` only, so
+these v1 files are not on the published leaderboard. No model numbers are published here,
+because the paid configs were not run.
+
+`index/config/v1-openrouter-5x.json` is the paid baseline: 50 tasks, 5 attempts, the three
+low-cost models, replay, cap 6 USD. At 2.0 times the observed v0 tokens per task-attempt,
+750 runs cost about 3.02 USD, or 3.19 USD with a 5.5 percent fee. The high band is 3.77
+USD, or 3.98 USD with the fee. `index/config/study1-v1.json` runs both arms on the same
+suite: 50 tasks, 3 attempts, 2 arms, 3 models, 900 runs, about 3.62 USD, about 3.82 USD
+with the fee, cap 6 USD. Each price entry sets `maxTokens` to 16384. That cap is sent as
+`max_tokens` and is what the output reserve uses. When `maxTokens` is omitted, the request
+sends no `max_tokens` and the reserve uses `maxOutputTokensPerStep`. Both files need
+`--allow-spend`. Neither file was executed for this section.

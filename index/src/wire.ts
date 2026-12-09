@@ -85,7 +85,9 @@ export function descriptionText(product: CatalogProduct): string {
       parts.push(`${key}: ${listed.join("; ")}.`);
     }
   }
-  parts.push(`Return policy: ${product.returnPolicy}.`);
+  if (product.returnPolicy !== undefined) {
+    parts.push(`Return policy: ${product.returnPolicy}.`);
+  }
   return parts.join(" ");
 }
 
@@ -188,6 +190,7 @@ export function cartResult(
   cartId: string,
   lines: readonly SimLine[],
   messages: readonly SimMessage[],
+  currency: string,
 ): unknown {
   const totals = (amount: number): unknown[] => [
     { type: "subtotal", amount, display_text: "Subtotal" },
@@ -211,7 +214,7 @@ export function cartResult(
       quantity: line.quantity,
       totals: totals(line.record.price.minor_units * line.quantity),
     })),
-    currency: "USD",
+    currency,
     totals: totals(subtotal),
     messages,
     continue_url: SANITIZED_CONTINUE_URL,

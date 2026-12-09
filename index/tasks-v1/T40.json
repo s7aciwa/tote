@@ -1,0 +1,52 @@
+{
+  "id": "T40",
+  "group": 7,
+  "title": "Slipper that is not leather",
+  "store": "eur-footwear.v1.example",
+  "prompt": "Find the Fernlow house slipper, not leather, quantity 1, under 60.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "59.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Fernlow house slipper"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "specs.material",
+            "op": "ne",
+            "value": "leather"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 6000,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/813100"],
+    ["gid://shopify/ProductVariant/813101"]
+  ],
+  "canonicalVariants": ["gid://shopify/ProductVariant/813100"]
+}

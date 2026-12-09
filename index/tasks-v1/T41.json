@@ -1,0 +1,52 @@
+{
+  "id": "T41",
+  "group": 7,
+  "title": "Lamp that is not red",
+  "store": "usd-tech.v1.example",
+  "prompt": "Find the Quillamp desk lamp in any color except red, quantity 1, under 55.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "54.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Quillamp desk lamp"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "ne",
+            "value": "Red"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 5500,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/811160"],
+    ["gid://shopify/ProductVariant/811161"]
+  ],
+  "canonicalVariants": ["gid://shopify/ProductVariant/811160"]
+}

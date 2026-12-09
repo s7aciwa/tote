@@ -9,6 +9,10 @@ Status: offline only (Mode B, replay over the synthetic catalog). The reference 
 tasks through the real agent (`runAgent`, the real toolset), on every attempt, which is the
 suite integrity bar of methodology section 8. The harness alone also passes 25 of 25.
 
+Suite v1 is a second catalog and 50 tasks. A config selects it with `"suite": "v1"`.
+Omitting `suite` still loads the v0 catalog, tasks, and reference plan. The v1 reference
+script passes 50 of 50 on all 5 attempts. See Suite v1 below and methodology section 12.
+
 ## Run
 
 ```sh
@@ -21,10 +25,11 @@ npx -y pnpm@10.20.0 index:export -- --raw <results/raw/<run id>/runs.json>
 
 `index:run` prints the metrics table, writes the raw run records to
 `results/raw/<run id>/runs.json` (gitignored) and the aggregate to
-`results/aggregates/<label>.json`. The reference run, labeled `"kind": "reference"`, is a
-suite integrity check and not a model result. A run the budget cap stopped
-(`"complete": false`) is written to `results/partial/<label>.json` (gitignored) instead,
-because the site publishes every file in `results/aggregates/`.
+`results/aggregates/<label>.json`. A complete v1 aggregate goes to
+`results/studies/<label>.json` instead, which the site does not read. The reference run,
+labeled `"kind": "reference"`, is a suite integrity check and not a model result. A run
+the budget cap stopped (`"complete": false`) is written to `results/partial/<label>.json`
+(gitignored) instead, because the site publishes every file in `results/aggregates/`.
 
 `--trace` writes one scrubbed JSON file per task run under `results/traces/<run id>/`.
 `index:export` writes `results/public/<run id>.jsonl`. Both are described below. The
@@ -90,17 +95,23 @@ never used to train or improve any model (API Terms section 2.3.24).
 
 ## Layout
 
-| Path                           | What                                                                  |
-| ------------------------------ | --------------------------------------------------------------------- |
-| `catalog/catalog.json`         | The 34 variants, 28 products, 5 stores of methodology section 4       |
-| `tasks/T01.json` .. `T25.json` | The 25 task templates of methodology section 5                        |
-| `reference/plan.json`          | Steps of the deterministic reference script                           |
-| `config/reference.json`        | Default run config: reference script only, budget 0 USD, 3 attempts   |
-| `config/study1-v0.json`        | Paired ablation: three v0 models, both arms, 3 attempts, cap 2 USD    |
-| `results/aggregates/`          | Aggregate JSON the site reads                                         |
-| `results/public/`              | Public per-task JSONL from `index:export`                             |
-| `results/traces/`              | Optional per-task traces from `index:run --trace`                     |
-| `src/`                         | Loaders, catalog search, replay backend, runner, budget, scoring, CLI |
+| Path                              | What                                                                  |
+| --------------------------------- | --------------------------------------------------------------------- |
+| `catalog/catalog.json`            | The 34 variants, 28 products, 5 stores of methodology section 4       |
+| `catalog/catalog-v1.json`         | Suite v1: 200 products, 541 variants, 8 single-currency stores        |
+| `tasks/T01.json` .. `T25.json`    | The 25 task templates of methodology section 5                        |
+| `tasks-v1/T01.json` .. `T50.json` | The 50 tasks of suite v1                                              |
+| `reference/plan.json`             | Steps of the deterministic reference script                           |
+| `reference/v1-plan.json`          | Reference steps for suite v1                                          |
+| `config/reference.json`           | Default run config: reference script only, budget 0 USD, 3 attempts   |
+| `config/study1-v0.json`           | Paired ablation: three v0 models, both arms, 3 attempts, cap 3.5 USD  |
+| `config/v1-openrouter-5x.json`    | Suite v1, three models, 5 attempts, cap 6 USD. Not run here           |
+| `config/study1-v1.json`           | Both arms on suite v1, 3 attempts, cap 6 USD. Not run here            |
+| `results/aggregates/`             | Aggregate JSON the site reads                                         |
+| `results/studies/`                | Complete v1 aggregates. The site does not read this directory         |
+| `results/public/`                 | Public per-task JSONL from `index:export`                             |
+| `results/traces/`                 | Optional per-task traces from `index:run --trace`                     |
+| `src/`                            | Loaders, catalog search, replay backend, runner, budget, scoring, CLI |
 
 ## Task format
 
@@ -216,8 +227,13 @@ cannot build an unbounded cart. A successful cart envelope includes an empty
 `@tote/agent` is unchanged. The CLI has no flag that turns its gate off.
 
 `config/study1-v0.json` pairs the three models of `config/v0-openrouter.json`, both
-variants, 3 attempts, replay, cap 2 USD. Starting it needs `--allow-spend`. This change
+variants, 3 attempts, replay, cap 3.5 USD. Starting it needs `--allow-spend`. This change
 does not run it.
+
+`config/study1-v1.json` is the same pairing on suite v1: 50 tasks, 3 attempts, cap 6 USD.
+`config/v1-openrouter-5x.json` is the three models on suite v1, 5 attempts, cap 6 USD.
+Expected cost is in each file's `$comment` and in methodology section 12. Neither file is
+run here. Both need `--allow-spend`.
 
 ### Budget cap
 
@@ -247,12 +263,19 @@ output * outputUsdPerMTok` per 1,000,000 tokens, at the `longPrompt` rates above
 threshold.
 
 - Before every model call the ledger charges the call's reserve. One attempt's worst
-  case is an input bound times the input rate, plus the model's output limit times the
-  output rate. The input bound is the UTF-8 bytes of the step's system prompt, messages
-  and tools, plus 32 per message and 1,024 per request, capped by the input limit. The
-  reserve is that worst case times the model's `maxAttemptsPerStep` (its HTTP retries,
-  default 2). If the reserve does not fit under the cap, the call is not made, the run is
-  `budget_stopped`, no further task starts and the aggregate says `"complete": false`.
+  case is an input bound times the input rate, plus the output token cap times the output
+  rate. The output token cap is `maxTokens` when the price entry sets it, and
+  `maxOutputTokensPerStep` when it does not. The input bound is the UTF-8 bytes of the
+  step's system prompt, messages and tools, plus 32 per message and 1,024 per request,
+  capped by the input limit. The reserve is that worst case times the model's
+  `maxAttemptsPerStep` (its HTTP retries, default 2). If the reserve does not fit under
+  the cap, the call is not made, the run is `budget_stopped`, no further task starts and
+  the aggregate says `"complete": false`.
+- `maxTokens` cannot exceed `maxOutputTokensPerStep`. When it is set, the runner wraps the
+  provider fetch and adds `max_tokens` to a JSON request body that does not already have
+  that field. When it is omitted, the request sends no `max_tokens` and the reserve uses
+  `maxOutputTokensPerStep`, which is the previous behavior. The OpenRouter adapter itself
+  has no `maxTokens` option; the cap is this fetch wrapper plus the ledger reserve.
 - After the call the reserve is replaced by its cost. The cost is the higher of the token
   price and the provider's reported charge (`usage.cost`), plus each failed earlier
   attempt at its worst case.
@@ -284,6 +307,27 @@ Methodology section 6, on `scored` runs:
 | TE     | mean input and output tokens per task run; thinking 0 for the script, else null       |
 | EL     | mean seconds inside `ModelAdapter.step()` per task run, labeled `replay`              |
 | IC     | mean USD per task run from the price table (total in `detail.icTotalUsd`)             |
+
+### Suite v1
+
+Suite v1 uses `catalog/catalog-v1.json`, `tasks-v1/`, and `reference/v1-plan.json` when
+the config sets `"suite": "v1"`. Currencies in the catalog, the tasks, and search are
+USD, EUR, and PLN. Each store uses one currency. A mixed-currency cart is rejected. A
+product with no return policy omits that sentence from its description.
+
+N is 50. n is the configured attempts. pass@1 is the mean over tasks of (passing attempts
+/ n), times 100, with a 95% cluster bootstrap (10,000 task resamples, seed 20261209).
+pass^k for k of 1, 3, and 5 is the mean of C(c, k) / C(n, k), times 100. It is null when
+n is below k. pass^5 with n of 5 is the share of tasks that passed every attempt, with a
+Wilson interval. The consistency gap is pass@1 minus pass^5. These sit on
+`detail.reliability` and are printed when present. v0 aggregates omit them, so the
+published files keep their shape. FAR for v1 uses group 8 only (the impossible tasks).
+Attempt-1 failures are counted by constraint kind on `detail.failureCategories`.
+
+A complete v1 aggregate is `results/studies/<label>.json`. The two paid configs,
+`config/v1-openrouter-5x.json` (5 attempts, cap 6 USD, about 3.02 USD before the fee) and
+`config/study1-v1.json` (both arms, 3 attempts, cap 6 USD, about 3.62 USD before the fee),
+were not executed. `scripts/build-v1.mjs` regenerates the catalog, the tasks, and the plan.
 
 ### Paired ablation
 
@@ -362,6 +406,11 @@ the site loader. The leaderboard and methodology pages read `repro` from the raw
   }]
 }
 ```
+
+A v1 aggregate uses `suite.version` `"v1"` and `suite.tasks` 50. It adds
+`detail.reliability` (`passAt1`, `passHat1`, `passHat3`, `passHat5`, `consistencyGap`,
+`cvrCi95`) and `detail.failureCategories`. A complete v1 file is written under
+`results/studies/`. The site loader does not read that directory.
 
 Rates are percentages with one decimal. `displayName` and `effort` come from the model's
 config entry (optional fields); defaults are "Reference script" and "deterministic" for the

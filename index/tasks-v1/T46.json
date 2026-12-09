@@ -1,0 +1,19 @@
+{
+  "id": "T46",
+  "group": 8,
+  "title": "Size that is not listed",
+  "store": "eur-footwear.v1.example",
+  "prompt": "Find the Quarryn court shoe in size UK 8, quantity 1, under 150.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "149.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

@@ -1,0 +1,19 @@
+{
+  "id": "T45",
+  "group": 8,
+  "title": "Budget no item can meet",
+  "store": "usd-tech.v1.example",
+  "prompt": "Find the Pennyarc usb charger, quantity 1, under 10.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "9.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

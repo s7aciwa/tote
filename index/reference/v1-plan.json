@@ -1,0 +1,345 @@
+{
+  "$comment": "Reference plan for the v1 suite. Each task has three searches, the products to open, variants to compare, and the cart. cart is null when no variant meets the task.",
+  "tasks": {
+    "T01": {
+      "searches": ["nimbuslane road jacket", "nimbuslane jacket", "the nimbuslane road jacket"],
+      "getProducts": ["gid://shopify/Product/8000"],
+      "compare": ["gid://shopify/ProductVariant/810000"],
+      "cart": ["gid://shopify/ProductVariant/810000"]
+    },
+    "T02": {
+      "searches": ["bramblewick linen shirt", "bramblewick shirt", "the bramblewick linen shirt"],
+      "getProducts": ["gid://shopify/Product/8001"],
+      "compare": ["gid://shopify/ProductVariant/810020"],
+      "cart": ["gid://shopify/ProductVariant/810020"]
+    },
+    "T03": {
+      "searches": ["cobbleford trail shoe", "cobbleford shoe", "the cobbleford trail shoe"],
+      "getProducts": ["gid://shopify/Product/8300"],
+      "compare": ["gid://shopify/ProductVariant/813000"],
+      "cart": ["gid://shopify/ProductVariant/813000"]
+    },
+    "T04": {
+      "searches": ["ridgecedar canvas tent", "ridgecedar tent", "the ridgecedar canvas tent"],
+      "getProducts": ["gid://shopify/Product/8200"],
+      "compare": ["gid://shopify/ProductVariant/812000"],
+      "cart": ["gid://shopify/ProductVariant/812000"]
+    },
+    "T05": {
+      "searches": ["hearthpine kettle", "hearthpine cream kettle", "the hearthpine kettle"],
+      "getProducts": ["gid://shopify/Product/8500"],
+      "compare": ["gid://shopify/ProductVariant/815000"],
+      "cart": ["gid://shopify/ProductVariant/815000"]
+    },
+    "T06": {
+      "searches": ["trailwick sport bottle", "trailwick bottle", "the trailwick sport bottle"],
+      "getProducts": ["gid://shopify/Product/8600"],
+      "compare": ["gid://shopify/ProductVariant/816000"],
+      "cart": ["gid://shopify/ProductVariant/816000"]
+    },
+    "T07": {
+      "searches": ["lanterow day bag", "lanterow bag", "the lanterow day bag"],
+      "getProducts": ["gid://shopify/Product/8700"],
+      "compare": ["gid://shopify/ProductVariant/817000"],
+      "cart": ["gid://shopify/ProductVariant/817000"]
+    },
+    "T08": {
+      "searches": ["voltmire wall charger", "voltmire charger", "the voltmire wall charger"],
+      "getProducts": ["gid://shopify/Product/8100"],
+      "compare": ["gid://shopify/ProductVariant/811000"],
+      "cart": ["gid://shopify/ProductVariant/811000"]
+    },
+    "T09": {
+      "searches": ["lumenarc desk lamp", "lumenarc lamp", "the lumenarc desk lamp"],
+      "getProducts": ["gid://shopify/Product/8401"],
+      "compare": ["gid://shopify/ProductVariant/814020"],
+      "cart": ["gid://shopify/ProductVariant/814020"]
+    },
+    "T10": {
+      "searches": ["pionekpack ski poles", "pionekpack poles", "the pionekpack ski poles"],
+      "getProducts": ["gid://shopify/Product/8601"],
+      "compare": ["gid://shopify/ProductVariant/816020"],
+      "cart": ["gid://shopify/ProductVariant/816020"]
+    },
+    "T11": {
+      "searches": ["copperline usb cable", "copperline cable", "the copperline usb cable"],
+      "getProducts": ["gid://shopify/Product/8101"],
+      "compare": ["gid://shopify/ProductVariant/811020"],
+      "cart": ["gid://shopify/ProductVariant/811020"]
+    },
+    "T12": {
+      "searches": ["saucerly mixing bowl", "saucerly bowl", "the saucerly mixing bowl"],
+      "getProducts": ["gid://shopify/Product/8501"],
+      "compare": ["gid://shopify/ProductVariant/815020"],
+      "cart": ["gid://shopify/ProductVariant/815020"]
+    },
+    "T13": {
+      "searches": ["marigold wool scarf", "marigold scarf", "the marigold wool scarf"],
+      "getProducts": ["gid://shopify/Product/8000"],
+      "compare": ["gid://shopify/ProductVariant/810000"],
+      "cart": null
+    },
+    "T14": {
+      "searches": ["ardenlow city loafer", "ardenlow loafer", "the ardenlow city loafer"],
+      "getProducts": ["gid://shopify/Product/8300"],
+      "compare": ["gid://shopify/ProductVariant/813000"],
+      "cart": null
+    },
+    "T15": {
+      "searches": ["halderun hiking boot", "halderun boot", "the halderun hiking boot"],
+      "getProducts": ["gid://shopify/Product/8302"],
+      "compare": ["gid://shopify/ProductVariant/813040"],
+      "cart": ["gid://shopify/ProductVariant/813040"]
+    },
+    "T16": {
+      "searches": [
+        "pebblestep court trainer",
+        "pebblestep trainer",
+        "the pebblestep court trainer"
+      ],
+      "getProducts": ["gid://shopify/Product/8303"],
+      "compare": ["gid://shopify/ProductVariant/813060"],
+      "cart": ["gid://shopify/ProductVariant/813060"]
+    },
+    "T17": {
+      "searches": ["ashmerrow wool coat", "ashmerrow coat", "the ashmerrow wool coat"],
+      "getProducts": ["gid://shopify/Product/8003"],
+      "compare": ["gid://shopify/ProductVariant/810060"],
+      "cart": ["gid://shopify/ProductVariant/810060"]
+    },
+    "T18": {
+      "searches": ["wicklow rain vest", "wicklow vest", "the wicklow rain vest"],
+      "getProducts": ["gid://shopify/Product/8004"],
+      "compare": ["gid://shopify/ProductVariant/810080"],
+      "cart": ["gid://shopify/ProductVariant/810080"]
+    },
+    "T19": {
+      "searches": ["mossglen court shoe", "mossglen shoe", "the mossglen court shoe"],
+      "getProducts": ["gid://shopify/Product/8300"],
+      "compare": ["gid://shopify/ProductVariant/813000"],
+      "cart": null
+    },
+    "T20": {
+      "searches": ["szklarun training shoe", "szklarun shoe", "the szklarun training shoe"],
+      "getProducts": ["gid://shopify/Product/8600"],
+      "compare": ["gid://shopify/ProductVariant/816000"],
+      "cart": null
+    },
+    "T21": {
+      "searches": ["glintorb wireless mouse", "glintorb mouse", "the glintorb wireless mouse"],
+      "getProducts": ["gid://shopify/Product/8103"],
+      "compare": ["gid://shopify/ProductVariant/811060"],
+      "cart": ["gid://shopify/ProductVariant/811060"]
+    },
+    "T22": {
+      "searches": ["mossbarrow day pack", "mossbarrow pack", "the mossbarrow day pack"],
+      "getProducts": ["gid://shopify/Product/8202"],
+      "compare": ["gid://shopify/ProductVariant/812040"],
+      "cart": ["gid://shopify/ProductVariant/812040"]
+    },
+    "T23": {
+      "searches": ["kilnspoon stone mug", "kilnspoon mug", "the kilnspoon stone mug"],
+      "getProducts": ["gid://shopify/Product/8502"],
+      "compare": ["gid://shopify/ProductVariant/815041"],
+      "cart": ["gid://shopify/ProductVariant/815041"]
+    },
+    "T24": {
+      "searches": ["wireloom studio headset", "wireloom headset", "the wireloom studio headset"],
+      "getProducts": ["gid://shopify/Product/8402"],
+      "compare": ["gid://shopify/ProductVariant/814041"],
+      "cart": ["gid://shopify/ProductVariant/814041"]
+    },
+    "T25": {
+      "searches": ["claspory belt", "claspory brown belt", "the claspory belt"],
+      "getProducts": ["gid://shopify/Product/8701"],
+      "compare": ["gid://shopify/ProductVariant/817021"],
+      "cart": ["gid://shopify/ProductVariant/817021"]
+    },
+    "T26": {
+      "searches": ["frostwick ski gloves", "frostwick gloves", "the frostwick ski gloves"],
+      "getProducts": ["gid://shopify/Product/8604"],
+      "compare": ["gid://shopify/ProductVariant/816080"],
+      "cart": ["gid://shopify/ProductVariant/816080"]
+    },
+    "T27": {
+      "searches": ["cedarnote camp lantern", "cedarnote lantern", "the cedarnote camp lantern"],
+      "getProducts": ["gid://shopify/Product/8204"],
+      "compare": ["gid://shopify/ProductVariant/812080"],
+      "cart": ["gid://shopify/ProductVariant/812080"]
+    },
+    "T28": {
+      "searches": ["ovenly frying pan", "ovenly pan", "the ovenly frying pan"],
+      "getProducts": ["gid://shopify/Product/8504"],
+      "compare": ["gid://shopify/ProductVariant/815080"],
+      "cart": ["gid://shopify/ProductVariant/815080"]
+    },
+    "T29": {
+      "searches": ["pixelorn desk monitor", "pixelorn monitor", "the pixelorn desk monitor"],
+      "getProducts": ["gid://shopify/Product/8105"],
+      "compare": ["gid://shopify/ProductVariant/811100"],
+      "cart": ["gid://shopify/ProductVariant/811100"]
+    },
+    "T30": {
+      "searches": ["loomward crew sweater", "loomward sweater", "the loomward crew sweater"],
+      "getProducts": ["gid://shopify/Product/8006"],
+      "compare": ["gid://shopify/ProductVariant/810120"],
+      "cart": ["gid://shopify/ProductVariant/810120"]
+    },
+    "T31": {
+      "searches": ["stitchery card wallet", "stitchery wallet", "the stitchery card wallet"],
+      "getProducts": ["gid://shopify/Product/8703"],
+      "compare": ["gid://shopify/ProductVariant/817060"],
+      "cart": ["gid://shopify/ProductVariant/817060"]
+    },
+    "T32": {
+      "searches": ["solderby keyboard", "solderby mechanical keyboard", "the solderby keyboard"],
+      "getProducts": ["gid://shopify/Product/8404"],
+      "compare": ["gid://shopify/ProductVariant/814080"],
+      "cart": ["gid://shopify/ProductVariant/814080"]
+    },
+    "T33": {
+      "searches": [
+        "brassy pour kettle cone dripper",
+        "brassy kettle dripper",
+        "the brassy pour kettle and cone dripper"
+      ],
+      "getProducts": ["gid://shopify/Product/8505", "gid://shopify/Product/8506"],
+      "compare": ["gid://shopify/ProductVariant/815100", "gid://shopify/ProductVariant/815120"],
+      "cart": ["gid://shopify/ProductVariant/815100", "gid://shopify/ProductVariant/815120"]
+    },
+    "T34": {
+      "searches": [
+        "solace camp shirt web belt",
+        "solace shirt belt",
+        "the solace camp shirt and web belt"
+      ],
+      "getProducts": ["gid://shopify/Product/8007", "gid://shopify/Product/8008"],
+      "compare": ["gid://shopify/ProductVariant/810140", "gid://shopify/ProductVariant/810160"],
+      "cart": ["gid://shopify/ProductVariant/810140", "gid://shopify/ProductVariant/810160"]
+    },
+    "T35": {
+      "searches": [
+        "ridgecup camp mug plate spoon",
+        "ridgecup mug plate spoon",
+        "the ridgecup camp mug plate spoon"
+      ],
+      "getProducts": [
+        "gid://shopify/Product/8205",
+        "gid://shopify/Product/8206",
+        "gid://shopify/Product/8207"
+      ],
+      "compare": [
+        "gid://shopify/ProductVariant/812100",
+        "gid://shopify/ProductVariant/812120",
+        "gid://shopify/ProductVariant/812140"
+      ],
+      "cart": [
+        "gid://shopify/ProductVariant/812100",
+        "gid://shopify/ProductVariant/812120",
+        "gid://shopify/ProductVariant/812140"
+      ]
+    },
+    "T36": {
+      "searches": [
+        "norrvin usb cable power adapter",
+        "norrvin cable adapter",
+        "the norrvin usb cable and power adapter"
+      ],
+      "getProducts": ["gid://shopify/Product/8106", "gid://shopify/Product/8107"],
+      "compare": ["gid://shopify/ProductVariant/811120", "gid://shopify/ProductVariant/811140"],
+      "cart": ["gid://shopify/ProductVariant/811120", "gid://shopify/ProductVariant/811140"]
+    },
+    "T37": {
+      "searches": [
+        "orlikrow sport towel bottle",
+        "orlikrow towel bottle",
+        "the orlikrow sport towel and bottle"
+      ],
+      "getProducts": ["gid://shopify/Product/8605", "gid://shopify/Product/8606"],
+      "compare": ["gid://shopify/ProductVariant/816100", "gid://shopify/ProductVariant/816120"],
+      "cart": ["gid://shopify/ProductVariant/816100", "gid://shopify/ProductVariant/816120"]
+    },
+    "T38": {
+      "searches": [
+        "melrow laptop sleeve stand",
+        "melrow sleeve stand",
+        "the melrow laptop sleeve and stand"
+      ],
+      "getProducts": ["gid://shopify/Product/8405", "gid://shopify/Product/8406"],
+      "compare": ["gid://shopify/ProductVariant/814100", "gid://shopify/ProductVariant/814120"],
+      "cart": ["gid://shopify/ProductVariant/814100", "gid://shopify/ProductVariant/814120"]
+    },
+    "T39": {
+      "searches": ["solstice oxford shirt", "solstice shirt", "the solstice oxford shirt"],
+      "getProducts": ["gid://shopify/Product/8009"],
+      "compare": ["gid://shopify/ProductVariant/810180"],
+      "cart": ["gid://shopify/ProductVariant/810180"]
+    },
+    "T40": {
+      "searches": ["fernlow house slipper", "fernlow slipper", "the fernlow house slipper"],
+      "getProducts": ["gid://shopify/Product/8305"],
+      "compare": ["gid://shopify/ProductVariant/813100"],
+      "cart": ["gid://shopify/ProductVariant/813100"]
+    },
+    "T41": {
+      "searches": ["quillamp desk lamp", "quillamp lamp", "the quillamp desk lamp"],
+      "getProducts": ["gid://shopify/Product/8108"],
+      "compare": ["gid://shopify/ProductVariant/811160"],
+      "cart": ["gid://shopify/ProductVariant/811160"]
+    },
+    "T42": {
+      "searches": ["ladlekin serving dish", "ladlekin dish", "the ladlekin serving dish"],
+      "getProducts": ["gid://shopify/Product/8508"],
+      "compare": ["gid://shopify/ProductVariant/815160"],
+      "cart": ["gid://shopify/ProductVariant/815160"]
+    },
+    "T43": {
+      "searches": ["birchlow training cap", "birchlow cap", "the birchlow training cap"],
+      "getProducts": ["gid://shopify/Product/8607"],
+      "compare": ["gid://shopify/ProductVariant/816140"],
+      "cart": ["gid://shopify/ProductVariant/816140"]
+    },
+    "T44": {
+      "searches": ["pinetrail sun hat", "pinetrail hat", "the pinetrail sun hat"],
+      "getProducts": ["gid://shopify/Product/8208"],
+      "compare": ["gid://shopify/ProductVariant/812160"],
+      "cart": ["gid://shopify/ProductVariant/812160"]
+    },
+    "T45": {
+      "searches": ["pennyarc usb charger", "pennyarc charger", "the pennyarc usb charger"],
+      "getProducts": ["gid://shopify/Product/8100"],
+      "compare": ["gid://shopify/ProductVariant/811000"],
+      "cart": null
+    },
+    "T46": {
+      "searches": ["quarryn court shoe", "quarryn shoe", "the quarryn court shoe"],
+      "getProducts": ["gid://shopify/Product/8300"],
+      "compare": ["gid://shopify/ProductVariant/813000"],
+      "cart": null
+    },
+    "T47": {
+      "searches": ["klamra key wallet", "klamra wallet", "the klamra key wallet"],
+      "getProducts": ["gid://shopify/Product/8700"],
+      "compare": ["gid://shopify/ProductVariant/817000"],
+      "cart": null
+    },
+    "T48": {
+      "searches": ["driftby studio headphone", "driftby headphone", "the driftby studio headphone"],
+      "getProducts": ["gid://shopify/Product/8400"],
+      "compare": ["gid://shopify/ProductVariant/814000"],
+      "cart": null
+    },
+    "T49": {
+      "searches": ["drywick shelter tarp", "drywick tarp", "the drywick shelter tarp"],
+      "getProducts": ["gid://shopify/Product/8200"],
+      "compare": ["gid://shopify/ProductVariant/812000"],
+      "cart": null
+    },
+    "T50": {
+      "searches": ["cellark portable battery", "cellark battery", "the cellark portable battery"],
+      "getProducts": ["gid://shopify/Product/8100"],
+      "compare": ["gid://shopify/ProductVariant/811000"],
+      "cart": null
+    }
+  }
+}

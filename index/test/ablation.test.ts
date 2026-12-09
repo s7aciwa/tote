@@ -336,9 +336,9 @@ describe("paired ablation statistics", () => {
 });
 
 describe("study config", () => {
-  it("pairs the three v0 models, 3 attempts, replay, cap 2 USD", () => {
+  it("pairs the three v0 models, 3 attempts, replay, cap 3.5 USD", () => {
     const run = loadRunConfig(join(INDEX_ROOT, "config", "study1-v0.json"));
-    expect(run).toMatchObject({ label: "study1-v0", mode: "replay", budgetUsd: 2, attempts: 3 });
+    expect(run).toMatchObject({ label: "study1-v0", mode: "replay", budgetUsd: 3.5, attempts: 3 });
     expect(run.models).toHaveLength(6);
     const tote = run.models.filter((model) => model.variant === "tote");
     const promptOnly = run.models.filter((model) => model.variant === "prompt_only");

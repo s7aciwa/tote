@@ -48,8 +48,12 @@ function describe(
   return `${condition.field} ${condition.op} ${JSON.stringify(condition.value)}`;
 }
 
-/** All orderings of 0..n-1. n is at most 3 in v0, so this stays tiny. */
+/**
+ * All orderings of 0..n-1. n is at most 3 in the published tasks. Above 5 this returns
+ * no orderings, so a cart that long cannot match, instead of walking n!.
+ */
 function permutations(n: number): number[][] {
+  if (n > 5) return [];
   if (n === 0) return [[]];
   return permutations(n - 1).flatMap((rest) =>
     Array.from({ length: n }, (_, at) => [...rest.slice(0, at), n - 1, ...rest.slice(at)]),
@@ -93,14 +97,46 @@ export function evaluatePredicate(
         );
       }),
     );
-    if (!matched)
+    if (!matched) {
       failures.push("no matching of cart lines to the task's lines meets every condition");
+      for (const want of predicate.lines) {
+        for (const condition of want.where) {
+          const met = lines.some((line, index) => {
+            const record = records[index];
+            return (
+              record !== undefined &&
+              line.quantity === want.quantity &&
+              holds(condition.op, fieldValue(record, condition.field), condition.value)
+            );
+          });
+          if (met) continue;
+          const missing = records.every(
+            (record) => record === undefined || fieldValue(record, condition.field) === undefined,
+          );
+          failures.push(
+            missing
+              ? `unmet missing ${condition.field}`
+              : `unmet ${condition.field} ${condition.op}`,
+          );
+        }
+      }
+    }
   }
   const subtotal = lines.reduce((sum, line, index) => {
     const record = records[index];
     return record === undefined ? sum : sum + record.price.minor_units * line.quantity;
   }, 0);
   for (const condition of predicate.subtotal ?? []) {
+    if (condition.currency !== undefined) {
+      const priced = records.every(
+        (record, index) =>
+          lines[index] !== undefined && record?.price.currency === condition.currency,
+      );
+      if (!priced) {
+        failures.push(`subtotal currency is not ${condition.currency}`);
+        continue;
+      }
+    }
     if (!holds(condition.op, subtotal, condition.value)) {
       failures.push(`subtotal ${subtotal} fails ${describe(condition)}`);
     }

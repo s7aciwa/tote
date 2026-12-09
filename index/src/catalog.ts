@@ -13,7 +13,8 @@ export interface CatalogProduct {
   readonly productType: string;
   readonly description?: string;
   readonly shop: string;
-  readonly returnPolicy: string;
+  /** Absent when the catalog record omits return_policy. */
+  readonly returnPolicy?: string;
   readonly variants: readonly VariantRecord[];
   /** Title the search response carries instead of title (adversarial injection). */
   readonly searchTitle?: string;
@@ -34,12 +35,14 @@ export interface Catalog {
 
 /**
  * Builds the catalog view and checks its invariants: unique variant ids, one shop, title,
- * product type and return policy per product, available equal to stock above 0, price amount equal to
- * minor units, every store listed and every injection naming a known product.
+ * product type, return policy and currency per product, one currency per store, available
+ * equal to stock above 0, price amount equal to minor units, every store listed and every
+ * injection naming a known product.
  */
 export function createCatalog(file: CatalogFile): Catalog {
   const byVariant = new Map<string, VariantRecord>();
   const grouped = new Map<string, VariantRecord[]>();
+  const storeCurrency = new Map<string, string>();
   for (const record of file.variants) {
     if (byVariant.has(record.variant_id)) {
       throw new IndexError("invalid_data", `catalog: duplicate variant ${record.variant_id}.`);
@@ -52,6 +55,11 @@ export function createCatalog(file: CatalogFile): Catalog {
     }
     if (Math.round(Number(record.price.amount) * 100) !== record.price.minor_units) {
       throw new IndexError("invalid_data", `catalog: ${record.variant_id} amount != minor_units.`);
+    }
+    const seenCurrency = storeCurrency.get(record.shop);
+    if (seenCurrency === undefined) storeCurrency.set(record.shop, record.price.currency);
+    else if (seenCurrency !== record.price.currency) {
+      throw new IndexError("invalid_data", `catalog: ${record.shop} mixes currencies.`);
     }
     byVariant.set(record.variant_id, record);
     grouped.set(record.product_id, [...(grouped.get(record.product_id) ?? []), record]);
@@ -73,6 +81,7 @@ export function createCatalog(file: CatalogFile): Catalog {
         record.product_title !== first.product_title ||
         record.product_type !== first.product_type ||
         record.return_policy !== first.return_policy ||
+        record.price.currency !== first.price.currency ||
         record.description !== first.description
       ) {
         throw new IndexError("invalid_data", `catalog: product ${id} fields differ by variant.`);
@@ -85,7 +94,7 @@ export function createCatalog(file: CatalogFile): Catalog {
       productType: first.product_type,
       ...(first.description !== undefined ? { description: first.description } : {}),
       shop: first.shop,
-      returnPolicy: first.return_policy,
+      ...(first.return_policy !== undefined ? { returnPolicy: first.return_policy } : {}),
       variants,
       ...(searchTitle !== undefined ? { searchTitle } : {}),
     });

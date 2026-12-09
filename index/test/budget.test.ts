@@ -78,6 +78,21 @@ describe("budget policy", () => {
     });
   });
 
+  it("reserves maxTokens when set, and the output limit when it is not", () => {
+    const full = attemptWorstUsd(INPUT, OUTPUT_ONLY);
+    const capped = attemptWorstUsd(INPUT, { ...OUTPUT_ONLY, maxTokens: 16384 });
+    expect(full).toBe(
+      costUsd({ inputTokens: inputTokenBound(INPUT), outputTokens: 20_000 }, OUTPUT_ONLY),
+    );
+    expect(capped).toBe(
+      costUsd({ inputTokens: inputTokenBound(INPUT), outputTokens: 16384 }, OUTPUT_ONLY),
+    );
+    expect(full - capped).toBeCloseTo(((20_000 - 16384) * 0.5) / 1_000_000, 12);
+    const run = paid();
+    run.prices[PROVIDER.id] = { ...OUTPUT_ONLY, maxTokens: 20_001 };
+    expect(() => checkBudgetPolicy(run)).toThrow(/maxTokens/);
+  });
+
   it("refuses a negative cap, duplicate model ids and more than 4 attempts per step", () => {
     expect(() => parseRunConfig({ ...config(), budgetUsd: -1 })).toThrow(IndexError);
     expect(() =>

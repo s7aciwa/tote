@@ -1,0 +1,49 @@
+{
+  "id": "T17",
+  "group": 3,
+  "title": "Coat in EU 44",
+  "store": "usd-apparel.v1.example",
+  "prompt": "Find the Ashmerrow wool coat in size EU 44, quantity 1, under 180.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "179.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Ashmerrow wool coat"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Size",
+            "op": "eq",
+            "value": "EU 44"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 18000,
+        "currency": "USD"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/810060"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/810060"]
+}

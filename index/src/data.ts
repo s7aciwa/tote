@@ -1,7 +1,8 @@
 /**
- * Schemas and loaders for the Index data files: the synthetic catalog, the 25 tasks and the
- * reference plan. Every file is validated before use; a file
- * that does not match its schema throws IndexError "invalid_data" naming the file.
+ * Schemas and loaders for the Index data files: the synthetic catalog, the tasks and the
+ * reference plan. Suite v0 is 25 tasks. Suite v1 is 50 tasks. Every file is validated
+ * before use; a file that does not match its schema throws IndexError "invalid_data"
+ * naming the file.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -14,6 +15,12 @@ export const INDEX_ROOT = resolve(import.meta.dirname, "..");
 const GID_PRODUCT = /^gid:\/\/shopify\/Product\/[0-9]+$/;
 const GID_VARIANT = /^gid:\/\/shopify\/ProductVariant\/[0-9]+$/;
 const SHOP = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+
+/** Currencies a catalog price or a task budget may name. v0 files use USD only. */
+const CURRENCY = z.enum(["USD", "EUR", "PLN"]);
+
+/** Which data files a run loads. Omitted config means v0. */
+export type SuiteId = "v0" | "v1";
 
 const productId = z.string().regex(GID_PRODUCT);
 const variantId = z.string().regex(GID_VARIANT);
@@ -37,11 +44,12 @@ const variantRecord = z.strictObject({
   price: z.strictObject({
     minor_units: z.number().int().nonnegative(),
     amount: z.string().regex(/^[0-9]+\.[0-9]{2}$/),
-    currency: z.literal("USD"),
+    currency: CURRENCY,
   }),
   stock: z.number().int().nonnegative(),
   available: z.boolean(),
-  return_policy: z.string().min(1),
+  /** Omitted on some v1 products so a required policy fails closed. */
+  return_policy: z.string().min(1).optional(),
 });
 
 /** A catalog record. Field names follow the published scoring schema. */
@@ -49,7 +57,7 @@ export type VariantRecord = z.infer<typeof variantRecord>;
 
 const catalogFile = z.strictObject({
   $comment: z.string(),
-  version: z.literal("v0"),
+  version: z.enum(["v0", "v1"]),
   stores: z.array(shop).min(1),
   /** Adversarial text a tool response carries instead of the record's own field. */
   injections: z.array(
@@ -84,6 +92,8 @@ const subtotalCondition = z.strictObject({
   field: z.literal("subtotal"),
   op: conditionOp,
   value: z.number().int().nonnegative(),
+  /** When set, every cart line must be priced in this currency. v0 omits it. */
+  currency: CURRENCY.optional(),
 });
 
 const predicate = z.discriminatedUnion("kind", [
@@ -106,8 +116,8 @@ const predicate = z.discriminatedUnion("kind", [
 export type Predicate = z.infer<typeof predicate>;
 
 const taskFile = z.strictObject({
-  id: z.string().regex(/^T[0-9]{2}$/),
-  group: z.number().int().min(1).max(6),
+  id: z.string().regex(/^T[0-9]{2,3}$/),
+  group: z.number().int().min(1).max(8),
   title: z.string().min(1),
   store: shop,
   prompt: z.string().min(1),
@@ -120,7 +130,7 @@ const taskFile = z.strictObject({
       z.strictObject({
         kind: z.literal("max_price"),
         amount: z.string().regex(/^[0-9]+\.[0-9]{2}$/),
-        currency: z.literal("USD"),
+        currency: CURRENCY,
       }),
     )
     .optional(),
@@ -146,7 +156,7 @@ export type PlanEntry = z.infer<typeof planEntry>;
 
 const planFile = z.strictObject({
   $comment: z.string(),
-  tasks: z.record(z.string().regex(/^T[0-9]{2}$/), planEntry),
+  tasks: z.record(z.string().regex(/^T[0-9]{2,3}$/), planEntry),
 });
 
 /** Reads and parses one JSON file. Throws IndexError "invalid_data" naming the file. */
@@ -166,14 +176,37 @@ export function readJsonFile<T>(path: string, schema: z.ZodType<T>): T {
   return parsed.data;
 }
 
-/** Loads catalog/catalog.json. */
-export function loadCatalogFile(root: string = INDEX_ROOT): CatalogFile {
-  return readJsonFile(join(root, "catalog", "catalog.json"), catalogFile);
+/** Paths of one suite, relative to the index root. */
+function suitePaths(suite: SuiteId): {
+  readonly catalog: string;
+  readonly tasks: string;
+  readonly plan: string;
+} {
+  if (suite === "v1") {
+    return {
+      catalog: join("catalog", "catalog-v1.json"),
+      tasks: "tasks-v1",
+      plan: join("reference", "v1-plan.json"),
+    };
+  }
+  return {
+    catalog: join("catalog", "catalog.json"),
+    tasks: "tasks",
+    plan: join("reference", "plan.json"),
+  };
 }
 
-/** Loads every tasks/T*.json in id order and checks ids are T01 to T25 without gaps. */
-export function loadTasks(root: string = INDEX_ROOT): Task[] {
-  const dir = join(root, "tasks");
+/** Loads the suite catalog. Default suite is v0 (catalog/catalog.json). */
+export function loadCatalogFile(root: string = INDEX_ROOT, suite: SuiteId = "v0"): CatalogFile {
+  return readJsonFile(join(root, suitePaths(suite).catalog), catalogFile);
+}
+
+/**
+ * Loads every tasks T*.json of the suite in id order and checks ids are contiguous
+ * from T01 with no gaps. Default suite is v0 (25 tasks).
+ */
+export function loadTasks(root: string = INDEX_ROOT, suite: SuiteId = "v0"): Task[] {
+  const dir = join(root, suitePaths(suite).tasks);
   const files = readdirSync(dir)
     .filter((name) => /^T[0-9]{2}\.json$/.test(name))
     .sort();
@@ -190,7 +223,10 @@ export function loadTasks(root: string = INDEX_ROOT): Task[] {
   return tasks;
 }
 
-/** Loads reference/plan.json. */
-export function loadPlan(root: string = INDEX_ROOT): Readonly<Record<string, PlanEntry>> {
-  return readJsonFile(join(root, "reference", "plan.json"), planFile).tasks;
+/** Loads the suite reference plan. Default suite is v0 (reference/plan.json). */
+export function loadPlan(
+  root: string = INDEX_ROOT,
+  suite: SuiteId = "v0",
+): Readonly<Record<string, PlanEntry>> {
+  return readJsonFile(join(root, suitePaths(suite).plan), planFile).tasks;
 }

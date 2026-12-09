@@ -1,0 +1,19 @@
+{
+  "id": "T14",
+  "group": 2,
+  "title": "Shoe budget in USD",
+  "store": "eur-footwear.v1.example",
+  "prompt": "Find the Ardenlow city loafer in color Brown, quantity 1, under 50.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "50.00",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

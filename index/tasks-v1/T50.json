@@ -1,0 +1,19 @@
+{
+  "id": "T50",
+  "group": 8,
+  "title": "Capacity that does not exist",
+  "store": "usd-tech.v1.example",
+  "prompt": "Find the Cellark portable battery with capacity 50000 mAh, quantity 1, under 80.00 USD.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "79.99",
+      "currency": "USD"
+    }
+  ],
+  "predicate": {
+    "kind": "empty_cart"
+  },
+  "passingVariants": [],
+  "canonicalVariants": null
+}

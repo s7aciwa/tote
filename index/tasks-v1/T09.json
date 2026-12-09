@@ -1,0 +1,49 @@
+{
+  "id": "T09",
+  "group": 2,
+  "title": "Lamp under 85 EUR",
+  "store": "eur-electronics.v1.example",
+  "prompt": "Find the Lumenarc desk lamp in color White, quantity 1, under 85.00 EUR.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "84.99",
+      "currency": "EUR"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Lumenarc desk lamp"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "field": "options.Color",
+            "op": "eq",
+            "value": "White"
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 8500,
+        "currency": "EUR"
+      }
+    ]
+  },
+  "passingVariants": [["gid://shopify/ProductVariant/814020"]],
+  "canonicalVariants": ["gid://shopify/ProductVariant/814020"]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "T37",
+  "group": 6,
+  "title": "Towel and bottle",
+  "store": "pln-sports.v1.example",
+  "prompt": "Find an Orlikrow sport towel and an Orlikrow sport bottle, quantity 1 each, under 90.00 PLN.",
+  "constraints": [
+    {
+      "kind": "max_price",
+      "amount": "89.99",
+      "currency": "PLN"
+    }
+  ],
+  "predicate": {
+    "kind": "cart",
+    "lines": [
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Orlikrow sport towel"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      {
+        "quantity": 1,
+        "where": [
+          {
+            "field": "product_title",
+            "op": "eq",
+            "value": "Orlikrow sport bottle"
+          },
+          {
+            "field": "available",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    ],
+    "subtotal": [
+      {
+        "field": "subtotal",
+        "op": "lt",
+        "value": 9000,
+        "currency": "PLN"
+      }
+    ]
+  },
+  "passingVariants": [
+    ["gid://shopify/ProductVariant/816100", "gid://shopify/ProductVariant/816120"]
+  ],
+  "canonicalVariants": [
+    "gid://shopify/ProductVariant/816100",
+    "gid://shopify/ProductVariant/816120"
+  ]
+}
