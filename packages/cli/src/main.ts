@@ -1,3 +1,4 @@
+import { topShopsOf } from "@tote/agent";
 import { createUcpClient, UcpError, type NetworkClientConfig, type UcpClient } from "@tote/core";
 import { parseCommand, USAGE } from "./args.js";
 import { runAsk, type Prompt } from "./ask.js";
@@ -5,7 +6,7 @@ import { readSearchConfig, type Env } from "./config.js";
 import type { ExitCode, RunCli } from "./index.js";
 import { CONFIG_CODES, describeError, stderrLogger, type Writer } from "./io.js";
 import { MODEL_PROVIDERS, type ModelRegistry } from "./models.js";
-import { formatJson, formatTable, offerRows } from "./output.js";
+import { formatJson, formatTable, formatTopShops, offerRows, topShopsView } from "./output.js";
 import { runWeb } from "./web-command.js";
 import type { WebServer } from "./web.js";
 
@@ -97,7 +98,12 @@ export function createRunCli(deps: CliDependencies): RunCli {
       const page = await client.searchCatalog(command.value.query);
       const rows = offerRows(page);
       if (command.value.json) stdout.write(formatJson(rows));
-      else if (rows.length > 0) stdout.write(formatTable(rows));
+      else if (rows.length > 0) {
+        stdout.write(formatTable(rows));
+        // Counted from this response only, in memory; never kept (API Terms 2.3.14).
+        const shops = formatTopShops(topShopsView(topShopsOf(page.products)), "search");
+        if (shops !== "") stdout.write(`\n${shops}`);
+      }
       if (rows.length === 0) {
         stderr.write("tote: no offers found.\n");
         return 1;

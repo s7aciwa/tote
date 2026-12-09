@@ -141,6 +141,67 @@ function offerCards(view) {
   return grid;
 }
 
+/** A host name a top shops link may point at: letters, digits, dots and hyphens only. */
+const DOMAIN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i;
+
+function plural(count, word) {
+  return `${String(count)} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/**
+ * Fills a "Top shops" box (T-28) with at most three shops, or hides it when there are none.
+ * view is { offersChecked, shops: [{ name, domain, matching, confirmed }] }. The name is
+ * store text, set as text; the only link is https://<public domain>, in a new tab.
+ */
+function fillTopShops(box, view, mode) {
+  box.replaceChildren();
+  const shops = view !== null && view !== undefined && Array.isArray(view.shops) ? view.shops : [];
+  if (shops.length === 0) {
+    box.hidden = true;
+    return;
+  }
+  const checked = plural(Number(view.offersChecked) || 0, "offer");
+  box.append(
+    el("h2", "section-title", "Top shops"),
+    el(
+      "p",
+      "top-shops__scope",
+      mode === "ask"
+        ? `Most matching offers in the ${checked} Tote checked in this run, not the whole catalog.`
+        : `Most offers in the ${checked} shown, not the whole catalog.`,
+    ),
+  );
+  const list = el("ol", "top-shops__list");
+  for (const shop of shops.slice(0, 3)) {
+    const item = el("li", "top-shop");
+    const domain = isString(shop.domain) && DOMAIN.test(shop.domain) ? shop.domain : null;
+    const name = isString(shop.name) && shop.name.trim() !== "" ? shop.name : null;
+    if (name !== null || domain === null) {
+      item.append(el("span", "top-shop__name", name ?? "Shopify store"));
+    }
+    if (domain !== null) {
+      const link = el("a", "top-shop__link", domain);
+      link.setAttribute("href", `https://${domain}`);
+      link.setAttribute("target", "_blank");
+      link.setAttribute("rel", "noopener noreferrer");
+      item.append(link);
+    }
+    const confirmed = Number(shop.confirmed) || 0;
+    item.append(
+      el(
+        "span",
+        "top-shop__count",
+        mode === "ask"
+          ? `${plural(Number(shop.matching) || 0, "matching offer")}, ${String(confirmed)} ${confirmed === 1 ? "meets" : "meet"} every constraint${shop.pendingShipping === true ? " (shipping is checked at the cart)" : ""}`
+          : plural(Number(shop.matching) || 0, "offer"),
+      ),
+    );
+    list.append(item);
+  }
+  box.append(list);
+  box.hidden = false;
+}
+
 /** A hidden error line for a box, shown by openMerchantTab. */
 function errorSlot() {
   const line = el("p", "error");
@@ -266,6 +327,12 @@ function showResult(event) {
     for (const note of view.notes) notes.append(el("li", "", note));
     result.append(el("h2", "section-title", "Notes"), notes);
   }
+  if (view.topShops !== null && view.topShops !== undefined) {
+    const box = el("section", "top-shops");
+    box.setAttribute("aria-label", "Top shops");
+    fillTopShops(box, view.topShops, "ask");
+    if (!box.hidden) result.append(box);
+  }
   result.append(el("h2", "section-title", "Offers compared"));
   if (view.offers.length === 0) result.append(el("p", "muted", "No offers were compared."));
   else result.append(offerCards(view));
@@ -367,6 +434,57 @@ const browseError = document.getElementById("browse-error");
 const browseStatus = document.getElementById("browse-status");
 const cards = document.getElementById("cards");
 const more = document.getElementById("more");
+const browseShops = document.getElementById("browse-shops");
+
+/** The cards of the current search, all pages, in page memory only (never stored). */
+let loaded = [];
+
+/**
+ * Top shops of the cards shown (T-28). Mirrors topShopsOf in packages/agent/src/shops.ts
+ * (a test checks both rank the same fixture alike): every distinct offer counts once in
+ * offersChecked; an offer with a shop matches unless its structured availability is false;
+ * ranked by matching offers, then name (case-insensitive), then shop.
+ */
+function browseTally(list) {
+  const seen = new Set();
+  const shops = new Map();
+  for (const card of list) {
+    for (const variant of Array.isArray(card.variants) ? card.variants : []) {
+      if (!isString(variant.variantId) || seen.has(variant.variantId)) continue;
+      seen.add(variant.variantId);
+      if (!isString(variant.shop)) continue;
+      const seller = variant.seller ?? {};
+      const tally = shops.get(variant.shop) ?? {
+        shop: variant.shop,
+        name: null,
+        domain: null,
+        matching: 0,
+        confirmed: 0,
+      };
+      if (tally.name === null && isString(seller.name) && seller.name.trim() !== "") {
+        tally.name = seller.name;
+      }
+      if (tally.domain === null && isString(seller.domain)) tally.domain = seller.domain;
+      if (variant.available !== false) {
+        tally.matching += 1;
+        tally.confirmed += 1;
+      }
+      shops.set(variant.shop, tally);
+    }
+  }
+  const raw = (tally) => tally.name ?? tally.domain ?? tally.shop;
+  const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const ranked = [...shops.values()]
+    .filter((tally) => tally.matching > 0)
+    .sort(
+      (a, b) =>
+        b.matching - a.matching ||
+        order(raw(a).toLowerCase(), raw(b).toLowerCase()) ||
+        order(raw(a), raw(b)) ||
+        order(a.shop, b.shop),
+    );
+  return { offersChecked: seen.size, shops: ranked.slice(0, 3) };
+}
 
 /** The search the shown cards belong to, and the cursor of its next page. */
 let search = null;
@@ -642,6 +760,8 @@ async function loadPage(cursor) {
       return;
     }
     for (const card of body.cards) cards.append(browseCard(card));
+    loaded = cursor === null ? [...body.cards] : [...loaded, ...body.cards];
+    fillTopShops(browseShops, browseTally(loaded), "browse");
     nextCursor = isString(body.nextCursor) ? body.nextCursor : null;
     more.hidden = nextCursor === null;
     const shown = cards.children.length;
@@ -674,6 +794,8 @@ browseForm.addEventListener("submit", (event) => {
   cards.replaceChildren();
   more.hidden = true;
   nextCursor = null;
+  loaded = [];
+  fillTopShops(browseShops, null, "browse");
   void loadPage(null);
 });
 

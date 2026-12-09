@@ -92,6 +92,7 @@ export function answered(text: string): AgentRunResult {
     steps: 1,
     usage: { inputTokens: 10, outputTokens: 4 },
     durationMs: 5,
+    topShops: { offersChecked: 0, shops: [] },
   };
 }
 

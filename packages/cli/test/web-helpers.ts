@@ -284,6 +284,7 @@ export const PAGE_IDS = [
   "browse-submit",
   "browse-error",
   "browse-status",
+  "browse-shops",
   "cards",
   "more",
   "cart",

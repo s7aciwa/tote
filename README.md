@@ -115,6 +115,17 @@ build a cart. `--json` on either command never contains the merchant link. Exit 
 0 when an offer meets every constraint (search: offers found), 1 when none does, 2 for
 bad flags or configuration, 3 for a UCP, model, or run error.
 
+Top shops: after the results, `tote ask` and `tote search` print the 3 shops with the most
+matching offers, with the seller name, the seller's public domain (never a myshopify.com
+domain) and the counts. In `tote ask` an offer matches when no constraint check is UNMET,
+and the second number counts offers that meet every constraint, where ships-to, which the
+merchant confirms at the cart, counts as met and the line says so. In `tote search` every
+offer counts. An offer the catalog marks unavailable never counts. The counts cover only the offers Tote fetched in that run, for example
+"in the 96 offers Tote checked in this run", not the whole catalog. Tote fetches no extra
+pages for them and keeps no tally after the run. `tote web` shows the same as a strip on
+both tabs, with each domain linked, and the MCP `search` result carries it as
+`untrusted_data.top_shops`. With no seller data there is no block.
+
 ## Three ways to use it
 
 - CLI: `tote ask` and `tote search`, as above. From source there is no build step: `packages/cli/bin/tote.js` runs the TypeScript source on Node 22.19 or newer. The npm package `tote-agent` ships built JavaScript.

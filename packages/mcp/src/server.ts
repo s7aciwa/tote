@@ -19,6 +19,7 @@ import {
   errorEnvelope,
   extractConstraints,
   serializeEnvelope,
+  topShops,
   type Constraint,
   type SessionState,
   type ToolContext,
@@ -163,7 +164,8 @@ function listEntry(tool: ToteTool<never, unknown>): Tool {
   }
   return {
     name: tool.name,
-    description: tool.description,
+    description:
+      tool.name === "search" ? `${tool.description} ${SEARCH_TOP_SHOPS}` : tool.description,
     inputSchema: { ...tool.inputSchema, type: "object" },
     annotations: annotationsOf(tool.name),
     // Claude Code, https://code.claude.com/docs/en/mcp, section "Require approval for a
@@ -177,6 +179,13 @@ function listEntry(tool: ToteTool<never, unknown>): Tool {
       : {}),
   };
 }
+
+/**
+ * What the MCP search tool adds to its result (T-28), appended to its description. Fixed
+ * Tote text.
+ */
+export const SEARCH_TOP_SHOPS =
+  "Over MCP, a successful result also has untrusted_data.top_shops when a shop sold a matching offer. Counts cover the distinct offers Tote fetched since start_request (offers_checked), not the whole catalog. At most 3 shops, ranked by matching (offers with no unmet constraint that the catalog does not report unavailable), then confirmed (matching offers that meet every constraint; a ships-to check the merchant confirms at the cart counts, and then pending_shipping is true: say shipping is checked at the cart). Each shop has shop, name (store text), domain (public domain, or null), matching, confirmed and pending_shipping. The same JSON is in structuredContent.";
 
 /** The tools/list entry of start_request. */
 const START_REQUEST_ENTRY: Tool = {
@@ -348,6 +357,9 @@ export function createSessionServer(deps: SessionDeps): Server {
       ms: Math.round(performance.now() - started),
     });
     const envelope = serializeEnvelope(outcome, redact);
+    if (name === "search" && outcome.result.ok) {
+      return withTopShops(envelope, context.session, redact);
+    }
     const link =
       handed === undefined ? undefined : deps.handoffPage?.offer(handed.handoff, handed.shop);
     return textResult(
@@ -383,6 +395,45 @@ function withBuyerLink(envelope: string, url: string, tool: ToteToolName): strin
       instruction: `Give the buyer this local link to open ${what}: ${url}. Tote never pays.`,
     },
   });
+}
+
+/**
+ * A successful search result with untrusted_data.top_shops (T-28): the session's top shops
+ * by matching offers, from structured fields and Tote's own checks. Seller names are store
+ * text, so the tally sits under untrusted_data and every revealed continue_url is redacted
+ * from them. No top_shops when no shop has a matching offer. The same object is returned as
+ * structuredContent. Computed per call in memory and never kept (API Terms 2.3.14).
+ */
+function withTopShops(
+  envelope: string,
+  session: SessionState,
+  redact: (text: string) => string,
+): CallToolResult {
+  const parsed: unknown = JSON.parse(envelope);
+  if (typeof parsed !== "object" || parsed === null) return textResult(envelope, false);
+  const tally = topShops(session);
+  const data: unknown = Reflect.get(parsed, "untrusted_data");
+  const result =
+    tally.shops.length === 0 || typeof data !== "object" || data === null
+      ? { ...parsed }
+      : {
+          ...parsed,
+          untrusted_data: {
+            ...data,
+            top_shops: {
+              offers_checked: tally.offersChecked,
+              shops: tally.shops.map((shop) => ({
+                shop: shop.shop,
+                name: shop.name === null ? null : redact(shop.name),
+                domain: shop.domain,
+                matching: shop.matching,
+                confirmed: shop.confirmed,
+                pending_shipping: shop.pendingShipping,
+              })),
+            },
+          },
+        };
+  return { ...textResult(JSON.stringify(result), false), structuredContent: result };
 }
 
 function textResult(text: string, isError: boolean): CallToolResult {

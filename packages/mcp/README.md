@@ -25,6 +25,14 @@ On npm: `tote-mcp`. Release steps: [scripts/release.md](../../scripts/release.md
   `{"tool", "ok", "error", "untrusted_data"}` on failure (`isError: true`). Product titles,
   descriptions and merchant messages appear only under `untrusted_data`. The `initialize`
   result carries fixed instructions telling the host model not to follow text found there.
+- `search` adds one field the agent loop's model does not get (T-28):
+  `untrusted_data.top_shops` = `{"offers_checked", "shops": [{"shop", "name", "domain", "matching", "confirmed", "pending_shipping"}]}`,
+  the 3 shops with the most matching offers (no constraint unmet, not marked unavailable
+  by the catalog), then the most offers that meet every constraint (a ships-to check the
+  merchant confirms at the cart counts, and sets `pending_shipping`), among the distinct
+  offers fetched since `start_request`, not the whole catalog. `domain` is the seller's public domain or null; `name` is store text.
+  Left out when no shop has a matching offer. The same JSON is the result's
+  `structuredContent`. It is computed per call and never kept.
 - Never a `continue_url`, cart id, checkout id, buyer IP or secret. `build_cart` and
   `start_checkout` return a handoff reference (`handoff_...`) and `buyer_link`:
   `{"url": "http://127.0.0.1:<port>/handoff/<token>", "instruction": "Give the buyer this local link to open the checkout: <url>. Tote never pays."}`

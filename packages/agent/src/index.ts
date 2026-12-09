@@ -19,6 +19,8 @@ import type {
   VariantId,
 } from "@tote/core";
 
+import type { TopShops } from "./shops.js";
+
 /** Minted by core (ADR-001 decision 2); re-exported so surfaces can import them from agent. */
 export type { CartRef, HandoffRef, HandoffVault } from "@tote/core";
 
@@ -599,6 +601,12 @@ export interface AgentRunResult {
   readonly steps: number;
   readonly usage: Usage;
   readonly durationMs: number;
+  /**
+   * The shops with the most offers that meet the constraints among the results this run
+   * fetched (topShops, T-28). Lives only in memory: never persist it (Shopify API Terms
+   * 2.3.14).
+   */
+  readonly topShops: TopShops;
 }
 
 /** Loop entry point signature. */
@@ -627,6 +635,15 @@ export { AgentError, type AgentErrorCode } from "./errors.js";
 export { checkConstraints, extractConstraints } from "./constraints.js";
 export type { CheckFacts } from "./constraints.js";
 export { createSession } from "./session.js";
+export {
+  sellerDomain,
+  SHOP_NAME_MAX,
+  TOP_SHOPS_DEFAULT,
+  topShops,
+  topShopsOf,
+  type ShopTally,
+  type TopShops,
+} from "./shops.js";
 export { createToteTools } from "./tools.js";
 export { DEFAULT_RUN_LIMITS, SYSTEM_PROMPT, runAgent } from "./loop.js";
 export * from "./adapters/index.js";

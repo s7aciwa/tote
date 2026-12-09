@@ -24,6 +24,7 @@ import type {
   Usage,
 } from "./index.js";
 import { createSession, redactSecrets, sessionInternals } from "./session.js";
+import { topShops } from "./shops.js";
 import type { SessionInternals } from "./session.js";
 import { serializeEnvelope, serializeLoopError } from "./untrusted.js";
 import type { Redactor, ToolOutcome } from "./untrusted.js";
@@ -250,6 +251,7 @@ export async function runAgent(options: AgentRunOptions): Promise<AgentRunResult
     steps,
     usage: { ...usage },
     durationMs: Math.round(performance.now() - started),
+    topShops: topShops(session),
   });
   const stopped = (): AgentRunResult => finish(timeout.aborted ? "limit_reached" : "error", "");
 

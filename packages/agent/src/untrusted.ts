@@ -488,6 +488,22 @@ export function serializeEnvelope(outcome: ToolOutcome, redact: Redactor): strin
 }
 
 /**
+ * Store text for a surface to show on one line (T-28 seller names): core's sanitized text,
+ * redacted, with whitespace folded to single spaces and trimmed, cut to max characters
+ * ending in "...". null when nothing is left. Display only; it never decides anything.
+ */
+export function untrustedLine(value: UntrustedText, redact: Redactor, max: number): string | null {
+  const chars = [...redact(readUntrustedText(value)).replace(/\s+/g, " ").trim()];
+  if (chars.length === 0) return null;
+  return chars.length <= max
+    ? chars.join("")
+    : `${chars
+        .slice(0, max - 3)
+        .join("")
+        .trimEnd()}...`;
+}
+
+/**
  * Fixed Tote text per shipping note, placed outside untrusted_data (T-09d A). It never
  * says the items cannot ship: before an address, the merchant has not checked delivery.
  */

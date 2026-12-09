@@ -73,6 +73,18 @@ async function loopEnvelopes(): Promise<string[]> {
   return seen;
 }
 
+/**
+ * The envelope without untrusted_data.top_shops, the one field the MCP search result adds
+ * for the host (T-28). The agent loop's model does not get it.
+ */
+function withoutTopShops(envelope: unknown): unknown {
+  const data = at(envelope, "untrusted_data");
+  if (typeof envelope !== "object" || envelope === null) return envelope;
+  if (typeof data !== "object" || data === null || !("top_shops" in data)) return envelope;
+  const rest = Object.fromEntries(Object.entries(data).filter(([key]) => key !== "top_shops"));
+  return { ...envelope, untrusted_data: rest };
+}
+
 /** Envelopes the MCP server returns for CALLS. */
 async function mcpEnvelopes(): Promise<string[]> {
   const { tools, vault } = realTools();
@@ -81,7 +93,7 @@ async function mcpEnvelopes(): Promise<string[]> {
   const seen: string[] = [];
   for (const [name, args] of CALLS) {
     const result = await call(client, name, args(cartRef));
-    const text = JSON.stringify(result.envelope);
+    const text = JSON.stringify(withoutTopShops(result.envelope));
     if (cartRefIn(text) !== "") cartRef = cartRefIn(text);
     seen.push(text);
   }

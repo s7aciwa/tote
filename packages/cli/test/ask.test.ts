@@ -60,6 +60,10 @@ describe("tote ask: happy path to a HandoffRef", () => {
         `Trail Runner Pro  89.99 USD   ${RUNNING}  violates   met    UNMET`,
         `Trail Runner Max  129.99 USD  ${RUNNING}  violates   UNMET  met`,
         "",
+        // T-28: the seller has no public domain in this fixture, so no link is shown.
+        "Top shops in the 3 offers Tote checked in this run:",
+        "  Seller: 1 matching offer, 1 meets every constraint",
+        "",
         "Answer:",
         `Trail Runner Pro, size 10, 89.99 USD. Handoff: ${ref}`,
         "",

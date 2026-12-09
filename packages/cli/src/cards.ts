@@ -4,6 +4,7 @@
  * HttpsUrl). A surface must still set every string as text, never as markup.
  */
 import type { Product, ShopDomain, Variant, VariantId } from "@tote/core";
+import { sellerDomain } from "@tote/agent";
 import { displayText } from "./output.js";
 
 /** Longest description a card carries, in characters. The page shows two lines. */
@@ -11,9 +12,6 @@ export const CARD_DESCRIPTION_MAX = 300;
 
 /** Longest variant label a browse card carries, in characters. */
 export const VARIANT_LABEL_MAX = 120;
-
-/** Shopify's internal shop domains, never shown as a seller's domain. */
-const INTERNAL_SUFFIX = ".myshopify.com";
 
 /** The display fields of one offer that come from its product, not the variant. */
 export interface CardProductInfo {
@@ -90,12 +88,12 @@ export interface CardView extends CardProductInfo {
   readonly variants: readonly CardVariant[];
 }
 
-/** The public domain of a variant's seller, or null. */
+/**
+ * The public domain of a variant's seller, or null: the host of seller.url unless it is a
+ * myshopify.com domain. The same rule the top shops tally uses (sellerDomain, T-28).
+ */
 export function publicDomain(variant: Variant | undefined): string | null {
-  const url = variant?.seller?.url;
-  if (url === undefined) return null;
-  const host = new URL(url).hostname;
-  return host.endsWith(INTERNAL_SUFFIX) ? null : host;
+  return sellerDomain(variant);
 }
 
 /** The seller of a variant as a card shows it. */

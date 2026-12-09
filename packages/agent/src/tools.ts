@@ -43,6 +43,7 @@ import type {
   Verdict,
   SearchInput,
   SearchOutput,
+  SessionState,
   StartCheckoutInput,
   StartCheckoutOutput,
   ToolContext,
@@ -259,13 +260,13 @@ function candidateView(product: Product): CandidateView {
 }
 
 /** What the session knows about a variant beyond its catalog record. */
-function factsOf(state: SessionInternals, context: ToolContext, id: VariantId): CheckFacts {
+export function factsOf(state: SessionInternals, session: SessionState, id: VariantId): CheckFacts {
   const searchPrice = state.searchPrices.get(id);
   const productId = state.variants.get(id)?.product.id;
   const sizeOutcome = productId === undefined ? undefined : state.sizeOutcomes.get(productId);
   return {
     undeliverable: state.undeliverable.has(id),
-    multiItem: context.session.lines > 1,
+    multiItem: session.lines > 1,
     ...(searchPrice !== undefined ? { searchPrice } : {}),
     ...(sizeOutcome !== undefined ? { sizeOutcome } : {}),
   };
@@ -287,7 +288,7 @@ function judge(
     seen.product,
     seen.variant,
     shop,
-    factsOf(state, context, id),
+    factsOf(state, context.session, id),
   );
   return state.outOfStock.has(id) ? { ...result, outOfStock: true } : result;
 }

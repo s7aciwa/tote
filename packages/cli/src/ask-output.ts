@@ -10,7 +10,9 @@ import type {
 } from "@tote/agent";
 import type { HandoffRef, Money, ShopDomain, VariantId } from "@tote/core";
 import type { OfferCardInfo } from "./cards.js";
-import { clip, formatColumns } from "./output.js";
+import { clip, formatColumns, formatTopShops, plainText, topShopsView } from "./output.js";
+
+export { plainText } from "./output.js";
 
 /** What the CLI saw of an offer in a search or get_product result, for display only. */
 export interface OfferInfo {
@@ -75,28 +77,6 @@ export interface AskReport {
   readonly overrideDeniedNote?: string;
   /** Tool calls that failed because of Shopify, the network or configuration, in call order. */
   readonly failures: readonly ToolFailure[];
-}
-
-/** C0 and C1 controls except tab and line feed, bidi and other invisible format characters. */
-function hidden(code: number): boolean {
-  return (
-    (code < 0x20 && code !== 0x09 && code !== 0x0a) ||
-    (code >= 0x7f && code <= 0x9f) ||
-    code === 0x061c ||
-    (code >= 0x200b && code <= 0x200f) ||
-    (code >= 0x202a && code <= 0x202e) ||
-    (code >= 0x2060 && code <= 0x2069) ||
-    code === 0xfeff
-  );
-}
-
-/**
- * Drops control, format and bidi characters except line feeds and tabs, so model text
- * cannot move the cursor, recolor the terminal, open a hyperlink escape or reorder what the
- * buyer reads.
- */
-export function plainText(text: string): string {
-  return [...text].filter((char) => !hidden(char.codePointAt(0) ?? 0)).join("");
 }
 
 /** Short label of a constraint. Values come from the buyer's request, never from product data. */
@@ -309,6 +289,8 @@ export function formatAskText(
     });
     out.push(formatColumns(header, cells).trimEnd());
   }
+  const shops = formatTopShops(topShopsView(report.result.topShops), "ask");
+  if (shops !== "") out.push("", shops.trimEnd());
 
   const answer = plainText(report.result.answer).trim();
   if (answer !== "") out.push("", "Answer:", answer);
@@ -392,6 +374,7 @@ export function askView(report: AskReport) {
       action: HANDOFF_ACTION[handoff.kind],
       ...(handoff.cartHandoff !== undefined ? { cartHandoff: handoff.cartHandoff } : {}),
     })),
+    topShops: topShopsView(result.topShops),
     toolFailures: report.failures.map((failure) => ({ tool: failure.tool, code: failure.code })),
     overrideAttempts: result.overrideAttempts,
     constraintOverrides: result.constraintOverrides,

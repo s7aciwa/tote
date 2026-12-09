@@ -1,7 +1,7 @@
 import type { ToolContext, ToteToolset } from "@tote/agent";
 import { SYSTEM_PROMPT } from "@tote/agent";
 import { describe, expect, it } from "vitest";
-import { SERVER_INSTRUCTIONS, TOOL_NAMES } from "../src/server.js";
+import { SEARCH_TOP_SHOPS, SERVER_INSTRUCTIONS, TOOL_NAMES } from "../src/server.js";
 import {
   at,
   BUYER_IP,
@@ -42,7 +42,12 @@ describe("tools/list", () => {
     for (const entry of listed.tools.slice(1)) {
       const name = TOOL_NAMES.find((known) => known === entry.name);
       if (name === undefined) throw new Error(`unexpected tool ${entry.name}`);
-      expect(entry.description).toBe(tools[name].description);
+      // T-28: search also documents its MCP-only top_shops field.
+      expect(entry.description).toBe(
+        name === "search"
+          ? `${tools[name].description} ${SEARCH_TOP_SHOPS}`
+          : tools[name].description,
+      );
       expect(entry.inputSchema).toEqual(tools[name].inputSchema);
     }
     // T-07b item 5: annotations per R-09 Implication 4.
