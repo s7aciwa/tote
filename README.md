@@ -310,8 +310,10 @@ search, compare, cart, and checkout handoff). The MCP server and the skill for C
 Code, Codex CLI, and Gemini CLI are in this repo. Released versions:
 [CHANGELOG.md](CHANGELOG.md).
 
-Not built: the Telegram bot, the Hermes plugin, the OpenClaw skill, and the Agent
-Shopping Index.
+Also in this repo: Top shops in every result (the 3 shops with the most matching offers),
+a Telegram bot, Hermes and OpenClaw copies of the skill, and the Agent Shopping Index: an
+offline benchmark on a synthetic catalog. Index v0 results are published on the site; v1
+(200 products, 50 tasks, pass^5) is being run.
 
 ## Packages
 
