@@ -36,12 +36,13 @@ export function config(overrides: Record<string, unknown> = {}): RunConfig {
   });
 }
 
-/** Runs the suite over the real data. */
+/** Runs the suite over the real data. `trace` turns on the same capture `index:run --trace` uses. */
 export function suite(
   options: {
     readonly config?: RunConfig;
     readonly tasks?: readonly Task[];
     readonly createAdapter?: AdapterFactory;
+    readonly trace?: { readonly runId: string; readonly secrets: readonly string[] };
   } = {},
 ): Promise<SuiteResult> {
   return runSuite({
@@ -49,6 +50,7 @@ export function suite(
     catalog,
     tasks: options.tasks ?? tasks,
     createAdapter: options.createAdapter ?? defaultAdapterFactory(plan),
+    ...(options.trace !== undefined ? { trace: options.trace } : {}),
   });
 }
 

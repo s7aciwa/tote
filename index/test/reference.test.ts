@@ -145,6 +145,7 @@ describe("committed reference aggregate", () => {
       attempts: run.attempts,
       generatedOn,
       models: run.models,
+      configPath: "index/config/reference.json",
     });
     expect(withoutMeasuredTime(fresh)).toEqual(withoutMeasuredTime(committed));
     // EL is still published, as a number.

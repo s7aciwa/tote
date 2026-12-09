@@ -15,7 +15,8 @@
     "lint:root": "prettier --check \"*.{json,yaml,js}\" .github skills e2e && eslint eslint.config.js skills e2e",
     "test:skills": "node skills/validate.mjs && node --test skills/validate.test.mjs",
     "e2e": "node --test e2e/e2e.test.mjs",
-    "index:run": "node index/bin/index.js run"
+    "index:run": "node index/bin/index.js run",
+    "index:export": "node index/bin/index.js export"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

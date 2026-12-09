@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "reference",
   "label": "reference-v0",
   "note": "Reference run of the deterministic reference script over the offline replay harness. A suite integrity check, not a model result.",
-  "generatedOn": "2026-12-01",
+  "generatedOn": "2026-12-09",
   "suite": {
     "name": "Agent Shopping Index",
     "version": "v0",
@@ -25,7 +25,7 @@
       "effort": "deterministic",
       "kind": "reference",
       "mode": "replay",
-      "generatedAt": "2026-12-01",
+      "generatedAt": "2026-12-09",
       "tasksTotal": 25,
       "attempts": 3,
       "metrics": {
@@ -99,6 +99,14 @@
           "rate": 100
         }
       ],
+      "repro": {
+        "apiModelId": null,
+        "providerRoute": "offline",
+        "runDate": "2026-12-09",
+        "configPath": "index/config/reference.json",
+        "catalog": "synthetic",
+        "publicResultsPath": null
+      },
       "detail": {
         "modelKind": "scripted",
         "counts": {

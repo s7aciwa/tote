@@ -15,15 +15,21 @@ suite integrity bar of methodology section 8. The harness alone also passes 25 o
 npx -y pnpm@10.20.0 install
 npx -y pnpm@10.20.0 index:run                       # config/reference.json
 npx -y pnpm@10.20.0 index:run -- --config <file>    # another config
+npx -y pnpm@10.20.0 index:run -- --trace            # also write results/traces/<run id>/
+npx -y pnpm@10.20.0 index:export -- --raw <results/raw/<run id>/runs.json>
 ```
 
 `index:run` prints the metrics table, writes the raw run records to
 `results/raw/<run id>/runs.json` (gitignored) and the aggregate to
-`results/aggregates/<label>.json`. Only `results/aggregates/reference-v0.json` is
-committed: the reference run, labeled `"kind": "reference"`, which is a suite integrity
-check and not a model result. A run the budget cap stopped (`"complete": false`) is
-written to `results/partial/<label>.json` (gitignored) instead, because the site publishes
-every file in `results/aggregates/`.
+`results/aggregates/<label>.json`. The reference run, labeled `"kind": "reference"`, is a
+suite integrity check and not a model result. A run the budget cap stopped
+(`"complete": false`) is written to `results/partial/<label>.json` (gitignored) instead,
+because the site publishes every file in `results/aggregates/`.
+
+`--trace` writes one scrubbed JSON file per task run under `results/traces/<run id>/`.
+`index:export` writes `results/public/<run id>.jsonl`. Both are described below. The
+committed traces are the offline reference script (budget 0 USD). The committed public
+file is the 1-attempt model run of 2026-12-02.
 
 ### Paid run (OpenRouter)
 
@@ -91,6 +97,8 @@ never used to train or improve any model (API Terms section 2.3.24).
 | `reference/plan.json`          | Steps of the deterministic reference script                           |
 | `config/reference.json`        | Default run config: reference script only, budget 0 USD, 3 attempts   |
 | `results/aggregates/`          | Aggregate JSON the site reads                                         |
+| `results/public/`              | Public per-task JSONL from `index:export`                             |
+| `results/traces/`              | Optional per-task traces from `index:run --trace`                     |
 | `src/`                         | Loaders, catalog search, replay backend, runner, budget, scoring, CLI |
 
 ## Task format
@@ -253,17 +261,19 @@ Methodology section 6, on `scored` runs:
 | EL     | mean seconds inside `ModelAdapter.step()` per task run, labeled `replay`              |
 | IC     | mean USD per task run from the price table (total in `detail.icTotalUsd`)             |
 
-### Aggregate format (`schemaVersion` 2)
+### Aggregate format (`schemaVersion` 3)
 
+Version 3 adds `repro` on every run. A version 2 file, which has no `repro`, still parses.
 The site (`site/src/lib/leaderboard.ts`, T-16) reads every JSON file in
 `results/aggregates/` as an envelope `{ note, runs: AggregateRun[] }` and fails its build
 on any run it cannot parse. Each entry of `runs` therefore has the site's `AggregateRun`
-fields; `detail` and the envelope's other fields are for the Index and ignored by the site.
+fields; `detail`, `repro` and the envelope's other fields are for the Index and ignored by
+the site loader. The leaderboard and methodology pages read `repro` from the raw file.
 `test/site-schema.test.ts` checks every committed aggregate against the site's rules.
 
 ```text
 {
-  schemaVersion: 2,
+  schemaVersion: 3,                  // 2 still reads; its runs omit repro
   kind: "reference" | "model",       // "reference": every model is the scripted reference
   label: string,                     // file name under results/aggregates/
   note: string,
@@ -275,6 +285,14 @@ fields; `detail` and the envelope's other fields are for the Index and ignored b
     runId: "<label>/<model id>", modelId, displayName, provider, effort,
     kind: "reference" | "model", mode: "replay", generatedAt: "YYYY-MM-DD",
     tasksTotal, attempts,
+    repro: {
+      apiModelId: string | null,     // id sent to the provider; null for the offline script
+      providerRoute: "OpenRouter" | "Anthropic" | "OpenAI" | "Google" | "offline",
+      runDate: "YYYY-MM-DD",         // UTC calendar date of the run
+      configPath: "index/config/<file>.json",
+      catalog: "synthetic",          // offline synthetic catalog only
+      publicResultsPath: string | null
+    },
     metrics: {
       tsr: { rate, passed, total, ci95: [low, high] },
       cmr: { rate, matched, total },
@@ -302,6 +320,62 @@ scripted model, the model id and "default" otherwise. `provider` is "Tote offlin
 for the script and the config's provider otherwise. The site requires numbers where this
 format allows `null` for `rc` and `te.thinking`; that only matters for future provider
 runs (reported in the internal T-14 report, not published).
+
+## Public task runs
+
+`results/raw/` is gitignored. `index:export` reads one complete raw file and writes
+`results/public/<run id>.jsonl`, one JSON object per line. Kept fields: `modelId`,
+`taskId`, `attempt`, `status`, `outcome`, `pass`, `failures`, `steps`, `toolCalls`,
+`tokens` (`input`, `output`, `thinking`), `inferenceMs`, `costUsd`. Every other field is
+dropped. The same scrubbing as traces runs on the kept strings before the file is written.
+
+The published model run is `results/public/2026-12-02T01-06-03-556Z.jsonl` (1 attempt,
+2026-12-02, synthetic catalog). Its aggregate is `results/aggregates/v0-openrouter.json`.
+
+## Traces
+
+`index:run -- --trace` writes `results/traces/<run id>/<model id>-<task id>-<attempt>.json`
+plus `index.json` in that directory. Characters outside `A-Z`, `a-z`, `0-9`, `.`, `_` and
+`-` in the file name are replaced with `_`. `TraceFileSchema` and `TraceIndexSchema` are
+exported from `@tote/index` (`schemaVersion` 1).
+
+One trace file:
+
+| Field         | Contents                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| `runId`       | Run directory name                                                                            |
+| `modelId`     | Model id from the config                                                                      |
+| `taskId`      | Task id                                                                                       |
+| `attempt`     | Attempt number, starting at 1                                                                 |
+| `prompt`      | Task prompt, clipped at 32,768 characters                                                     |
+| `steps`       | One entry per tool call: `step` (0-based), `name`, `arguments`, `result`, `clipped`           |
+| `checks`      | Constraint checks: `status` (`met`, `unmet`, `unknown`, `deferred`), `constraint`, `evidence` |
+| `cart`        | Final pre-cancel lines: `variantId`, `quantity`                                               |
+| `costUsd`     | USD charged for the task run                                                                  |
+| `tokens`      | `input`, `output`, and `thinking` (null)                                                      |
+| `inferenceMs` | Time inside the model step                                                                    |
+
+`steps[].arguments` is the tool arguments as JSON. `steps[].result` is the tool result text
+the next model step received. Both are clipped at 8,192 characters after scrubbing. Clipped
+text ends with ` [clipped]`, and `clipped` is true when that step's result or arguments were
+cut. `checks` may include `variantId` when the check names one variant.
+
+`continue_url` values, that field name, handoff ids (`handoff_` plus at least 16 id
+characters), authorization headers, and caller-supplied secrets are replaced with
+`[redacted]` before clipping. The outcome name `handoff_ready` is left as written.
+
+`index.json`:
+
+```json
+{
+  "schemaVersion": 1,
+  "runId": "<run id>",
+  "catalog": "synthetic",
+  "traces": [
+    { "modelId": "<model id>", "taskId": "<task id>", "attempt": 1, "file": "<file>.json" }
+  ]
+}
+```
 
 ## Known limits
 

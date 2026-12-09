@@ -1,7 +1,15 @@
 // The CLI end to end on a copy of index/ data in a temp folder: run writes raw results and
 // an aggregate, refuses provider models without --allow-spend or at cap 0, runs the
 // OpenRouter config over a scripted fetch (no network), and rejects unknown commands.
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { main } from "../src/cli.js";
@@ -41,7 +49,7 @@ describe("index CLI", () => {
     const root = sandbox();
     const streams = io();
     const code = await main(
-      ["run", "--", "--config", join(root, "config", "reference.json")],
+      ["run", "--", "--config", join(root, "config", "reference.json"), "--trace"],
       streams.io,
       root,
     );
@@ -49,6 +57,10 @@ describe("index CLI", () => {
     expect(streams.out.join("")).toContain("| reference-script | 25/25 100.0% |");
     const [runId] = readdirSync(join(root, "results", "raw"));
     expect(existsSync(join(root, "results", "raw", runId ?? "", "runs.json"))).toBe(true);
+    const traceRun = readdirSync(join(root, "results", "traces")).find(
+      (name) => !name.startsWith("."),
+    );
+    expect(existsSync(join(root, "results", "traces", traceRun ?? "", "index.json"))).toBe(true);
     const aggregate: unknown = JSON.parse(
       readFileSync(join(root, "results", "aggregates", "reference-v0.json"), "utf8"),
     );
@@ -201,6 +213,52 @@ describe("index CLI", () => {
     expect(raw).toMatchObject({
       runs: [{ status: "provider_failed", providerFailure: "invalid_request" }],
     });
+  });
+
+  it("export writes one public line and drops secrets, headers and continue_url", async () => {
+    const root = sandbox();
+    const secret = "sk-or-v1-export-sentinel";
+    const rawDir = join(root, "incoming");
+    mkdirSync(rawDir, { recursive: true });
+    writeFileSync(
+      join(rawDir, "runs.json"),
+      JSON.stringify({
+        runId: "export-test",
+        complete: true,
+        runs: [
+          {
+            modelId: "reference-script",
+            taskId: "T01",
+            attempt: 1,
+            status: "scored",
+            outcome: "handoff_ready",
+            pass: true,
+            failures: [`see continue_url ${secret}`],
+            steps: 1,
+            toolCalls: 1,
+            tokens: { input: 1, output: 1, thinking: null },
+            inferenceMs: 1,
+            costUsd: 0,
+            replay: { hits: 1 },
+            headers: { Authorization: `Bearer ${secret}` },
+            buyerIp: "8.8.4.4",
+          },
+        ],
+      }),
+    );
+    const streams = io();
+    const code = await main(["export", "--raw", join(rawDir, "runs.json")], streams.io, root, {
+      env: { OPENROUTER_API_KEY: secret },
+    });
+    expect(code).toBe(0);
+    const text = readFileSync(join(root, "results", "public", "export-test.jsonl"), "utf8");
+    expect(text).not.toContain(secret);
+    expect(text).not.toMatch(/continue_?url/i);
+    expect(text).not.toContain("Authorization");
+    expect(text).not.toContain("buyerIp");
+    expect(text).not.toContain("replay");
+    expect(text).toContain("handoff_ready");
+    expect(streams.out.join("") + streams.err.join("")).not.toContain(secret);
   });
 
   it("rejects unknown commands and flags", async () => {

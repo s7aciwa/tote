@@ -1,12 +1,120 @@
 ---
+import fs from "node:fs";
+import path from "node:path";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE_CONFIG } from "../config/site";
-import { extractMethodologyFacts, loadMethodology } from "../lib/docs";
+import { extractMethodologyFacts, getRepoRoot, loadMethodology } from "../lib/docs";
+import { loadLeaderboard } from "../lib/leaderboard";
 import { withBase } from "../lib/url";
 
 const methodology = loadMethodology();
 const facts = extractMethodologyFacts();
 const sectionHeadings = methodology.headings.filter((h) => h.depth === 2);
+const data = loadLeaderboard();
+
+/** Provenance stored on an aggregate run. The leaderboard loader drops this object. */
+interface PublishedRepro {
+  readonly apiModelId: string | null;
+  readonly providerRoute: string;
+  readonly runDate: string;
+  readonly configPath: string;
+  readonly catalog: string;
+  readonly publicResultsPath: string | null;
+}
+
+type JsonObject = Readonly<Record<string, unknown>>;
+
+const CONFIG_FILE = /^index\/config\/[A-Za-z0-9._-]+\.json$/;
+const PUBLIC_FILE = /^index\/results\/public\/[A-Za-z0-9._-]+\.jsonl$/;
+
+function toObject(value: unknown): JsonObject | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+  return Object.fromEntries(Object.entries(value));
+}
+
+function readString(obj: JsonObject, key: string): string | undefined {
+  const value = obj[key];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function readRepro(value: unknown): PublishedRepro | undefined {
+  const obj = toObject(value);
+  if (obj === undefined) return undefined;
+  const api = obj["apiModelId"];
+  const apiModelId =
+    api === null ? null : typeof api === "string" && api.length > 0 ? api : undefined;
+  const providerRoute = readString(obj, "providerRoute");
+  const runDate = readString(obj, "runDate");
+  const configPath = readString(obj, "configPath");
+  const catalog = readString(obj, "catalog");
+  const published = obj["publicResultsPath"];
+  const publicResultsPath =
+    published === null
+      ? null
+      : typeof published === "string" && published.length > 0
+        ? published
+        : undefined;
+  if (
+    apiModelId === undefined ||
+    providerRoute === undefined ||
+    runDate === undefined ||
+    configPath === undefined ||
+    catalog === undefined ||
+    publicResultsPath === undefined ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(runDate)
+  ) {
+    return undefined;
+  }
+  return { apiModelId, providerRoute, runDate, configPath, catalog, publicResultsPath };
+}
+
+/** Reads `repro` from the same aggregate files the loader used. Keyed by runId. */
+function loadPublishedRepro(source: "aggregates" | "sample"): ReadonlyMap<string, PublishedRepro> {
+  const root = getRepoRoot();
+  const files =
+    source === "aggregates"
+      ? fs
+          .readdirSync(path.join(root, "index", "results", "aggregates"))
+          .filter((name) => name.endsWith(".json"))
+          .sort((left, right) => left.localeCompare(right))
+          .map((name) => path.join(root, "index", "results", "aggregates", name))
+      : [path.join(root, "site", "src", "data", "sample-aggregates.json")];
+  const map = new Map<string, PublishedRepro>();
+  for (const file of files) {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {
+      continue;
+    }
+    const runs = toObject(raw)?.["runs"];
+    if (!Array.isArray(runs)) continue;
+    for (const entry of runs) {
+      const run = toObject(entry);
+      if (run === undefined) continue;
+      const runId = readString(run, "runId");
+      const repro = readRepro(run["repro"]);
+      if (runId !== undefined && repro !== undefined) map.set(runId, repro);
+    }
+  }
+  return map;
+}
+
+function repoBlob(repoPath: string): string {
+  return `${SITE_CONFIG.repoUrl}/blob/main/${repoPath}`;
+}
+
+const reproByRunId = loadPublishedRepro(data.source);
+const publishedHeading = '<h3 id="published-run-record">';
+const headingAt = methodology.html.indexOf(publishedHeading);
+const headingEnd = headingAt === -1 ? -1 : methodology.html.indexOf("</h3>", headingAt);
+if (headingAt === -1 || headingEnd === -1) {
+  throw new Error("docs/index/methodology.md is missing the Published run record heading.");
+}
+const methodologyBefore = methodology.html.slice(0, headingEnd + "</h3>".length);
+const methodologyAfter = methodology.html.slice(headingEnd + "</h3>".length);
 ---
 
 <BaseLayout
@@ -64,7 +172,77 @@ const sectionHeadings = methodology.headings.filter((h) => h.depth === 2);
         </ul>
       </details>
 
-      <div set:html={methodology.html} />
+      <div set:html={methodologyBefore} />
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Published run record">
+        <table>
+          <caption>
+            API model id, provider route, UTC run date, config file, attempts, catalog, and the
+            public per-task file. Read from the committed aggregate files.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Entry</th>
+              <th scope="col">API model id</th>
+              <th scope="col">Provider route</th>
+              <th scope="col">Run date (UTC)</th>
+              <th scope="col">Config</th>
+              <th scope="col" class="num">
+                Attempts
+              </th>
+              <th scope="col">Catalog</th>
+              <th scope="col">Task results</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.runs.map((run) => {
+              const repro = reproByRunId.get(run.runId);
+              const configPath = repro?.configPath;
+              const publicPath = repro?.publicResultsPath;
+              return (
+                <tr>
+                  <th scope="row">{run.displayName}</th>
+                  <td>
+                    {repro === undefined ? (
+                      "not recorded"
+                    ) : repro.apiModelId === null ? (
+                      "not sent"
+                    ) : (
+                      <code>{repro.apiModelId}</code>
+                    )}
+                  </td>
+                  <td>{repro === undefined ? "not recorded" : repro.providerRoute}</td>
+                  <td>{repro?.runDate ?? run.generatedAt}</td>
+                  <td>
+                    {repro === undefined ? (
+                      "not recorded"
+                    ) : configPath !== undefined && CONFIG_FILE.test(configPath) ? (
+                      <a href={repoBlob(configPath)} rel="noopener noreferrer">
+                        <code>{configPath}</code>
+                      </a>
+                    ) : (
+                      <code>{configPath}</code>
+                    )}
+                  </td>
+                  <td class="num">{run.attempts}</td>
+                  <td>{repro === undefined ? "not recorded" : repro.catalog}</td>
+                  <td>
+                    {publicPath !== undefined &&
+                    publicPath !== null &&
+                    PUBLIC_FILE.test(publicPath) ? (
+                      <a href={repoBlob(publicPath)} rel="noopener noreferrer">
+                        <code>{publicPath}</code>
+                      </a>
+                    ) : (
+                      "not published"
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div set:html={methodologyAfter} />
     </article>
   </div>
 </BaseLayout>

@@ -20,11 +20,16 @@ export function assertSafe(text: string): void {
   }
 }
 
-function writeJson(path: string, value: unknown): void {
-  const text = `${JSON.stringify(value, null, 2)}\n`;
-  assertSafe(text);
+/** Writes text after assertSafe. Adds a trailing newline when the text has none. */
+export function writeSafeText(path: string, text: string): void {
+  const body = text.endsWith("\n") ? text : `${text}\n`;
+  assertSafe(body);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text);
+  writeFileSync(path, body);
+}
+
+function writeJson(path: string, value: unknown): void {
+  writeSafeText(path, JSON.stringify(value, null, 2));
 }
 
 /** Writes results/raw/<runId>/runs.json. Returns the path. */

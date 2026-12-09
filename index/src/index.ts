@@ -34,7 +34,14 @@ export {
   type VariantRecord,
 } from "./data.js";
 export { IndexError, type IndexErrorCode } from "./errors.js";
-export { assertSafe, summaryTable, writeAggregate, writeRawResults } from "./output.js";
+export {
+  assertSafe,
+  summaryTable,
+  writeAggregate,
+  writeRawResults,
+  writeSafeText,
+} from "./output.js";
+export { publicJsonl, writePublicResults, type PublicTaskRun } from "./publish.js";
 export {
   evaluatePredicate,
   passingCarts,
@@ -58,9 +65,27 @@ export {
   type SuiteResult,
 } from "./runner.js";
 export {
+  AGGREGATE_SCHEMA_VERSION,
+  apiModelId,
   buildAggregate,
   modelLabels,
+  providerRoute,
+  readAggregate,
   wilson95,
   type Aggregate,
   type AggregateRun,
+  type RunRepro,
+  type StoredAggregate,
 } from "./scoring.js";
+export {
+  TRACE_PROMPT_CAP,
+  TRACE_RESULT_CAP,
+  TRACE_SCHEMA_VERSION,
+  TraceFileSchema,
+  TraceIndexSchema,
+  assembleTrace,
+  traceFileName,
+  writeTraces,
+  type TaskTrace,
+  type TraceIndex,
+} from "./trace.js";

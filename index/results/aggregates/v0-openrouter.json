@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "model",
   "label": "v0-openrouter",
   "note": "Model results over the offline replay harness (Mode B). Latency is offline replay latency.",
@@ -379,6 +379,14 @@
             "canonicalMatch": null
           }
         ]
+      },
+      "repro": {
+        "apiModelId": "anthropic/claude-haiku-5.5",
+        "providerRoute": "OpenRouter",
+        "runDate": "2026-12-02",
+        "configPath": "index/config/v0-openrouter.json",
+        "catalog": "synthetic",
+        "publicResultsPath": "index/results/public/2026-12-02T01-06-03-556Z.jsonl"
       }
     },
     {
@@ -743,6 +751,14 @@
             "canonicalMatch": null
           }
         ]
+      },
+      "repro": {
+        "apiModelId": "openai/gpt-6-luna",
+        "providerRoute": "OpenRouter",
+        "runDate": "2026-12-02",
+        "configPath": "index/config/v0-openrouter.json",
+        "catalog": "synthetic",
+        "publicResultsPath": "index/results/public/2026-12-02T01-06-03-556Z.jsonl"
       }
     },
     {
@@ -1107,6 +1123,14 @@
             "canonicalMatch": null
           }
         ]
+      },
+      "repro": {
+        "apiModelId": "google/gemini-3.5-flash-lite",
+        "providerRoute": "OpenRouter",
+        "runDate": "2026-12-02",
+        "configPath": "index/config/v0-openrouter.json",
+        "catalog": "synthetic",
+        "publicResultsPath": "index/results/public/2026-12-02T01-06-03-556Z.jsonl"
       }
     }
   ]

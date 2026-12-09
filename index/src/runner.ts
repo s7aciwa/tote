@@ -14,6 +14,7 @@ import {
   type FetchFunction,
   type AgentEvent,
   type Constraint,
+  type ConstraintResult,
   type ExtractionNote,
   type OptedOutModelAdapter,
   type ToolErrorCode,
@@ -38,6 +39,7 @@ import type { ScoredLine } from "./predicate.js";
 import { evaluatePredicate } from "./predicate.js";
 import { createReferenceAdapter } from "./reference.js";
 import { createReplayBackend, OFFLINE_AGENT_PROFILE_URL, type ReplaySearch } from "./replay.js";
+import { assembleTrace, createTraceCapture, type RawTraceCheck, type TaskTrace } from "./trace.js";
 
 /** Builds the adapter for one task run. */
 export type AdapterFactory = (model: ModelConfig, task: Task) => OptedOutModelAdapter;
@@ -158,6 +160,11 @@ export interface SuiteInput {
   readonly createAdapter: AdapterFactory;
   /** Called after each task run, for progress output. */
   readonly onRun?: (record: RunRecord) => void;
+  /**
+   * When set, each task run records a scrubbed trace. The run id is the directory name
+   * the caller will write the files under.
+   */
+  readonly trace?: { readonly runId: string; readonly secrets: readonly string[] };
 }
 
 /** Why a suite run is not publishable. */
@@ -176,6 +183,8 @@ export interface SuiteResult {
   readonly incompleteReason?: IncompleteReason;
   readonly spentUsd: number;
   readonly capUsd: number;
+  /** One trace per task run when input.trace was set, otherwise empty. */
+  readonly traces: readonly TaskTrace[];
 }
 
 /** A toolset that records each tool's ok flag and error code. Behaviour is unchanged. */
@@ -219,7 +228,7 @@ async function runTask(
   attempt: number,
   ledger: Ledger,
   price: ModelPrice,
-): Promise<RunRecord> {
+): Promise<{ readonly record: RunRecord; readonly trace?: TaskTrace }> {
   const shop = parseShopDomain(task.store);
   if (!shop.ok) throw new IndexError("invalid_data", `${task.id}: store does not parse.`);
   const backend = createReplayBackend(input.catalog);
@@ -240,7 +249,13 @@ async function runTask(
       `Model ${model.id}: only the offline reference script may run as "scripted" or under a 0 USD cap.`,
     );
   }
-  const { adapter, meter } = meterAdapter(inner, price, ledger, attemptsPerStep(model));
+  const capture = input.trace !== undefined ? createTraceCapture() : undefined;
+  const { adapter, meter } = meterAdapter(
+    capture !== undefined ? capture.wrap(inner) : inner,
+    price,
+    ledger,
+    attemptsPerStep(model),
+  );
   let toolCalls = 0;
   const onEvent = (event: AgentEvent): void => {
     if (event.type === "tool_call") toolCalls += 1;
@@ -279,7 +294,8 @@ async function runTask(
   const canonical = task.canonicalVariants;
   const count = (outcome: string): number =>
     backend.calls.filter((call) => call.outcome === outcome).length;
-  return {
+  const calls = capture?.finish() ?? [];
+  const record: RunRecord = {
     modelId: model.id,
     modelKind: model.kind,
     taskId: task.id,
@@ -316,10 +332,42 @@ async function runTask(
       searches: backend.calls.flatMap((call) => (call.search !== undefined ? [call.search] : [])),
     },
   };
+  if (input.trace === undefined) return { record };
+  const checks: RawTraceCheck[] = result.constraintResults.flatMap((entry: ConstraintResult) =>
+    entry.checks.map((check) => ({
+      ...(entry.variantId !== undefined ? { variantId: entry.variantId } : {}),
+      status: check.status,
+      constraint: check.constraint,
+      evidence: check.evidence,
+    })),
+  );
+  return {
+    record,
+    trace: assembleTrace(
+      {
+        runId: input.trace.runId,
+        modelId: model.id,
+        taskId: task.id,
+        attempt,
+        prompt: task.prompt,
+        calls,
+        checks,
+        cart,
+        costUsd: record.costUsd,
+        tokens: record.tokens,
+        inferenceMs: record.inferenceMs,
+      },
+      input.trace.secrets,
+    ),
+  };
 }
 
 /** The suite result: publishable only with no ledger stop and no failed step. */
-function suiteResult(runs: readonly RunRecord[], ledger: Ledger): SuiteResult {
+function suiteResult(
+  runs: readonly RunRecord[],
+  ledger: Ledger,
+  traces: readonly TaskTrace[],
+): SuiteResult {
   const reason: IncompleteReason | undefined =
     ledger.stopReason ?? (runs.some((run) => run.failedSteps > 0) ? "failed_steps" : undefined);
   return {
@@ -328,6 +376,7 @@ function suiteResult(runs: readonly RunRecord[], ledger: Ledger): SuiteResult {
     ...(reason !== undefined ? { incompleteReason: reason } : {}),
     spentUsd: ledger.spentUsd,
     capUsd: ledger.capUsd,
+    traces,
   };
 }
 
@@ -340,17 +389,19 @@ export async function runSuite(input: SuiteInput): Promise<SuiteResult> {
   const prices = checkBudgetPolicy(input.config);
   const ledger = new Ledger(input.config.budgetUsd);
   const runs: RunRecord[] = [];
+  const traces: TaskTrace[] = [];
   for (const model of input.config.models) {
     const price = prices.get(model.id);
     if (price === undefined) throw new IndexError("budget_required", `No price for ${model.id}.`);
     for (let attempt = 1; attempt <= input.config.attempts; attempt += 1) {
       for (const task of input.tasks) {
-        if (ledger.stopped) return suiteResult(runs, ledger);
-        const record = await runTask(input, model, task, attempt, ledger, price);
-        runs.push(record);
-        input.onRun?.(record);
+        if (ledger.stopped) return suiteResult(runs, ledger, traces);
+        const outcome = await runTask(input, model, task, attempt, ledger, price);
+        runs.push(outcome.record);
+        if (outcome.trace !== undefined) traces.push(outcome.trace);
+        input.onRun?.(outcome.record);
       }
     }
   }
-  return suiteResult(runs, ledger);
+  return suiteResult(runs, ledger, traces);
 }

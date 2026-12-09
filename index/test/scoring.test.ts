@@ -100,11 +100,16 @@ describe("modelMetrics", () => {
 describe("buildAggregate", () => {
   it("labels an all-scripted run as reference and breaks results down by group", () => {
     const runs = tasks.map((entry) => record(entry.id, { pass: entry.group === 1 }));
-    const aggregate = buildAggregate({ runs, complete: true, spentUsd: 0, capUsd: 0 }, tasks, {
-      label: "x",
-      attempts: 1,
-      generatedOn: "2026-11-28",
-    });
+    const aggregate = buildAggregate(
+      { runs, complete: true, spentUsd: 0, capUsd: 0, traces: [] },
+      tasks,
+      {
+        label: "x",
+        attempts: 1,
+        generatedOn: "2026-11-28",
+        configPath: "index/config/reference.json",
+      },
+    );
     expect(aggregate.kind).toBe("reference");
     expect(aggregate.note).toContain("not a model result");
     const [run] = aggregate.runs;
@@ -119,15 +124,28 @@ describe("buildAggregate", () => {
     ]);
     expect(run?.detail.groupTasks["group-4"]).toEqual(["T16", "T17", "T18", "T19"]);
     expect(run?.metrics.te.thinking).toBe(0);
+    expect(run?.repro).toEqual({
+      apiModelId: null,
+      providerRoute: "offline",
+      runDate: "2026-11-28",
+      configPath: "index/config/reference.json",
+      catalog: "synthetic",
+      publicResultsPath: null,
+    });
   });
 
   it("labels a run with a provider model as a model result", () => {
     const runs = tasks.map((entry) => record(entry.id, { modelKind: "provider" }));
-    const aggregate = buildAggregate({ runs, complete: true, spentUsd: 0, capUsd: 1 }, tasks, {
-      label: "x",
-      attempts: 1,
-      generatedOn: "2026-11-28",
-    });
+    const aggregate = buildAggregate(
+      { runs, complete: true, spentUsd: 0, capUsd: 1, traces: [] },
+      tasks,
+      {
+        label: "x",
+        attempts: 1,
+        generatedOn: "2026-11-28",
+        configPath: "index/config/v0-openrouter.json",
+      },
+    );
     expect(aggregate.kind).toBe("model");
     expect(aggregate.runs[0]?.kind).toBe("model");
     // Thinking tokens are not reported for provider models (ModelStepOutput.usage).
@@ -136,25 +154,36 @@ describe("buildAggregate", () => {
 
   it("takes leaderboard labels from the model config, with defaults by kind", () => {
     const runs = tasks.map((entry) => record(entry.id, { modelKind: "provider" }));
-    const aggregate = buildAggregate({ runs, complete: true, spentUsd: 0, capUsd: 1 }, tasks, {
-      label: "x",
-      attempts: 1,
-      generatedOn: "2026-11-28",
-      models: [
-        {
-          id: runs[0]?.modelId ?? "",
-          kind: "provider",
-          provider: "anthropic",
-          model: "claude-haiku-5-5",
-          maxAttemptsPerStep: 2,
-          displayName: "Claude Haiku 5.5",
-        },
-      ],
-    });
+    const aggregate = buildAggregate(
+      { runs, complete: true, spentUsd: 0, capUsd: 1, traces: [] },
+      tasks,
+      {
+        label: "x",
+        attempts: 1,
+        generatedOn: "2026-11-28",
+        configPath: "index/config/v0-openrouter.json",
+        models: [
+          {
+            id: runs[0]?.modelId ?? "",
+            kind: "provider",
+            provider: "anthropic",
+            model: "claude-haiku-5-5",
+            maxAttemptsPerStep: 2,
+            displayName: "Claude Haiku 5.5",
+          },
+        ],
+      },
+    );
     expect(aggregate.runs[0]).toMatchObject({
       displayName: "Claude Haiku 5.5",
       provider: "anthropic",
       effort: "default",
+      repro: {
+        apiModelId: "claude-haiku-5-5",
+        providerRoute: "Anthropic",
+        catalog: "synthetic",
+        publicResultsPath: null,
+      },
     });
     expect(aggregate.runs[0]?.metrics.rc).toBeNull();
   });

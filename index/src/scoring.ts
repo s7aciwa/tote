@@ -3,12 +3,17 @@
  * runs, and SE, TE, EL, IC as means per task run, plus the six-group breakdown. The
  * aggregate is the JSON the site reads; its format is documented in index/README.md.
  */
+import { z } from "zod";
 import type { ModelConfig } from "./config.js";
 import type { Task } from "./data.js";
+import { IndexError } from "./errors.js";
 import type { IncompleteReason, RunRecord, SuiteResult } from "./runner.js";
 
-/** Format version of the aggregate JSON. */
-export const AGGREGATE_SCHEMA_VERSION = 2;
+/**
+ * Format version of the aggregate JSON. Version 3 adds `repro` on each run. Version 2
+ * files, which have no `repro`, still parse (readAggregate).
+ */
+export const AGGREGATE_SCHEMA_VERSION = 3;
 
 /** The six constraint groups (methodology section 6, task group breakdown table). */
 export const GROUPS: readonly { readonly group: number; readonly name: string }[] = [
@@ -109,6 +114,8 @@ export interface AggregateRun {
     readonly total: number;
     readonly rate: number | null;
   }[];
+  /** Present on version 3 aggregates. The site reads the model row from here. */
+  readonly repro: RunRepro;
   readonly detail: {
     readonly modelKind: "scripted" | "provider";
     readonly counts: {
@@ -144,11 +151,51 @@ export interface Aggregate {
   readonly runs: readonly AggregateRun[];
 }
 
+/**
+ * Where a published row came from. The site reads this object. It is absent on a
+ * version 2 aggregate, which stays readable.
+ */
+export interface RunRepro {
+  /** Exact model id sent to the provider. Null for the offline reference script. */
+  readonly apiModelId: string | null;
+  /** "OpenRouter", "Anthropic", "OpenAI", "Google", or "offline". */
+  readonly providerRoute: string;
+  /** UTC calendar date of the run, YYYY-MM-DD. */
+  readonly runDate: string;
+  /** Repo path of the config file, for example index/config/v0-openrouter.json. */
+  readonly configPath: string;
+  /** Product data source. v0 publishes the synthetic catalog only. */
+  readonly catalog: "synthetic";
+  /** Repo path of the public per-task JSONL, or null when that run was not exported. */
+  readonly publicResultsPath: string | null;
+}
+
 /** Leaderboard labels of a model, from its config entry, with defaults by kind. */
 export interface ModelLabels {
   readonly displayName: string;
   readonly provider: string;
   readonly effort: string;
+}
+
+/** The provider route of a configured model. "offline" when nothing is sent to an API. */
+export function providerRoute(model: ModelConfig | undefined): string {
+  if (model === undefined || model.kind === "scripted") return "offline";
+  switch (model.provider) {
+    case "openrouter":
+      return "OpenRouter";
+    case "anthropic":
+      return "Anthropic";
+    case "openai":
+      return "OpenAI";
+    case "google":
+      return "Google";
+  }
+}
+
+/** The model id the adapter sends. Null for the offline reference script. */
+export function apiModelId(model: ModelConfig | undefined): string | null {
+  if (model === undefined || model.kind === "scripted") return null;
+  return model.model;
 }
 
 /** The labels of a configured model (config.ts), defaults applied. */
@@ -283,6 +330,10 @@ export function buildAggregate(
     readonly attempts: number;
     readonly generatedOn: string;
     readonly models?: readonly ModelConfig[];
+    /** Repo path of the config file, stored on every run as repro.configPath. */
+    readonly configPath: string;
+    /** Repo path of a public per-task export. Null when the run has none. */
+    readonly publicResultsPath?: string | null;
   },
 ): Aggregate {
   const modelIds = [...new Set(suite.runs.map((run) => run.modelId))];
@@ -337,6 +388,14 @@ export function buildAggregate(
         total: inGroup.length,
         rate: rate(passed, inGroup.length).percent,
       })),
+      repro: {
+        apiModelId: apiModelId(config),
+        providerRoute: providerRoute(config),
+        runDate: options.generatedOn,
+        configPath: options.configPath,
+        catalog: "synthetic",
+        publicResultsPath: options.publicResultsPath ?? null,
+      },
       detail: {
         modelKind,
         counts: {
@@ -390,5 +449,60 @@ export function buildAggregate(
       spentUsd: Math.round(suite.spentUsd * 1_000_000) / 1_000_000,
     },
     runs,
+  };
+}
+
+const reproSchema = z.strictObject({
+  apiModelId: z.string().min(1).nullable(),
+  providerRoute: z.string().min(1),
+  runDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  configPath: z.string().min(1),
+  catalog: z.literal("synthetic"),
+  publicResultsPath: z.string().min(1).nullable(),
+});
+
+const storedAggregate = z
+  .object({
+    schemaVersion: z.union([z.literal(2), z.literal(3)]),
+    runs: z
+      .array(
+        z
+          .object({
+            modelId: z.string().min(1),
+            repro: reproSchema.optional(),
+          })
+          .passthrough(),
+      )
+      .min(1),
+  })
+  .passthrough();
+
+/** A stored aggregate, version 2 (no repro) or version 3 (repro on every run). */
+export interface StoredAggregate {
+  readonly schemaVersion: 2 | 3;
+  readonly runs: readonly {
+    readonly modelId: string;
+    readonly repro?: RunRepro;
+  }[];
+}
+
+/**
+ * Reads a version 2 or version 3 aggregate. Version 2 runs may omit repro. A version 3
+ * run that omits repro is refused. Extra fields are kept out of the returned runs.
+ */
+export function readAggregate(raw: unknown): StoredAggregate {
+  const parsed = storedAggregate.safeParse(raw);
+  if (!parsed.success) {
+    throw new IndexError("invalid_data", "The aggregate is not a version 2 or version 3 file.");
+  }
+  if (parsed.data.schemaVersion === 3 && parsed.data.runs.some((run) => run.repro === undefined)) {
+    throw new IndexError("invalid_data", "A version 3 aggregate run is missing repro.");
+  }
+  return {
+    schemaVersion: parsed.data.schemaVersion,
+    runs: parsed.data.runs.map((run) => ({
+      modelId: run.modelId,
+      ...(run.repro !== undefined ? { repro: run.repro } : {}),
+    })),
   };
 }

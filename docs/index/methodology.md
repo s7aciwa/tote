@@ -627,6 +627,10 @@ Model Receives <--- Sanitized JSON-RPC Envelope (continue_url omitted)
 3. Replay miss rule: Any call naming a product or variant outside the catalog of the store it targets, a Global Catalog call, a call whose arguments do not parse, or any unsupported UCP call such as `update_cart`, `get_cart` or a checkout tool causes core to raise a non-retryable `UcpError` (`code: "tool_error"`, `retryable: false`), which `@tote/agent` returns to the model as a `ToolError` with `code: "upstream"` and `retryable: false`. Every tool call (misses included) counts toward `maxToolCalls: 15` (with `maxSteps: 16` for a final response) and does not immediately abort the run. The task fails only if the final pre-cancel cart state fails the task predicate or the step/time limit is reached. Suite integrity requires 25 of 25 reference passes before model runs.
 4. Pre-cancel cart scoring: All cart states are evaluated across the combined lines of all live pre-cancel carts prior to cleanup, after which every live cart is canceled and cleanup responses are discarded.
 
+### Published run record
+
+Each model row in the table is read from the committed aggregate files (`index/results/aggregates/`), not typed into this page. The row gives the API model id sent to the provider, the provider route, the run date in UTC, a link to the config file, the number of attempts, the catalog, and a link to the public per-task file when one was exported. The catalog value `synthetic` means the offline synthetic catalog only. No row uses data from a live store.
+
 ---
 
 ## 9. Run Cost and Token Economics

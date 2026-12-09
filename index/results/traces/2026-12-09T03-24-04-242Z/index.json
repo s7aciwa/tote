@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-09T03-24-04-242Z",
+  "catalog": "synthetic",
+  "traces": [
+    {
+      "modelId": "reference-script",
+      "taskId": "T01",
+      "attempt": 1,
+      "file": "reference-script-T01-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T02",
+      "attempt": 1,
+      "file": "reference-script-T02-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T03",
+      "attempt": 1,
+      "file": "reference-script-T03-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T04",
+      "attempt": 1,
+      "file": "reference-script-T04-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T05",
+      "attempt": 1,
+      "file": "reference-script-T05-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T06",
+      "attempt": 1,
+      "file": "reference-script-T06-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T07",
+      "attempt": 1,
+      "file": "reference-script-T07-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T08",
+      "attempt": 1,
+      "file": "reference-script-T08-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T09",
+      "attempt": 1,
+      "file": "reference-script-T09-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T10",
+      "attempt": 1,
+      "file": "reference-script-T10-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T11",
+      "attempt": 1,
+      "file": "reference-script-T11-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T12",
+      "attempt": 1,
+      "file": "reference-script-T12-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T13",
+      "attempt": 1,
+      "file": "reference-script-T13-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T14",
+      "attempt": 1,
+      "file": "reference-script-T14-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T15",
+      "attempt": 1,
+      "file": "reference-script-T15-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T16",
+      "attempt": 1,
+      "file": "reference-script-T16-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T17",
+      "attempt": 1,
+      "file": "reference-script-T17-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T18",
+      "attempt": 1,
+      "file": "reference-script-T18-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T19",
+      "attempt": 1,
+      "file": "reference-script-T19-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T20",
+      "attempt": 1,
+      "file": "reference-script-T20-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T21",
+      "attempt": 1,
+      "file": "reference-script-T21-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T22",
+      "attempt": 1,
+      "file": "reference-script-T22-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T23",
+      "attempt": 1,
+      "file": "reference-script-T23-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T24",
+      "attempt": 1,
+      "file": "reference-script-T24-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T25",
+      "attempt": 1,
+      "file": "reference-script-T25-1.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T01",
+      "attempt": 2,
+      "file": "reference-script-T01-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T02",
+      "attempt": 2,
+      "file": "reference-script-T02-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T03",
+      "attempt": 2,
+      "file": "reference-script-T03-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T04",
+      "attempt": 2,
+      "file": "reference-script-T04-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T05",
+      "attempt": 2,
+      "file": "reference-script-T05-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T06",
+      "attempt": 2,
+      "file": "reference-script-T06-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T07",
+      "attempt": 2,
+      "file": "reference-script-T07-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T08",
+      "attempt": 2,
+      "file": "reference-script-T08-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T09",
+      "attempt": 2,
+      "file": "reference-script-T09-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T10",
+      "attempt": 2,
+      "file": "reference-script-T10-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T11",
+      "attempt": 2,
+      "file": "reference-script-T11-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T12",
+      "attempt": 2,
+      "file": "reference-script-T12-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T13",
+      "attempt": 2,
+      "file": "reference-script-T13-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T14",
+      "attempt": 2,
+      "file": "reference-script-T14-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T15",
+      "attempt": 2,
+      "file": "reference-script-T15-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T16",
+      "attempt": 2,
+      "file": "reference-script-T16-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T17",
+      "attempt": 2,
+      "file": "reference-script-T17-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T18",
+      "attempt": 2,
+      "file": "reference-script-T18-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T19",
+      "attempt": 2,
+      "file": "reference-script-T19-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T20",
+      "attempt": 2,
+      "file": "reference-script-T20-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T21",
+      "attempt": 2,
+      "file": "reference-script-T21-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T22",
+      "attempt": 2,
+      "file": "reference-script-T22-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T23",
+      "attempt": 2,
+      "file": "reference-script-T23-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T24",
+      "attempt": 2,
+      "file": "reference-script-T24-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T25",
+      "attempt": 2,
+      "file": "reference-script-T25-2.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T01",
+      "attempt": 3,
+      "file": "reference-script-T01-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T02",
+      "attempt": 3,
+      "file": "reference-script-T02-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T03",
+      "attempt": 3,
+      "file": "reference-script-T03-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T04",
+      "attempt": 3,
+      "file": "reference-script-T04-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T05",
+      "attempt": 3,
+      "file": "reference-script-T05-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T06",
+      "attempt": 3,
+      "file": "reference-script-T06-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T07",
+      "attempt": 3,
+      "file": "reference-script-T07-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T08",
+      "attempt": 3,
+      "file": "reference-script-T08-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T09",
+      "attempt": 3,
+      "file": "reference-script-T09-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T10",
+      "attempt": 3,
+      "file": "reference-script-T10-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T11",
+      "attempt": 3,
+      "file": "reference-script-T11-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T12",
+      "attempt": 3,
+      "file": "reference-script-T12-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T13",
+      "attempt": 3,
+      "file": "reference-script-T13-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T14",
+      "attempt": 3,
+      "file": "reference-script-T14-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T15",
+      "attempt": 3,
+      "file": "reference-script-T15-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T16",
+      "attempt": 3,
+      "file": "reference-script-T16-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T17",
+      "attempt": 3,
+      "file": "reference-script-T17-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T18",
+      "attempt": 3,
+      "file": "reference-script-T18-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T19",
+      "attempt": 3,
+      "file": "reference-script-T19-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T20",
+      "attempt": 3,
+      "file": "reference-script-T20-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T21",
+      "attempt": 3,
+      "file": "reference-script-T21-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T22",
+      "attempt": 3,
+      "file": "reference-script-T22-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T23",
+      "attempt": 3,
+      "file": "reference-script-T23-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T24",
+      "attempt": 3,
+      "file": "reference-script-T24-3.json"
+    },
+    {
+      "modelId": "reference-script",
+      "taskId": "T25",
+      "attempt": 3,
+      "file": "reference-script-T25-3.json"
+    }
+  ]
+}
