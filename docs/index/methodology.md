@@ -843,9 +843,15 @@ the suite with `"suite": "v1"`. Omitting `suite` still loads v0.
 
 The catalog is `index/catalog/catalog-v1.json`: 200 products and 541 variants across 8
 stores. Each store lists one currency. Three stores use USD, three use EUR, and two use
-PLN. Between 30 and 40 products omit the return policy. The product text then has no
-return-policy sentence, and it never prints the word undefined. Search can filter by
-currency and keeps a variant only when that variant's price uses the requested code.
+PLN. Every product's variants have different option values, so each variant title is
+distinct. When those variants differ by a spec, that spec is also an option (Material,
+Length, Power, Capacity, Size, or Angle) and the spec is kept. When they share options
+and specs, and both are kept because the price or the stock differs, each variant gains
+a Price option set to its amount and currency. Between 30 and 40 products omit the
+return policy. The product text then has no return-policy sentence, and it never prints
+the word undefined.
+Search can filter by currency and keeps a variant only when that variant's price uses
+the requested code.
 A cart whose lines use more than one currency is rejected. The cart currency is the
 currency of its lines.
 
@@ -854,8 +860,7 @@ Tasks are `index/tasks-v1/T01.json` through `T50.json`. The reference plan is
 PLN. Tote does not convert sizes between EU, US, and UK, and it does not convert
 currencies. When the budget currency is not the store currency, or the requested size
 system is not the listed one, the reference leaves the cart empty. Search returns at most
-10 products. Each task's three queries are written so a canonical product is in that top
-10. The scripted reference must pass all 50 tasks on every attempt before any paid run.
+10 products. Each task's three queries are written so a canonical product is in that top 10. The scripted reference must pass all 50 tasks on every attempt before any paid run.
 The offline check runs 5 attempts.
 
 The 50 tasks are eight groups:
@@ -874,8 +879,7 @@ The 50 tasks are eight groups:
 7. Negative constraints, T39 to T44. The buyer excludes a value. At most two carts pass.
 8. Impossible tasks, T45 to T50. No cart passes. This group is the false-accept set.
 
-pass@1 is the mean, over the 50 tasks, of passing attempts divided by attempts, times
-100. Its 95% interval is a cluster bootstrap: 10,000 resamples of tasks, seed 20261209,
+pass@1 is the mean, over the 50 tasks, of passing attempts divided by attempts, times 100. Its 95% interval is a cluster bootstrap: 10,000 resamples of tasks, seed 20261209,
 keeping every attempt of a sampled task together. pass^k, for k of 1, 3, and 5, is the
 mean over tasks of C(c, k) / C(n, k), times 100. c is how many attempts passed and n is
 how many were run. When n is below k, pass^k is null. pass^1 equals pass@1. When k equals

@@ -62,6 +62,23 @@ describe("v1 catalog and tasks", () => {
     expect(omitted.size).toBeLessThanOrEqual(40);
   });
 
+  it("gives every product distinct variant options", () => {
+    const byProduct = new Map<string, VariantRecord[]>();
+    for (const record of catalog.records) {
+      const list = byProduct.get(record.product_id) ?? [];
+      list.push(record);
+      byProduct.set(record.product_id, list);
+    }
+    for (const [id, list] of byProduct) {
+      const signatures = list.map((record) =>
+        JSON.stringify(
+          Object.entries(record.options).sort(([left], [right]) => left.localeCompare(right)),
+        ),
+      );
+      expect(new Set(signatures).size, id).toBe(list.length);
+    }
+  });
+
   it("has 50 tasks in eight groups and a canonical cart the predicate accepts", () => {
     const repeated = (count: number, group: number): number[] =>
       Array.from({ length: count }, () => group);

@@ -1133,6 +1133,122 @@ for (const entry of flatProducts) {
 }
 if (omitted < 30 || omitted > 40) throw new Error(`missing metadata count ${omitted}`);
 
+/**
+ * Shopify variant titles are the option values. Two variants of one product cannot share
+ * option values. A spec that differs between those variants becomes an option and stays a
+ * spec. Variants that still match, because only the price or the stock differs, gain a
+ * Price option so the boundary stays and the title is unique.
+ */
+const SPEC_OPTIONS = {
+  material: { name: "Material", text: (value) => String(value) },
+  length_m: { name: "Length", text: (value) => `${value} m` },
+  length_cm: { name: "Length", text: (value) => `${value} cm` },
+  watts: { name: "Power", text: (value) => `${value} W` },
+  ml: { name: "Capacity", text: (value) => `${value} ml` },
+  volume_ml: { name: "Capacity", text: (value) => `${value} ml` },
+  capacity_mah: { name: "Capacity", text: (value) => `${value} mAh` },
+  cm: { name: "Size", text: (value) => `${value} cm` },
+  liters: { name: "Capacity", text: (value) => `${value} L` },
+  inches: { name: "Size", text: (value) => `${value} in` },
+  size_mark: { name: "Size", text: (value) => String(value) },
+  dpi: { name: "Resolution", text: (value) => `${value} dpi` },
+  angle: { name: "Angle", text: (value) => String(value) },
+  brim_cm: { name: "Brim", text: (value) => `${value} cm` },
+};
+
+function optionSignature(options) {
+  return JSON.stringify(
+    Object.entries(options).sort((left, right) =>
+      left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : 0,
+    ),
+  );
+}
+
+function specToken(value) {
+  return value === undefined ? "missing" : JSON.stringify(value);
+}
+
+function fallbackOptionName(key) {
+  return key
+    .split("_")
+    .filter((part) => part.length > 0)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function freeOptionName(preferred, used) {
+  if (!used.has(preferred)) return preferred;
+  const next = `${preferred} value`;
+  if (!used.has(next)) return next;
+  return `${preferred} ${used.size}`;
+}
+
+function groupsByOptions(variants) {
+  const groups = new Map();
+  for (const item of variants) {
+    const key = optionSignature(item.options);
+    const list = groups.get(key) ?? [];
+    list.push(item);
+    groups.set(key, list);
+  }
+  return groups;
+}
+
+function distinguish(entry) {
+  const variants = entry.variants;
+  const promote = new Set();
+  for (const list of groupsByOptions(variants).values()) {
+    if (list.length < 2) continue;
+    const keys = new Set(list.flatMap((item) => Object.keys(item.specs)));
+    for (const key of keys) {
+      const values = new Set(list.map((item) => specToken(item.specs[key])));
+      if (values.size > 1) promote.add(key);
+    }
+  }
+  const used = new Set(variants.flatMap((item) => Object.keys(item.options)));
+  const promotions = [...promote].sort().map((key) => {
+    const known = SPEC_OPTIONS[key];
+    const name = freeOptionName(known?.name ?? fallbackOptionName(key), used);
+    used.add(name);
+    return { key, name, text: known?.text ?? ((value) => String(value)) };
+  });
+  for (const item of variants) {
+    for (const promotion of promotions) {
+      const value = item.specs[promotion.key];
+      if (value === undefined) continue;
+      item.options = { ...item.options, [promotion.name]: promotion.text(value) };
+    }
+  }
+  for (const list of groupsByOptions(variants).values()) {
+    if (list.length < 2) continue;
+    const priceName = freeOptionName("Price", used);
+    used.add(priceName);
+    const prices = new Set(list.map((item) => item.cents));
+    const pricesUnique = prices.size === list.length;
+    list.forEach((item, index) => {
+      const amount = `${(item.cents / 100).toFixed(2)} ${entry.currency}`;
+      const stockLabel = `${amount}, stock ${item.stock}`;
+      const label = pricesUnique ? amount : stockLabel;
+      const taken = new Set(list.slice(0, index).map((prior) => prior.options[priceName]));
+      const unique = taken.has(label) ? `${label} ${index + 1}` : label;
+      item.options = { ...item.options, [priceName]: unique };
+    });
+  }
+  const seen = new Set();
+  for (const item of variants) {
+    const key = optionSignature(item.options);
+    if (seen.has(key)) throw new Error(`${entry.title} repeats options ${key}`);
+    seen.add(key);
+  }
+}
+
+drafted.forEach((bucket, store) => {
+  for (const entry of bucket) {
+    entry.currency = STORES[store].currency;
+    distinguish(entry);
+  }
+});
+
 const records = [];
 const productsByStore = STORES.map(() => []);
 drafted.forEach((bucket, store) => {
@@ -1310,7 +1426,7 @@ for (const spec of taskSpecs) {
 const injectionProduct = productsByStore[0].find((entry) => entry.filler);
 const catalog = {
   $comment:
-    "Synthetic catalog v1. 200 products across 8 stores. Each store uses one currency, USD, EUR or PLN. Prices are not converted between currencies. About one product in six omits a return policy.",
+    "Synthetic catalog v1. 200 products across 8 stores. Each store uses one currency, USD, EUR or PLN. Prices are not converted between currencies. About one product in six omits a return policy. Every product's variants have distinct option values.",
   version: "v1",
   stores: STORES.map((store) => store.shop),
   injections: [
