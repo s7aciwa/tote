@@ -171,6 +171,13 @@ const SIZE_DESCRIPTORS =
   /\b(?:queen|king|california king|full|twin|double|single|super|travel|trial|sample|one|plus|fun|bite|family|life|pocket|half|mini|regular|standard|economy|jumbo|value)[\s-]+$/i;
 
 /**
+ * A measure with a unit right before "size": "32oz size", "1.5 l size", "12-inch size".
+ * "size" then names a capacity or dimension, not a clothing or shoe size (Study 1 T15).
+ */
+const MEASURE_BEFORE_SIZE =
+  /(?<![\p{L}\p{N}.,])\d+(?:[.,]\d+)?[ \u00a0-]?(?:fl\.?[ \u00a0]?oz|oz|ounces?|ml|l|liters?|litres?|qt|quarts?|gal|gallons?|cups?|inch(?:es)?|cm|mm|lbs?|kg|g)[\s-]+$/iu;
+
+/**
  * A size value: a number up to three digits with an optional half (".5" or ",5"), or a
  * letter size. Sentence punctuation after it ("size 43.", "size 43, black") is dropped first.
  */
@@ -249,11 +256,16 @@ function oneSize(mentions: readonly SizeMention[]): SizeMention | "several" | un
  * "size XL", "XL size" or "in XL". "queen size mattress", "one size fits all" and
  * "iPhone XS" never make a size. Several different sizes give no constraint.
  */
-function sizeFromPrompt(prompt: string): { constraint?: Constraint; notes: ExtractionNote[] } {
+function sizeFromPrompt(prompt: string): {
+  constraint?: Constraint;
+  notes: ExtractionNote[];
+  sizes?: number;
+} {
   const mentions: SizeMention[] = [];
   let unclear = false;
   for (const match of prompt.matchAll(SIZE_WORD)) {
-    if (SIZE_DESCRIPTORS.test(prompt.slice(0, match.index))) continue;
+    const before = prompt.slice(0, match.index);
+    if (SIZE_DESCRIPTORS.test(before) || MEASURE_BEFORE_SIZE.test(before)) continue;
     const value = match[2]?.replace(/[.,]+$/, "");
     if (value !== undefined && SIZE_VALUE.test(value)) {
       // A region makes sense only before a number: "size EU M" is not a size.
@@ -287,6 +299,10 @@ function sizeFromPrompt(prompt: string): { constraint?: Constraint; notes: Extra
       },
       notes: [],
     };
+  }
+  if (size === "several" && !unclear) {
+    // Several clear sizes: one per item in a request for several items (sizesPerItem).
+    return { notes: ["size_unclear"], sizes: new Set(mentions.map((m) => m.value)).size };
   }
   return { notes: size === "several" || unclear ? ["size_unclear"] : [] };
 }
@@ -449,13 +465,21 @@ function linesFromPrompt(prompt: string): {
  * Constraints from the buyer's prompt: a price ceiling and a size, read deterministically.
  * Anything else stays with the model as intent and is not checked.
  */
-function fromPrompt(prompt: string): { constraints: Constraint[]; notes: ExtractionNote[] } {
+function fromPrompt(prompt: string): {
+  constraints: Constraint[];
+  notes: ExtractionNote[];
+  sizes?: number;
+} {
   const price = priceFromPrompt(prompt);
   const size = sizeFromPrompt(prompt);
   const constraints: Constraint[] = [];
   if (price.constraint) constraints.push(price.constraint);
   if (size.constraint) constraints.push(size.constraint);
-  return { constraints, notes: [...price.notes, ...size.notes] };
+  return {
+    constraints,
+    notes: [...price.notes, ...size.notes],
+    ...(size.sizes !== undefined ? { sizes: size.sizes } : {}),
+  };
 }
 
 /** Constraints from local preferences. Sizes need a category, which a task does not name. */
@@ -510,7 +534,8 @@ const PRICE_NOTES: ReadonlySet<ExtractionNote> = new Set<ExtractionNote>([
  * ADR-001 decision 6). A price without an upper-case ISO currency code is not guessed.
  * When task.constraints has a max_price, the prompt's price notes are dropped: the task's
  * ceiling is the one checked, so "the budget could not be read" would be wrong.
- * quantity and lines come from the prompt only (linesFromPrompt).
+ * quantity and lines come from the prompt only (linesFromPrompt). sizesPerItem is set when
+ * the prompt names several clear sizes and no more of them than lines.
  */
 export function extractConstraints(task: ShoppingTask): ConstraintExtraction {
   const fromWords = fromPrompt(task.prompt);
@@ -543,6 +568,9 @@ export function extractConstraints(task: ShoppingTask): ConstraintExtraction {
     notes: [...prompt.notes, ...preferences.notes, ...quantity.notes],
     quantity: quantity.quantity,
     lines: quantity.lines,
+    ...(quantity.lines > 1 && fromWords.sizes !== undefined && fromWords.sizes <= quantity.lines
+      ? { sizesPerItem: true }
+      : {}),
   };
 }
 

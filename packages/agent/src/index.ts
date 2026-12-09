@@ -154,6 +154,13 @@ export interface ConstraintExtraction {
    * named (then also the note quantity_unclear). The model never sets it.
    */
   readonly lines: number;
+  /**
+   * The request names several items and a different clear size for each ("shoes in size
+   * 43 EU and socks in size M, quantity 1 each"): more than one size, and no more sizes
+   * than lines. No size is checked (the note size_unclear stays), but the request is not
+   * ambiguous, so the model is not told to stop and ask the buyer to restate it.
+   */
+  readonly sizesPerItem?: true;
 }
 
 /** Buyer preferences stored locally by the surface (CLI, bot). Never sent to telemetry. */
